@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.17**
+- **Tap a time to see what it means.** In the Today list, golden hour, blue hour, last light, nautical and astronomical dusk (or dawn), Best light and "Scored for the glow" each have a small ⓘ. Tap any of them for a short sheet explaining all of them in the order the sky goes dark, with today's time for your place and the one you tapped marked. Best light and "Scored for the glow" are AfterGlow's own rules of thumb, and the sheet says so.
+
 **2.5.16**
 - **Tap the score to see what it means.** On Today, tap the score (it has a small ⓘ) for a sheet listing Epic, Great, Good, Fair and Flat with their score ranges, what each usually means for the sky, and a marker on today's tier.
 
