@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.17b -->
+<!-- Afterglow v2.5.17c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -684,7 +684,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.17b</div>
+    <div class="test-ver">🧪 TEST · v2.5.17c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -747,7 +747,7 @@
 
 <div class="modal-backdrop" id="lightBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lightTitle">
-    <h3 id="lightTitle">Golden hour, blue hour and twilight</h3>
+    <h3 id="lightTitle">Times in the light list</h3>
     <div id="lightTiers"></div>
     <div class="tier-note">The times are worked out for your place and today's date, so they shift through the year. These are guides to the light, not a promise of color; the score is the forecast of that.</div>
     <div class="modal-actions"><button id="closeLightModal">Close</button></div>
@@ -3168,8 +3168,8 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         if(evening){
           add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden");
           add(eventIso, "Sunset", fmtTime(eventIso));
-          if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`);
-          add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow", `${PEAK_OFFSET_MIN} min after sunset`);
+          if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`, "tap", "", "best");
+          add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min after sunset`, "glow");
           add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue");
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
@@ -3179,8 +3179,8 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue");
-          if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`);
-          add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow", `${PEAK_OFFSET_MIN} min before sunrise`);
+          if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`, "tap", "", "best");
+          add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min before sunrise`, "glow");
           add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden");
           add(eventIso, "Sunrise", fmtTime(eventIso));
         }
@@ -5022,8 +5022,10 @@ document.addEventListener("keydown", (e) => {
 $("closeScoreModal").addEventListener("click", () => scoreBackdrop.classList.remove("open"));
 scoreBackdrop.addEventListener("click", (e) => { if(e.target === scoreBackdrop) scoreBackdrop.classList.remove("open"); });
 
-/* ---------- Golden hour, blue hour and twilight (2.5.17a, twilight rows 2.5.17b): tap any of those rows in the day's light list ---------- */
+/* ---------- Golden hour, blue hour and twilight (2.5.17a, twilight rows 2.5.17b, best light and glow rows 2.5.17c): tap any of those rows in the day's light list ---------- */
 const LIGHT_HELP = {
+  best: ["Best light", "When the color usually peaks.", "The few minutes, about 15 to 20 after sunset or before sunrise, when sky color usually peaks. This is AfterGlow's own rule of thumb, not a standard. Cloud tops catch the last light after the sun is down, so the show often comes later than people expect. Only shown when the forecast is Fair or better."],
+  glow: ["Scored for the glow", "The moment the score is for.", `The score is a forecast for this moment, ${PEAK_OFFSET_MIN} minutes after sunset or before sunrise, not for the instant the sun crosses the horizon. This is AfterGlow's own choice, based on when the color tends to peak.`],
   golden: ["Golden hour", "Warm, low-angle light.", "The hour or so around sunrise or sunset: from when the sun is about 6° above the horizon until it is 4° below. The light is soft and warm and the shadows are long."],
   blue: ["Blue hour", "Deep blue sky, not yet dark.", "The twilight just before sunrise and just after sunset, with the sun 4° to 6° below the horizon. The sky turns a deep blue, and city lights and skylines look their best. It starts where golden hour ends."],
   civil: ["Last light / first light", "The end (or start) of the glow.", "The sun is 6° below the horizon. The sky still has some glow and you can see without lights. After last light in the evening, or before first light in the morning, it is dark enough that things look like silhouettes."],
