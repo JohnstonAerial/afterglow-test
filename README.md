@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.20**
+- **A fuller link preview.** The text shown when you share the AfterGlow link now mentions the printable one-page shoot card as well as sunrise and sunset forecasts and sun and moon planning.
+
 **2.5.19**
 - **A permanent What's new link.** Settings now has **What's new**, between Help & how it works and Buy me a coffee, and it opens this list.
 - **A one-time "New" bar after an update.** When a release adds something you might not find on your own, a thin bar appears once under the place picker, with a link here. Tap **×** to dismiss it. It shows once per release on each device, and never to someone using AfterGlow for the first time.
