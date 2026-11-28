@@ -95,9 +95,9 @@ When an alert has a minimum, the message includes the forecast, for example "Sun
 Tap the **Settings** button (the sliders icon) at the top right, next to the bell. The panel stays open while you change things, and closes when you tap anywhere else.
 
 - **Units:** **mi** or **km** for distances such as visibility. Wind speed follows the same choice (mph or km/h).
-- **Larger text:** **On** makes all the text bigger; **Off** goes back. 
+- **Text size:** **Large** makes all the text bigger; **Normal** goes back. 
 - **Theme:** **Auto**, **Light** or **Dark**. Auto follows your phone or computer setting, so Afterglow switches along with it. In dark mode the page has a soft gold glow along the right edge; in light mode it has a pale dawn-sky wash with the same glow.
-- **Help & how it works** opens the README, and **Buy me a coffee** is there too.
+- **Help & how it works** opens the README, **What's new** opens the list of recent changes, and **Buy me a coffee** is there too.
 
 Afterglow remembers your choices in that browser or installed app. Each one keeps its own settings, so if you use Afterglow in Safari and from your Home Screen, set them in both.
 

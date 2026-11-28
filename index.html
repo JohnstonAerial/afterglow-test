@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.18a -->
+<!-- Afterglow v2.5.19a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -581,6 +581,10 @@
   .set-seg button{ background:transparent; border:0; color: var(--slate); font:inherit; font-size:13.5px; padding: 7px 12px; cursor:pointer; }
   .set-seg button + button{ border-left:1px solid var(--line); }
   .set-seg button.on{ background: var(--sand); color: var(--ink); font-weight:600; }
+  .newbar{ display:flex; align-items:flex-start; gap:10px; margin:10px auto 0; max-width:620px; width:calc(100% - 40px); box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--sand); font-size:13px; line-height:1.4; }
+  .newbar b{ color:var(--sand); }
+  .newbar a{ color:inherit; text-decoration:underline; white-space:nowrap; }
+  .newbar .nb-x{ margin-left:auto; flex:none; background:none; border:0; color:var(--slate); font-size:20px; line-height:1; padding:0 4px; cursor:pointer; }
   .set-link{ display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom:1px solid var(--line); color: var(--sand); text-decoration:none; font-size:15px; }
   .set-link:last-child{ border-bottom:0; }
   .set-link span{ color: var(--slate); }
@@ -684,7 +688,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.18a</div>
+    <div class="test-ver">🧪 TEST · v2.5.19a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -695,6 +699,7 @@
         <div class="set-row"><span class="set-k">Text size</span><div class="set-seg" role="group" aria-label="Text size"><button type="button" data-bigtext="0">Normal</button><button type="button" data-bigtext="1">Large</button></div></div>
         <div class="set-row"><span class="set-k">Theme</span><div class="set-seg" role="group" aria-label="Theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
         <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
+        <a class="set-link" id="whatsNewLink" href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener" aria-label="What’s new (opens the README in a new tab)">What’s new <span aria-hidden="true">›</span></a>
         <a class="set-link" href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" aria-label="Buy me a coffee (opens in a new tab)">☕ Buy me a coffee <span aria-hidden="true">›</span></a>
       </div>
       <div class="hdr-legacy" hidden>
@@ -5486,6 +5491,28 @@ function applyBigText(on){
     try{ localStorage.setItem(BIGTEXT_KEY, on ? "1" : "0"); }catch(e){}
     applyBigText(on);
   });
+})();
+// ---------- One-time "New" bar after an update (2.5.19a) ----------
+// Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own.
+(function(){
+  const NEW_ID = "2.5.19", NEW_KEY = "ag_newseen";
+  const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
+  const base = help ? (help.getAttribute("href") || "").replace(/#.*$/, "") : "";
+  const wl = document.getElementById("whatsNewLink"); if(wl && base) wl.href = base + "#whats-new";
+  let seen = null;
+  try{ seen = localStorage.getItem(NEW_KEY); }catch(e){ return; }
+  if(seen === NEW_ID) return;
+  if(seen === null){
+    let old = false;
+    try{ old = !!(localStorage.getItem("afterglow_loc") || localStorage.getItem("afterglow_recent")); }catch(e){}
+    if(!old){ try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} return; }
+  }
+  const app = document.getElementById("app"); if(!app || !app.parentNode || !base) return;
+  const bar = document.createElement("div"); bar.className = "newbar"; bar.setAttribute("role", "status");
+  bar.innerHTML = '<span><b>New:</b> tap golden hour, blue hour, Best light and the other times in the Today list to see what each means. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
+  bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
+  bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
+  app.parentNode.insertBefore(bar, app);
 })();
 // ---------- Settings panel (2.5.14d): units, larger text and theme, using the same code as the old header buttons ----------
 (function(){
