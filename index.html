@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.20b -->
+<!-- Afterglow v2.5.20c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -690,7 +690,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.20b</div>
+    <div class="test-ver">🧪 TEST · v2.5.20c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2996,19 +2996,26 @@ function rcSkelHtml(mode, minsLeft, where){
 }
 // The forecast gives sunrise/sunset as a local time at the PLACE (no offset). Turn that into a real moment using the place's timezone,
 // so the minutes-left count is right when you look at a place in a different time zone than your own.
+// 2.5.20c: building an Intl.DateTimeFormat is slow (about a millisecond each) and this ran several times for every redraw, so a day change or the Sunrise/Sunset switch took a visible beat on a phone. The formatter is now built once per time zone and each answer is remembered.
+const _plFmt = {}, _plMemo = new Map();
 function placeLocalToMs(iso, tz){
   const naive = new Date(iso).getTime(); // read as the browser's own time zone
   if(!tz || isNaN(naive)) return naive;
+  const memoKey = tz + "|" + iso;
+  if(_plMemo.has(memoKey)) return _plMemo.get(memoKey);
   try{
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
     if(!m) return naive;
     const asUtc = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    const fmtr = _plFmt[tz] || (_plFmt[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }));
     const off = ms => {
-      const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms)).reduce((o, x) => (o[x.type] = x.value, o), {});
+      const p = fmtr.formatToParts(new Date(ms)).reduce((o, x) => (o[x.type] = x.value, o), {});
       return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms;
     };
     let t = asUtc - off(asUtc);
     t = asUtc - off(t);
+    if(_plMemo.size > 500) _plMemo.clear();
+    _plMemo.set(memoKey, t);
     return t;
   }catch(e){ return naive; }
 }
