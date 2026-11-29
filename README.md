@@ -25,6 +25,8 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.5.20**
+- **A NOW tag on the Today list.** The row for any window you are in right now (Golden hour, Blue hour, Best light, or a few minutes either side of Sunrise or Sunset) turns bold with a small NOW tag, and updates by itself every half minute.
+- **Rounder satellite text.** The Reality check's "Forecast high cloud" figure is now a whole number (it showed 88.56666666666666% before).
 - **A fuller link preview.** The text shown when you share the AfterGlow link now mentions the printable one-page shoot card as well as sunrise and sunset forecasts and sun and moon planning.
 
 **2.5.19**

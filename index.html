@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.20a -->
+<!-- Afterglow v2.5.20b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -270,6 +270,8 @@
   .tl-row .k{ font-size:14px; color: rgba(245,230,211,0.78); line-height:1.25; }
   .tl-row .k small{ display:block; font-size:11.5px; color: rgba(245,230,211,0.55); margin-top:1px; }
   .tl-row .v{ font-family:'IBM Plex Mono', monospace; font-size:14px; font-weight:600; color: var(--sand); white-space:nowrap; margin-left:auto; }
+  .tl-row.now .k, .tl-row.now .v{ font-weight:700; color: var(--sand); }
+  .tl-row.now .k::after{ content:"NOW"; display:inline-block; margin-left:8px; padding:1px 6px; border-radius:999px; border:1px solid var(--gold); color: var(--gold); font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.08em; font-weight:700; vertical-align:2px; }
   .tl-row.glow .k, .tl-row.glow .v, .tl-row.glow .k small{ color: var(--gold); }
   .hero-facts{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px; margin-top:14px; }
   .hero-facts .hf:last-child:nth-child(odd){ grid-column: 1 / -1; }   /* 2.5.14c: two by two; if one tile is missing the last one spans the row */
@@ -688,7 +690,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.20a</div>
+    <div class="test-ver">🧪 TEST · v2.5.20b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2891,7 +2893,7 @@ function satHtml(sat, fcHigh, dirTxt){
   if(!sat) return "";
   const word = sat.high < 10 ? "little or none" : sat.high < 30 ? "a little" : sat.high < 60 ? "some" : sat.high < 85 ? "a lot" : "a thick layer";
   const cells = sat.pts.map(p => `<span><small>${agUnits() === "km" ? p.km + " km" : Math.round(p.km / 1.609344 / 5) * 5 + " mi"}</small><b>${p.high}%</b><small>L/M ${p.lowmid == null ? "hidden" : p.lowmid}</small></span>`).join("");
-  const fcTxt = fcHigh != null ? ` Forecast high cloud: ${fcHigh}%.` : "";
+  const fcTxt = fcHigh != null ? ` Forecast high cloud: ${Math.round(fcHigh)}%.` : "";
   return `<div class="rc-sat"><div class="rc-sat-head"><span>Satellite · ${fmt(frameN(sat.scan))}</span></div>`
     + `<div class="rc-text">High cloud ${dirTxt}, as of this scan: ${word} (${sat.maxHigh > sat.high ? `${sat.high}% average, up to ${sat.maxHigh}%` : `${sat.high}%`}). ${sat.lowmid == null ? "The satellite can't see low and mid cloud under that high layer, so it isn't used." : "Low and mid cloud: " + sat.lowmid + "%."}${fcTxt}</div>`
     + `<div class="rc-sat-key">High cloud by distance toward the sun (large). L/M is low and mid cloud there (small).</div>`
@@ -3058,6 +3060,13 @@ function moonTick(){
     if(e) e.textContent = m.emoji; if(ph) ph.textContent = m.phaseName; if(pc) pc.textContent = m.illumPct + "% lit";
   }catch(err){}
 }
+// Mark the Today-list rows whose window is open right now (2.5.20b): bold with a NOW tag; checked every 30 s and after each render.
+function markNowRows(){
+  const t = Date.now();
+  document.querySelectorAll('.tl-row[data-ws]').forEach(r => r.classList.toggle("now", t >= +r.dataset.ws && t <= +r.dataset.we));
+}
+setInterval(markNowRows, 30000);
+new MutationObserver(markNowRows).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(rcTick, 60000);
 setInterval(moonTick, 60000);
 // 2.5.7c: reopening the app after more than 15 minutes does what the Refresh button does (forecast, score, text, Moon card, "Updated" time).
@@ -3169,13 +3178,13 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
       ${(() => {
         const ms = v => new Date(v).getTime(), min = 60000, ev = ms(eventIso), evening = mode === "evening";
         const rows = [];
-        const add = (t, k, v, cls, sub, help) => { if(t != null && v) rows.push({ t: ms(t), k, v, cls: cls || "", sub: sub || "", help: help || "" }); };
+        const add = (t, k, v, cls, sub, help, win) => { if(t != null && v) rows.push({ t: ms(t), k, v, cls: cls || "", sub: sub || "", help: help || "", win: win || null }); };
         if(evening){
-          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden");
-          add(eventIso, "Sunset", fmtTime(eventIso));
-          if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`, "tap", "", "best");
+          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
+          add(eventIso, "Sunset", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
+          if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`, "tap", "", "best", [ev + 15*min, ev + 20*min]);
           add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min after sunset`, "glow");
-          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue");
+          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
           if(astroTwilight) add(astroTwilight, astroLabel, fmt(astroTwilight), "tap", "", "astro");
@@ -3183,15 +3192,15 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
           if(astroTwilight) add(astroTwilight, astroLabel, fmt(astroTwilight), "tap", "", "astro");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
-          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue");
-          if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`, "tap", "", "best");
+          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
+          if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`, "tap", "", "best", [ev - 20*min, ev - 15*min]);
           add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min before sunrise`, "glow");
-          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden");
-          add(eventIso, "Sunrise", fmtTime(eventIso));
+          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
+          add(eventIso, "Sunrise", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
         }
         rows.forEach((r, n) => r.n = n);
         rows.sort((a, b) => a.t - b.t || a.n - b.n);
-        const list = `<div class="time-list" data-anchor="times">${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}</div>`;
+        const list = `<div class="time-list" data-anchor="times">${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.win ? ` data-ws="${r.win[0]}" data-we="${r.win[1]}"` : ""}${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}</div>`;
         const w = windAtEvent(hourly, eventIso);
         // Daylight: today's sunrise to sunset, and how it changed from yesterday (the same solver for both days, so the difference is not thrown off by two sources).
         let dayTile = "";
