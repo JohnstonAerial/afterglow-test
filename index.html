@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21m -->
+<!-- Afterglow v2.5.21n -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -700,7 +700,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21m</div>
+    <div class="test-ver">🧪 TEST · v2.5.21n</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3623,7 +3623,7 @@ function skyCardHtml(p, sun, esc){
     rows.push(`<div class="plan-row2"><span>${name}${t ? " " + fmtZ(t, p.loc.tz) : ""}</span><b class="${sc.score >= 44 ? "plan-good" : ""}">${label(sc.score)} · ${sc.score}</b></div>`);
   });
   const nearToday = i === 0 ? "" : "";
-  return `<div class="card" style="margin-bottom:10px;"><div class="label">Sky forecast · ${planDayLabel(p.date)}</div>${sk.staleAt ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">Offline: this is the last forecast that loaded, from ${describeAge(Date.now() - sk.staleAt)}.</div>` : ""}${rows.join("") || '<div class="note">No sunrise or sunset score for this date.</div>'}<div class="note" style="margin-top:6px">Same score as Today and Outlook. Forecasts shift, so check again closer to the day.</div></div>`;
+  return `<div class="card" style="margin-bottom:10px;"><div class="label">Sky forecast · ${planDayLabel(p.date)}</div>${sk.staleAt ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">Offline: this is the last forecast that loaded, from ${describeAge(Date.now() - sk.staleAt)}.</div>` : ""}${rows.join("") || '<div class="note">No sunrise or sunset score for this date.</div>'}<div class="note" style="margin-top:6px">Same score as Today and Outlook.</div></div>`;
 }
 
 // ---- Calendar file (.ics): the shoot window plus the light times, in the event notes.
@@ -4447,7 +4447,7 @@ function renderPlan(app, tabsHtml){
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
   html += foldBody("tools", "Share, calendar &amp; print", (parts.share || "") + (parts.cal || ""), !!p.shareMsg);
-  html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days.${esc(tzNote)}</div>` + (parts.chk || "");
+  html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
   app.innerHTML = html;
   document.querySelectorAll("details.plan-fold").forEach(d => d.addEventListener("toggle", () => { p.fold[d.dataset.fold] = d.open; }));
 
