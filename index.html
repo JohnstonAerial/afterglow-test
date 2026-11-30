@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22c -->
+<!-- Afterglow v2.5.22d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -608,6 +608,12 @@
   .bk-row{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   .bk-row button, .bk-file{ background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-size:14px; font-family:inherit; cursor:pointer; }
   .bk-msg{ font-size:13.5px; color:var(--gold); margin:6px 0; overflow-wrap:anywhere; }
+  .bk-banner{ display:none; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; padding:10px 12px; border:1px solid var(--gold); border-radius:12px; background:rgba(201,162,74,.10); font-size:14px; line-height:1.4; }   /* 2.5.22d: back-up reminder, like the checklist's */
+  body.bk-dirty .bk-banner{ display:flex; }
+  .bk-banner span{ flex:1 1 220px; min-width:0; }
+  .bk-banner button{ font:inherit; font-size:13.5px; border-radius:10px; cursor:pointer; padding:7px 12px; }
+  .bk-banner .bk-go{ background:var(--gold); border:1px solid var(--gold); color:#1b1b1f; font-weight:600; }
+  .bk-banner .bk-x{ background:transparent; border:1px solid var(--line); color:var(--slate); padding:7px 10px; }
   .bk-h{ font-size:12.5px; color:var(--slate); margin:12px 0 2px; text-transform:uppercase; letter-spacing:.08em; font-family:'IBM Plex Mono', monospace; }
   html[data-theme="light"] .set-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   .theme-panel{ position:absolute; right:0; top: calc(100% + 8px); z-index: 6000; width: 230px; padding: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
@@ -711,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22c</div>
+    <div class="test-ver">🧪 TEST · v2.5.22d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -742,6 +748,8 @@
     </div>
     <button id="locBtn" aria-label="Change location"><span aria-hidden="true">📍</span><span class="loc-name" id="locName">Choose location</span><span class="loc-change">Change ▾</span></button>
   </header>
+
+  <div class="bk-banner" id="bkBanner" role="status"><span>⚠ <b>Your saved plans and things in the way are on this device only.</b> Back them up so you do not lose them.</span><button type="button" class="bk-go" id="bkBannerGo">Back up now</button><button type="button" class="bk-x" id="bkBannerX" aria-label="Dismiss">✕</button></div>
 
   <div id="app"><div class="loading">Reading the sky…</div></div>
 
@@ -5656,14 +5664,31 @@ function applyBigText(on){
     g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size and theme. It stays on your device unless you copy or save it.";
     g("bkText").value = ""; say("");
   };
+  // Back-up reminder, like the checklist's: shown after a plan or a thing in the way is saved, changed or removed; cleared by a finished backup or the X.
+  const BK_WATCH = [PLANS_KEY, OBST_KEY];
+  let bkReady = false; setTimeout(() => { bkReady = true; }, 2000);
+  try{
+    const q = location.search || "";
+    if(/[?&]notrack(=|&|$)/.test(q)) localStorage.setItem("agNoTrack", "1"); else if(/[?&]track(=|&|$)/.test(q)) localStorage.removeItem("agNoTrack");
+  }catch(e){}
+  const bkOff = () => { try{ return localStorage.getItem("agNoTrack") === "1"; }catch(e){ return false; } };
+  const bkMark = () => { if(bkReady && !bkOff()) document.body.classList.add("bk-dirty"); };
+  const bkClear = () => document.body.classList.remove("bk-dirty");
+  try{
+    const si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function(k, v){ if(this === window.localStorage && BK_WATCH.indexOf(k) > -1 && this.getItem(k) !== String(v)) bkMark(); return si.apply(this, arguments); };
+    Storage.prototype.removeItem = function(k){ if(this === window.localStorage && BK_WATCH.indexOf(k) > -1 && this.getItem(k) !== null) bkMark(); return ri.apply(this, arguments); };
+  }catch(e){}
   const open = on => { bd.classList.toggle("open", on); if(on) fresh(); };
+  g("bkBannerGo").addEventListener("click", () => { open(true); });
+  g("bkBannerX").addEventListener("click", bkClear);
   link.addEventListener("click", e => { e.stopPropagation(); const p = document.getElementById("setPanel"); if(p) p.hidden = true; open(true); });
   g("closeBackupModal").addEventListener("click", () => open(false));
   bd.addEventListener("click", e => { if(e.target === bd) open(false); });
   document.addEventListener("keydown", e => { if(e.key === "Escape") bd.classList.remove("open"); });
   g("bkCopy").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.clipboard.writeText(code); say("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
+    try{ await navigator.clipboard.writeText(code); bkClear(); say("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
     catch(e){ g("bkText").value = code; g("bkText").select(); say("Couldn't copy by itself. The code is in the box below: select it and copy."); }
   });
   // Same ways of saving as the checklist's backup: a Save dialog on desktop Chrome and Edge, the share sheet on phones and tablets (choose Save to Files, AirDrop, email...), and a plain download as the fallback. Share... sends the code as text where it makes sense.
@@ -5681,28 +5706,28 @@ function applyBigText(on){
   if(HAS_SHARE) g("bkShare").hidden = false;
   g("bkShare").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.share({ text: code }); say("Shared. To restore it, paste the code here and tap Restore from code."); }
+    try{ await navigator.share({ text: code }); bkClear(); say("Shared. To restore it, paste the code here and tap Restore from code."); }
     catch(e){ if(e && e.name === "AbortError") return; say("Sharing isn't available here. Use Copy code or Save file.", true); }
   });
   g("bkSave").addEventListener("click", async () => {
     const nd = new Date(), p2 = n => String(n).padStart(2, "0");
     const name = "afterglow-backup-" + nd.getFullYear() + "-" + p2(nd.getMonth() + 1) + "-" + p2(nd.getDate()) + ".json";
     const file = new File([JSON.stringify(build(), null, 1)], name, { type: "application/json" });
-    const done = "Backup complete. Restore it any time with Restore from file…";
+    const done = "Backup complete. Restore it any time with Restore from file…"; 
     if(window.showSaveFilePicker){
       try{
         const h = await window.showSaveFilePicker({ id: "afterglow-backup", startIn: "documents", suggestedName: name, types: [{ description: "AfterGlow backup", accept: { "application/json": [".json"] } }] });
-        const w = await h.createWritable(); await w.write(file); await w.close(); say(done); return;
+        const w = await h.createWritable(); await w.write(file); await w.close(); bkClear(); say(done); return;
       }catch(e){ if(e && e.name === "AbortError") return; }
     }
     let shareErr = null;
     try{
-      if(!HAS_SHARE && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); say(done); return; }
+      if(!HAS_SHARE && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); bkClear(); say(done); return; }
     }catch(e){ if(e && e.name === "AbortError") return; shareErr = e; }
     try{
       const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      say(shareErr ? "The share sheet didn't open (" + (shareErr.name || "error") + "), so the file was downloaded instead. Tap Save file again to choose where to save it." : "Backup started. If your browser asks, choose where to save it. Restore it any time with Restore from file…");
+      bkClear(); say(shareErr ? "The share sheet didn't open (" + (shareErr.name || "error") + "), so the file was downloaded instead. Tap Save file again to choose where to save it." : "Backup started. If your browser asks, choose where to save it. Restore it any time with Restore from file…");
     }catch(e){ say("Couldn't save a file here. Use Copy code instead.", true); }
   });
   const okLoc = x => x && typeof x.name === "string" && isFinite(x.lat) && isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
