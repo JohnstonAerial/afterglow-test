@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21d -->
+<!-- Afterglow v2.5.21e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -328,8 +328,8 @@
   .ob-lbl{ flex:0 0 72px; }
   .plan-btn:disabled{ opacity:.35; cursor:default; }
   .dock-date{ display:flex; align-items:center; gap:8px; }
-  .dock-datelbl{ position:relative; flex:1 1 auto; min-width:0; text-align:center; font-weight:600; font-size:15px; color: var(--sand); text-decoration: underline dotted; text-underline-offset:4px; padding:6px 4px; cursor:pointer; }
-  .dock-dateinp{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+  .dock-datelbl{ position:relative; background:none; border:0; font-family:inherit; margin:0; flex:1 1 auto; min-width:0; text-align:center; font-weight:600; font-size:15px; color: var(--sand); text-decoration: underline dotted; text-underline-offset:4px; padding:6px 4px; cursor:pointer; }
+  .dock-dateinp{ position:absolute; left:50%; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; font-size:16px; }
   .plan-dock .dock-top{ margin-top:2px; justify-content:space-between; }
   .dock-hint{ text-align:right; }
   .dock-date .dock-day{ width:34px; min-width:34px; flex:0 0 34px; height:34px; font-size:18px; line-height:1; }
@@ -699,7 +699,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21d</div>
+    <div class="test-ver">🧪 TEST · v2.5.21e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -4350,7 +4350,7 @@ function renderPlan(app, tabsHtml){
   const dockDay = parseLocalDate(p.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
   const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
   html = html.replace("<!--FSPANEL-->", fsPanel);
-  html += `<div class="plan-dock"><div class="dock-date"><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><label class="dock-datelbl"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></label><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
+  html += `<div class="plan-dock"><div class="dock-date"><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><button type="button" class="dock-datelbl" id="dockDateBtn"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" tabindex="-1" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></button><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
     <div class="dock-top"><div class="plan-clock" id="planTime">&nbsp;</div><div class="dock-lbl dock-hint">drag to move the lines</div></div>
     <input type="range" class="plan-range" id="planSlider" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}">
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
@@ -4655,6 +4655,8 @@ function renderPlan(app, tabsHtml){
   $("dockPrev").addEventListener("click", () => go(planShift(p.date, -1)));   // 2.5.21c: day arrows on the stuck time bar, so the day can change from anywhere on the page
   $("dockNext").addEventListener("click", () => go(planShift(p.date, 1)));
   $("planDate").addEventListener("change", (e) => go(e.target.value));
+  // 2.5.21e: only the date text opens the picker (the invisible input no longer sits over the area around the arrows)
+  $("dockDateBtn").addEventListener("click", () => { const di = $("planDate"); try{ if(di.showPicker) di.showPicker(); else { di.focus(); di.click(); } }catch(e){ try{ di.focus(); di.click(); }catch(e2){} } });
   const setPlace = (loc) => { addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.searching = false; p.results = []; p.msg = ""; p.date = p.date || planToday(loc.tz); render(); };
   const gpsBtn = $("planGps");
   if(gpsBtn) gpsBtn.addEventListener("click", () => {
