@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22a -->
+<!-- Afterglow v2.5.22b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -603,6 +603,12 @@
   .set-link{ display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom:1px solid var(--line); color: var(--sand); text-decoration:none; font-size:15px; }
   .set-link:last-child{ border-bottom:0; }
   .set-link span{ color: var(--slate); }
+  button.set-link{ width:100%; background:none; border:0; border-bottom:1px solid var(--line); font-family:inherit; cursor:pointer; text-align:left; }   /* 2.5.22b */
+  .bk-ta{ width:100%; min-height:84px; background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-size:13px; font-family:ui-monospace, Menlo, monospace; margin:6px 0 8px; resize:vertical; }
+  .bk-row{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .bk-row button, .bk-file{ background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-size:14px; font-family:inherit; cursor:pointer; }
+  .bk-msg{ font-size:13.5px; color:var(--gold); margin:6px 0; overflow-wrap:anywhere; }
+  .bk-h{ font-size:12.5px; color:var(--slate); margin:12px 0 2px; text-transform:uppercase; letter-spacing:.08em; font-family:'IBM Plex Mono', monospace; }
   html[data-theme="light"] .set-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   .theme-panel{ position:absolute; right:0; top: calc(100% + 8px); z-index: 6000; width: 230px; padding: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
   .theme-panel[hidden]{ display:none; }
@@ -705,7 +711,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22a</div>
+    <div class="test-ver">🧪 TEST · v2.5.22b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -715,6 +721,7 @@
         <div class="set-row"><span class="set-k">Units</span><div class="set-seg" role="group" aria-label="Units"><button type="button" data-unit="mi">mi</button><button type="button" data-unit="km">km</button></div></div>
         <div class="set-row"><span class="set-k">Text size</span><div class="set-seg" role="group" aria-label="Text size"><button type="button" data-bigtext="0">Normal</button><button type="button" data-bigtext="1">Large</button></div></div>
         <div class="set-row"><span class="set-k">Theme</span><div class="set-seg" role="group" aria-label="Theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+        <button type="button" class="set-link" id="backupLink" aria-haspopup="dialog">Back up &amp; restore <span aria-hidden="true">›</span></button>
         <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
         <a class="set-link" id="whatsNewLink" href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener" aria-label="What’s new (opens the README in a new tab)">What’s new <span aria-hidden="true">›</span></a>
         <a class="set-link" href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" aria-label="Buy me a coffee (opens in a new tab)">☕ Buy me a coffee <span aria-hidden="true">›</span></a>
@@ -755,6 +762,20 @@
     <div class="modal-actions">
       <button id="closeModal">Cancel</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="backupBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <h3 id="backupTitle">Back up &amp; restore</h3>
+    <div class="tier-note" id="bkSummary" style="margin-top:0"></div>
+    <div class="bk-row"><button type="button" id="bkCopy">Copy backup code</button><button type="button" id="bkSave">Save backup file</button></div>
+    <div class="bk-h">Restore</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or choose a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size and theme.</div>
+    <textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Choose file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+    <div class="bk-msg" id="bkMsg" role="status"></div>
+    <div class="modal-actions"><button id="closeBackupModal">Close</button></div>
   </div>
 </div>
 
@@ -5606,6 +5627,93 @@ function applyBigText(on){
   bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   app.parentNode.insertBefore(bar, app);
+})();
+// ---------- Back up & restore (2.5.22b): saved plans, things in the way, home place and settings, as a code or a file ----------
+(function(){
+  const bd = document.getElementById("backupBackdrop"), link = document.getElementById("backupLink");
+  if(!bd || !link) return;
+  const g = id => document.getElementById(id), PFX = "AFTERGLOW-BACKUP-1:";
+  const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const jget = (k, d) => { try{ const v = JSON.parse(lsGet(k)); return v == null ? d : v; }catch(e){ return d; } };
+  const obstCount = o => Object.keys(o || {}).reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].length : 0), 0);
+  const build = () => {
+    const loc = jget("afterglow_loc", null);
+    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY) };
+  };
+  const toCode = o => PFX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const fromText = t => {
+    t = String(t || "").trim();
+    if(t.length > 3000000) throw new Error("too big");
+    const raw = t.startsWith(PFX) ? decodeURIComponent(escape(atob(t.slice(PFX.length).replace(/\s+/g, "")))) : t;
+    const o = JSON.parse(raw);
+    if(!o || o.app !== "afterglow" || typeof o !== "object") throw new Error("not a backup");
+    return o;
+  };
+  const say = (t, bad) => { const m = g("bkMsg"); m.textContent = t; m.style.color = bad ? "#e0775f" : ""; };
+  const fresh = () => {
+    const b = build(), np = b.plans.length, no = obstCount(b.obst);
+    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size and theme. It stays on your device unless you copy or save it.";
+    g("bkText").value = ""; say("");
+  };
+  const open = on => { bd.classList.toggle("open", on); if(on) fresh(); };
+  link.addEventListener("click", e => { e.stopPropagation(); const p = document.getElementById("setPanel"); if(p) p.hidden = true; open(true); });
+  g("closeBackupModal").addEventListener("click", () => open(false));
+  bd.addEventListener("click", e => { if(e.target === bd) open(false); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") bd.classList.remove("open"); });
+  g("bkCopy").addEventListener("click", async () => {
+    const code = toCode(build());
+    try{ await navigator.clipboard.writeText(code); say("Backup code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
+    catch(e){ g("bkText").value = code; g("bkText").select(); say("Couldn't copy by itself. The code is in the box below: select it and copy."); }
+  });
+  g("bkSave").addEventListener("click", () => {
+    try{
+      const blob = new Blob([JSON.stringify(build(), null, 1)], { type: "application/json" }), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "afterglow-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      say("Backup file saved.");
+    }catch(e){ say("Couldn't save a file here. Use Copy backup code instead.", true); }
+  });
+  const okLoc = x => x && typeof x.name === "string" && isFinite(x.lat) && isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
+  const restore = o => {
+    let np = 0, no = 0;
+    const plans = loadPlans(), have = new Set(plans.map(x => x.link));
+    (Array.isArray(o.plans) ? o.plans : []).slice(0, 60).forEach(x => {
+      if(!x || typeof x.link !== "string" || typeof x.name !== "string" || !/[?&]view=plan(&|$)/.test(x.link) || x.link.length > 6000 || have.has(x.link)) return;
+      const clean = t => String(t || "").replace(/[<>]/g, "").slice(0, 80);
+      plans.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: clean(x.name) || "Plan", link: x.link, place: clean(x.place), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null, ts: +x.ts || Date.now() });
+      have.add(x.link); np++;
+    });
+    savePlans(plans);
+    const all = jget(OBST_KEY, {}), inO = (o.obst && typeof o.obst === "object") ? o.obst : {};
+    Object.keys(inO).slice(0, 200).forEach(k => {
+      if(!/^-?\d{1,2}\.\d{3},-?\d{1,3}\.\d{3}$/.test(k) || !Array.isArray(inO[k])) return;
+      const cur = Array.isArray(all[k]) ? all[k] : [], sig = z => [z.type, Math.round(z.a1), Math.round(z.a2), Math.round(z.d), Math.round(z.h)].join(",");
+      const seen = new Set(cur.map(sig));
+      inO[k].slice(0, 40).forEach(z => {
+        if(!z || !OB_TYPES.some(q => q[0] === z.type) || ![z.a1, z.a2, z.h, z.d].every(isFinite) || z.a1 < 0 || z.a1 > 360 || z.a2 < 0 || z.a2 > 360 || z.h <= 0 || z.h > 30000 || z.d <= 0 || z.d > 500000 || seen.has(sig(z))) return;
+        cur.push({ name: String(z.name || "").replace(/[<>&"'`]/g, "").slice(0, 30) || "Obstacle", type: z.type, a1: z.a1, a2: z.a2, h: z.h, d: z.d }); seen.add(sig(z)); no++;
+      });
+      if(cur.length) all[k] = cur;
+    });
+    try{ localStorage.setItem(OBST_KEY, JSON.stringify(all)); }catch(e){}
+    try{
+      if(okLoc(o.loc) && o.loc.name !== MYLOC) localStorage.setItem("afterglow_loc", JSON.stringify({ name: o.loc.name.slice(0, 80), lat: o.loc.lat, lon: o.loc.lon, tz: o.loc.tz || null }));
+      const rec = loadRecents(); (Array.isArray(o.recent) ? o.recent : []).slice(0, 6).reverse().forEach(x => { if(okLoc(x) && !rec.some(r => Math.abs(r.lat - x.lat) < 0.002 && Math.abs(r.lon - x.lon) < 0.002)) rec.push({ name: x.name.slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, RECENT_MAX)));
+      if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
+      if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
+      if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
+    }catch(e){}
+    return { np, no };
+  };
+  const run = text => {
+    let o; try{ o = fromText(text); }catch(e){ say("That doesn't look like an AfterGlow backup.", true); return; }
+    const r = restore(o);
+    say("Restored: " + r.np + " new plan" + (r.np === 1 ? "" : "s") + " and " + r.no + " new thing" + (r.no === 1 ? "" : "s") + " in the way, plus your place and settings. Reloading…");
+    setTimeout(() => location.reload(), 1300);
+  };
+  g("bkRestore").addEventListener("click", () => { const t = g("bkText").value.trim(); if(!t){ say("Paste a backup code first, or choose a backup file.", true); return; } run(t); });
+  g("bkFile").addEventListener("change", () => { const f = g("bkFile").files && g("bkFile").files[0]; if(!f) return; if(f.size > 3000000){ say("That file is too big to be an AfterGlow backup.", true); return; } const r = new FileReader(); r.onload = () => run(String(r.result || "")); r.onerror = () => say("Couldn't read that file.", true); r.readAsText(f); });
 })();
 // ---------- Settings panel (2.5.14d): units, larger text and theme, using the same code as the old header buttons ----------
 (function(){
