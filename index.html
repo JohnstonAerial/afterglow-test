@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21j -->
+<!-- Afterglow v2.5.21k -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -699,7 +699,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21j</div>
+    <div class="test-ver">🧪 TEST · v2.5.21k</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3243,7 +3243,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
             const a = solverLen(new Date(ss)), b = solverLen(new Date(ss - 86400000));
             let cmp = "";
             if(a != null && b != null){ const dm = Math.round(a - b); cmp = dm === 0 ? "same as yesterday" : (dm > 0 ? "+" : "−") + Math.abs(dm) + " m vs yesterday"; }
-            dayTile = `<div class="hf"><div class="k">Daylight</div><div class="v">${Math.floor(len / 60)} h ${String(len % 60).padStart(2, "0")} m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
+            dayTile = `<div class="hf"><div class="k">Day length</div><div class="v">${Math.floor(len / 60)} h ${String(len % 60).padStart(2, "0")} m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
           }
         }catch(e){ dayTile = ""; }
         // 2.5.14c: the fourth tile is Visibility (or Humidity when there is no visibility figure), worded the same as the Sky breakdown.
