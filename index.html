@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22b -->
+<!-- Afterglow v2.5.22c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -711,7 +711,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22b</div>
+    <div class="test-ver">🧪 TEST · v2.5.22c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -769,11 +769,12 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
     <h3 id="backupTitle">Back up &amp; restore</h3>
     <div class="tier-note" id="bkSummary" style="margin-top:0"></div>
-    <div class="bk-row"><button type="button" id="bkCopy">Copy backup code</button><button type="button" id="bkSave">Save backup file</button></div>
+    <div class="bk-row"><button type="button" id="bkCopy">Copy code</button><button type="button" id="bkSave">Save file</button><button type="button" id="bkShare" hidden>Share…</button></div>
+    <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
-    <div class="tier-note" style="margin-top:2px">Paste a backup code, or choose a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size and theme.</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size and theme.</div>
     <textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-    <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Choose file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+    <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
     <div class="modal-actions"><button id="closeBackupModal">Close</button></div>
   </div>
@@ -5662,16 +5663,47 @@ function applyBigText(on){
   document.addEventListener("keydown", e => { if(e.key === "Escape") bd.classList.remove("open"); });
   g("bkCopy").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.clipboard.writeText(code); say("Backup code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
+    try{ await navigator.clipboard.writeText(code); say("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
     catch(e){ g("bkText").value = code; g("bkText").select(); say("Couldn't copy by itself. The code is in the box below: select it and copy."); }
   });
-  g("bkSave").addEventListener("click", () => {
+  // Same ways of saving as the checklist's backup: a Save dialog on desktop Chrome and Edge, the share sheet on phones and tablets (choose Save to Files, AirDrop, email...), and a plain download as the fallback. Share... sends the code as text where it makes sense.
+  const HAS_SHARE = (() => { try{
+    if(typeof navigator.share !== "function") return false;
+    const f = new File(["{}"], "x.json", { type: "application/json" });
+    const fileShare = !!(navigator.canShare && navigator.canShare({ files: [f] })), touch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+    return !!window.showSaveFilePicker || !fileShare || !touch;
+  }catch(e){ return false; } })();
+  const sheet = (() => { try{ return typeof navigator.share === "function" && !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }catch(e){ return false; } })();
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent || "");
+  g("bkHint").innerHTML = (HAS_SHARE ? "<b>Save file</b> keeps a .json file on this device. <b>Share…</b> sends the code to yourself or someone else, for example by " + (apple ? "AirDrop, Messages or email. " : "email or a messaging app. ")
+    : sheet ? (apple ? "<b>Save file</b> opens your share sheet: choose <b>Save to Files</b>, or send the backup to yourself by AirDrop, Messages or email. " : "<b>Save file</b> opens your share sheet: choose where to save the backup, or send it to yourself by email or a messaging app. ")
+    : "<b>Save file</b> keeps a .json file on this device. ") + "<b>Copy code</b> puts the code on your clipboard.";
+  if(HAS_SHARE) g("bkShare").hidden = false;
+  g("bkShare").addEventListener("click", async () => {
+    const code = toCode(build());
+    try{ await navigator.share({ text: code }); say("Shared. To restore it, paste the code here and tap Restore from code."); }
+    catch(e){ if(e && e.name === "AbortError") return; say("Sharing isn't available here. Use Copy code or Save file.", true); }
+  });
+  g("bkSave").addEventListener("click", async () => {
+    const nd = new Date(), p2 = n => String(n).padStart(2, "0");
+    const name = "afterglow-backup-" + nd.getFullYear() + "-" + p2(nd.getMonth() + 1) + "-" + p2(nd.getDate()) + ".json";
+    const file = new File([JSON.stringify(build(), null, 1)], name, { type: "application/json" });
+    const done = "Backup complete. Restore it any time with Restore from file…";
+    if(window.showSaveFilePicker){
+      try{
+        const h = await window.showSaveFilePicker({ id: "afterglow-backup", startIn: "documents", suggestedName: name, types: [{ description: "AfterGlow backup", accept: { "application/json": [".json"] } }] });
+        const w = await h.createWritable(); await w.write(file); await w.close(); say(done); return;
+      }catch(e){ if(e && e.name === "AbortError") return; }
+    }
+    let shareErr = null;
     try{
-      const blob = new Blob([JSON.stringify(build(), null, 1)], { type: "application/json" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "afterglow-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      if(!HAS_SHARE && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); say(done); return; }
+    }catch(e){ if(e && e.name === "AbortError") return; shareErr = e; }
+    try{
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      say("Backup file saved.");
-    }catch(e){ say("Couldn't save a file here. Use Copy backup code instead.", true); }
+      say(shareErr ? "The share sheet didn't open (" + (shareErr.name || "error") + "), so the file was downloaded instead. Tap Save file again to choose where to save it." : "Backup started. If your browser asks, choose where to save it. Restore it any time with Restore from file…");
+    }catch(e){ say("Couldn't save a file here. Use Copy code instead.", true); }
   });
   const okLoc = x => x && typeof x.name === "string" && isFinite(x.lat) && isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
   const restore = o => {
