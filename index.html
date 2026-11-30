@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21f -->
+<!-- Afterglow v2.5.21g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -699,7 +699,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21f</div>
+    <div class="test-ver">🧪 TEST · v2.5.21g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -4315,6 +4315,7 @@ function renderPlan(app, tabsHtml){
   syncLocLabel();
   // About 2 km: a fresh "My location" lookup moves a little each time, and that is still the same place.
   const sameAsSaved = Math.abs(state.loc.lat - p.loc.lat) < 0.02 && Math.abs(state.loc.lon - p.loc.lon) < 0.02;
+  html += "<!--DOCK-->";   // 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
   if(p.searching){
     html += `<form class="plan-search" id="planForm"><input id="planQ" type="search" placeholder="City, state, ZIP, or coordinates" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button class="plan-btn" type="submit">Search</button></form>`;
     html += `<button type="button" class="plan-btn plan-res" id="planGps" style="margin-top:8px;"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>${p.loc.name === MYLOC ? "Update my location" : "My location"}</span></button>`;
@@ -4350,6 +4351,7 @@ function renderPlan(app, tabsHtml){
   const dockDay = parseLocalDate(p.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
   const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
   html = html.replace("<!--FSPANEL-->", fsPanel);
+  i0 = html.length;   // the replace above can change the length, so mark the start of the dock after it
   html += `<div class="plan-dock"><div class="dock-date"><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><div class="dock-datelbl" id="dockDateBtn"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></div><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
     <div class="dock-top"><div class="plan-clock" id="planTime">&nbsp;</div><div class="dock-lbl dock-hint">drag to move the lines</div></div>
     <input type="range" class="plan-range" id="planSlider" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}">
@@ -4430,7 +4432,8 @@ function renderPlan(app, tabsHtml){
   const foldBody = (key, title, inner, force, cls) => `<details class="plan-fold${cls ? " " + cls : ""}" data-fold="${key}"${(p.fold[key] || force) ? " open" : ""}><summary>${title}</summary><div class="fold-body">${inner}</div></details>`;
   const vDrone = p.vmode !== "ground", vFt = vDrone ? Math.max(0, p.alt == null ? 400 : p.alt) : 0, vObs = loadObst(p.loc).length;
   const vTitle = "Height &amp; things in the way<span class=\"sub\">" + (vDrone ? lenOut(vFt, planUnit()) : "From the ground") + " · " + (vObs ? vObs + " in the way" : "nothing in the way") + "</span>";
-  html += (parts.time || "") + (parts.hz || "") + (parts.sky || "");
+  html = html.replace("<!--DOCK-->", () => parts.time || "");
+  html += (parts.hz || "") + (parts.sky || "");
   html += foldBody("view", vTitle, parts.view || "", false, "two");
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
