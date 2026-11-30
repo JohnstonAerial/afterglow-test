@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.20c -->
+<!-- Afterglow v2.5.21a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -670,6 +670,8 @@
   .tl-big{ font-size:16px; font-weight:700; margin-top:6px; line-height:1.15; overflow-wrap:anywhere; }
   .tl-time{ font-family:'IBM Plex Mono', monospace; font-size:15px; margin-top:4px; }
   .tl-sub{ font-size:12px; color:var(--slate); margin-top:6px; }
+  .tl-slim{ font-size:12.5px; line-height:1.4; color:var(--slate-dim); padding:2px 6px; text-align:center; }
+  .tl-slim-l{ font-family:var(--mono, ui-monospace, monospace); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; margin-right:6px; opacity:.85; }
   .tl-msg{ font-size:13px; line-height:1.4; color:var(--slate); margin-top:6px; }
   .tl-note{ font-size:13px; line-height:1.5; color:var(--slate); margin-top:14px; }
   .tl-live{ margin-top:14px; padding:10px 12px; border-left:3px solid var(--gold); background:rgba(242,184,75,.07); border-radius:0 8px 8px 0; font-size:13px; line-height:1.45; color:var(--slate); }
@@ -690,7 +692,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.20c</div>
+    <div class="test-ver">🧪 TEST · v2.5.21a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2643,6 +2645,7 @@ function timelapseTile(title, r, emptyMsg, sub, wide){
 function timelapseCardHTML(result){
   const noData = !result || ((!result.sun || !result.sun.points.length) && (!result.moon || !result.moon.points.length));
   const allOver = noData && result && ((result.sun && result.sun.over) || (result.moon && result.moon.over));
+  if(allOver) return `<div class="tl-slim" style="grid-column: 1 / -1;"><span class="tl-slim-l">Timelapse</span> Both windows have passed for today.</div>`;   // 2.5.21a: a slim line instead of a mostly empty card
   if(noData){
     return `<div class="card" style="grid-column: 1 / -1;">
       <div class="label">Timelapse conditions</div>
