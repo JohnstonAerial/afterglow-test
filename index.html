@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21b -->
+<!-- Afterglow v2.5.21c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -327,6 +327,8 @@
   .plan-fold.two > summary .sub{ flex-basis:100%; margin:0; text-align:left; white-space:normal; }
   .ob-lbl{ flex:0 0 72px; }
   .plan-btn:disabled{ opacity:.35; cursor:default; }
+  .dock-top .dock-day{ width:34px; min-width:34px; flex:0 0 34px; height:34px; font-size:18px; line-height:1; }
+  .dock-top .dock-day:disabled{ opacity:.35; }
   .plan-btn.round{ width:36px; min-width:36px; flex:0 0 36px; height:36px; padding:0; border-radius:50%; font-size:16px; }
   .plan-saved-note{ margin:0 0 8px; font-size:13px; }
   .plan-place{ flex:1; min-width:0; text-align:left; display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
@@ -692,7 +694,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21b</div>
+    <div class="test-ver">🧪 TEST · v2.5.21c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -4344,7 +4346,7 @@ function renderPlan(app, tabsHtml){
   const dockDay = parseLocalDate(p.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
   const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
   html = html.replace("<!--FSPANEL-->", fsPanel);
-  html += `<div class="plan-dock"><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTime">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the lines</div></div><button class="plan-seg-b jump" id="planNow">Now</button></div>
+  html += `<div class="plan-dock"><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTime">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the lines</div></div><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
     <input type="range" class="plan-range" id="planSlider" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}">
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
   cap("time", i0);
@@ -4647,6 +4649,8 @@ function renderPlan(app, tabsHtml){
   const go = (d) => { if(/^\d{4}-\d{2}-\d{2}$/.test(d)){ const t0 = planToday(p.loc.tz); p.date = d < t0 ? t0 : d; p.msg = ""; render(); } };
   $("planPrev").addEventListener("click", () => go(planShift(p.date, -1)));
   $("planNext").addEventListener("click", () => go(planShift(p.date, 1)));
+  $("dockPrev").addEventListener("click", () => go(planShift(p.date, -1)));   // 2.5.21c: day arrows on the stuck time bar, so the day can change from anywhere on the page
+  $("dockNext").addEventListener("click", () => go(planShift(p.date, 1)));
   $("planToday").addEventListener("click", () => go(planToday(p.loc.tz)));
   $("planDate").addEventListener("change", (e) => go(e.target.value));
   const setPlace = (loc) => { addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.searching = false; p.results = []; p.msg = ""; p.date = p.date || planToday(loc.tz); render(); };
