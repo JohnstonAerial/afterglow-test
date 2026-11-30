@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21a -->
+<!-- Afterglow v2.5.21b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -692,7 +692,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21a</div>
+    <div class="test-ver">🧪 TEST · v2.5.21b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1970,6 +1970,12 @@ function scoreWindow(hourly, evtIso, mode, beam, obs){
   const sc = scoreEvent(bl.h3, 0, bl.b3);
   if(!sc) return base;
   sc.atEvent = base.atEvent; sc.atEventX = base.atEventX;
+  // 2.5.21b (test): lit-cloud floor. 21-29 Nov webcam rows: when the forecast says thick mid or high cloud at sunset with little low cloud, but the satellite can see through the high layer (95% or less), the sky was lit (Fair or better) in 22 of 23 rows while the app said Flat. Lift a sunset score below 30 to 30. Evening only, and only while the satellite reading is in the blend.
+  const LIT_LOW_MAX = 20, LIT_THICK_MIN = 80, LIT_SAT_HIGH_MAX = 95, LIT_FLOOR = 30;
+  if(mode === "evening" && base.low <= LIT_LOW_MAX && (base.mid >= LIT_THICK_MIN || base.high >= LIT_THICK_MIN) && obs.high != null && obs.high <= LIT_SAT_HIGH_MAX){
+    if(sc.score < LIT_FLOOR){ sc.score = LIT_FLOOR; sc.litFloor = true; }
+    if(sc.scoreX < LIT_FLOOR) sc.scoreX = LIT_FLOOR;
+  }
   sc.fc = { score: base.score, scoreX: base.scoreX, low: base.low, mid: base.mid, high: base.high, beamLow: base.beamLow, beamMid: base.beamMid };
   sc.live = obs;
   return sc;
@@ -2039,6 +2045,7 @@ function liveWhy(s){
     const flm = Math.max(f.low, f.mid), slm = Math.max(s.low, s.mid);
     if(o.lm != null && Math.abs(o.lm - flm) >= 15) parts.push(`low and mid cloud reported at ${Math.round(o.lm)}% (forecast ${Math.round(flm)}%)`);
     if(o.blm != null && f.beamLow != null && Math.abs(o.blm - Math.max(f.beamLow, f.beamMid)) >= 15) parts.push(`${Math.round(o.blm)}% low and mid cloud toward the sun (forecast ${Math.round(Math.max(f.beamLow, f.beamMid))}%)`);
+    if(s.litFloor) parts.push("the forecast shows thick cloud, but the satellite can see through it, so it can still light up");
     const why = parts.length ? parts.join("; ") : "the latest reports";
     return `<div class="hero-sub live-why" style="margin-top:8px;font-size:13px;opacity:.85;">${s.score > f.score ? "Raised" : "Lowered"} from the forecast score of ${f.score}: ${why}.</div>`;
   }catch(e){ return ""; }
