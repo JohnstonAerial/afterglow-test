@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21n -->
+<!-- Afterglow v2.5.22a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -525,6 +525,11 @@
   .ob-types{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:0 0 8px; }
   .ob-type{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--slate); font:inherit; font-size:12.5px; cursor:pointer; }
   .ob-type.on{ border-color:var(--gold); color:var(--cream, inherit); font-weight:700; background:var(--panel2, rgba(240,178,75,.1)); }
+  .plan-saved{ display:flex; gap:8px; align-items:stretch; margin-bottom:8px; }   /* 2.5.22a: My plans rows */
+  .plan-saved-go{ flex:1 1 auto; min-width:0; text-align:left; background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-family:inherit; cursor:pointer; }
+  .plan-saved-go b{ display:block; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+  .plan-saved-go span{ display:block; font-size:12.5px; color:var(--slate); margin-top:2px; overflow-wrap:anywhere; }
+  .plan-saved-x{ flex:0 0 auto; background:transparent; border:1px solid var(--line); color:var(--slate); border-radius:12px; padding:0 12px; font-family:inherit; font-size:13px; cursor:pointer; }
   .plan-name-lbl{ display:block; font-size:12.5px; color: var(--slate); margin: 6px 0 4px; }
   .plan-tap-row{ margin: 0 0 8px; }
   .hdr-top{ flex-wrap: wrap; row-gap: 8px; }
@@ -700,7 +705,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21n</div>
+    <div class="test-ver">🧪 TEST · v2.5.22a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3540,9 +3545,13 @@ function planLink(p){
   if(ob) q.set("ob", ob);
   return location.origin + location.pathname + "?" + q.toString();
 }
-function planFromLink(){
+// 2.5.22a: saved plans. Each is the same link Share copies (place, date, time, Subject, height, things in the way), kept on this device under a name.
+const PLANS_KEY = "afterglow_plans";
+function loadPlans(){ try{ const a = JSON.parse(localStorage.getItem(PLANS_KEY)); return Array.isArray(a) ? a.filter(x => x && x.id && x.name && x.link) : []; }catch(e){ return []; } }
+function savePlans(a){ try{ localStorage.setItem(PLANS_KEY, JSON.stringify(a.slice(0, 40))); return true; }catch(e){ return false; } }
+function planFromLink(search){
   try{
-    const q = new URLSearchParams(location.search);
+    const q = new URLSearchParams(search != null ? search : location.search);
     if(q.get("view") !== "plan") return null;
     const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
     if(!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
@@ -4446,6 +4455,16 @@ function renderPlan(app, tabsHtml){
   html += foldBody("view", vTitle, parts.view || "", false, "two");
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
+  const myPlans = loadPlans();
+  const plansInner = `<div class="note" style="margin-bottom:6px;">Keep this plan (place, date, time, Subject, height and things in the way) on this device, so you can open it again later.</div>
+    <input class="plan-name" id="planSaveName" maxlength="50" placeholder="Name this plan (optional)" aria-label="Name this plan" value="">
+    <div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planSaveBtn">💾 Save this plan</button></div>
+    ${p.plansMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.plansMsg)}</div>` : ""}
+    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.place || "")}${x.date ? " · " + esc(x.date >= planToday(null) ? planDayLabel(x.date) : planDayLabel(x.date) + " (passed, opens on today)") : ""}</span></button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No saved plans yet.</div>'}
+    <div class="plan-name-lbl">Load a plan from a link</div>
+    <input class="plan-name" id="planLoadLink" placeholder="Paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div>`;
+  html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, load, paste a link") + "</span>", plansInner, !!p.plansMsg);
   html += foldBody("tools", "Share, calendar &amp; print", (parts.share || "") + (parts.cal || ""), !!p.shareMsg);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
   app.innerHTML = html;
@@ -4594,6 +4613,34 @@ function renderPlan(app, tabsHtml){
   document.querySelectorAll(".plan-seg-b[data-tap]").forEach(b => b.addEventListener("click", () => { p.tap = b.dataset.tap; render(); }));
   document.querySelectorAll(".plan-seg-b[data-finder]").forEach(b => b.addEventListener("click", () => { p.finder = b.dataset.finder; render(); }));
   const stSel = $("planSubjType"); if(stSel) stSel.addEventListener("change", () => { if(p.subject){ p.subject.type = stSel.value; saveUi(); render(); } });
+  const openPlanLink = (link, label) => {
+    let q = ""; try{ q = new URL(link, location.href).search; }catch(e){}
+    const np = q ? planFromLink(q) : null;
+    if(!np){ p.plansMsg = "That doesn't look like an AfterGlow plan link."; render(); return; }
+    let note = "";
+    try{ const n = importObst(np.loc, np.obIn); if(n) note = " Added " + n + (n === 1 ? " thing" : " things") + " in the way."; }catch(e){}
+    if(np.date && np.date < planToday(np.loc.tz)){ np.date = null; np.linkMin = null; note += " That date has passed, so it opened on today."; }
+    np.fold = p.fold; np.plansMsg = "Opened " + (label || np.loc.name) + "." + note;
+    state.plan = np; saveUi(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const psv = $("planSaveBtn");
+  if(psv) psv.addEventListener("click", () => {
+    const nameIn = $("planSaveName"), typed = nameIn ? nameIn.value.trim().slice(0, 50) : "";
+    const sub = p.subject && p.subject.name && p.subject.name !== "Subject" ? p.subject.name : "";
+    const name = typed || ((sub || p.loc.name) + " · " + planDayLabel(p.date));
+    const list = loadPlans(), same = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    const entry = { id: same >= 0 ? list[same].id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() };
+    if(same >= 0) list.splice(same, 1);
+    list.unshift(entry);
+    p.plansMsg = savePlans(list) ? (same >= 0 ? "Updated “" + name + "”." : "Saved “" + name + "”.") : "Couldn't save on this device (storage is full or blocked).";
+    render();
+  });
+  document.querySelectorAll("[data-plan-load]").forEach(b => b.addEventListener("click", () => { const x = loadPlans().find(y => y.id === b.dataset.planLoad); if(x) openPlanLink(x.link, x.name); }));
+  document.querySelectorAll("[data-plan-del]").forEach(b => b.addEventListener("click", () => {
+    if(p.plansDel !== b.dataset.planDel){ p.plansDel = b.dataset.planDel; render(); return; }
+    const list = loadPlans().filter(y => y.id !== b.dataset.planDel); savePlans(list); p.plansDel = null; p.plansMsg = "Deleted."; render();
+  }));
+  const plb = $("planLoadBtn"); if(plb) plb.addEventListener("click", () => { const v = ($("planLoadLink").value || "").trim(); if(!v){ p.plansMsg = "Paste a plan link first."; render(); return; } openPlanLink(v, ""); });
   const sn = $("planSubjName");
   if(sn) sn.addEventListener("change", () => { p.subject.name = sn.value.trim().slice(0, 40) || "Subject"; render(); });
   const doShare = async (mode) => {
