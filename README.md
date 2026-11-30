@@ -24,6 +24,13 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.21**
+- **The Plan tab's date and time bar is at the top.** It sits right under the Today / Outlook / Plan tabs and stays pinned as you scroll, with ‹ and › day arrows, a tappable date, **Now**, the clock and the slider together. The separate date row is gone, and the bar now reaches the very top of the screen on an iPhone.
+- **View from your spot names its day and time.** The card header shows, for example, "Tue, Dec 1 · 5:00 PM" and changes as you drag the slider.
+- **The Subject card folds.** It is open by default, and when folded it shows the subject, bearing and distance plus how sunset will light it.
+- **Timelapse & Moon.** The Moon & timelapse section is now **🎞 Timelapse & 🌔 Moon**, the daytime tile is labelled **Daytime cloud timelapse**, and when the only good daytime hour is right at sunset it says **Only at sunset** instead of rating it Great. After both timelapse windows have passed, the card collapses to one slim line.
+- **Small label changes.** Sky breakdown has a cloud icon, the Daylight tile is **Day length**, and the Sky forecast note on Plan is shorter, with "Forecasts shift, so check again closer to the day" moved to the footer.
+
 **2.5.20**
 - **Faster day changes and Sunrise/Sunset switching.** Tapping the day arrows or the Sunrise/Sunset switch took about a third of a second of computing on a mid-range phone (it built a new time-zone formatter many times per redraw). It now builds it once and remembers the answers, so the same tap takes about a seventh of that.
 - **A NOW tag on the Today list.** The row for any window you are in right now (Golden hour, Blue hour, Best light, or a few minutes either side of Sunrise or Sunset) turns bold with a small NOW tag, and updates by itself every half minute.
