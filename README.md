@@ -24,6 +24,11 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.22**
+- **My plans.** On the Plan tab, a new closed section lets you save a plan under a name (place, date, time, Subject, height and things in the way), tap it later to open it, delete it, or paste a plan link to open one someone sent you. Plans are kept on your device.
+- **Back up & restore.** Settings has a new **Back up & restore** button. Copy a backup code or save a file (on a phone the share sheet lets you choose Save to Files, AirDrop or email), then restore by pasting the code or choosing the file. It holds your saved plans, things in the way, home place, units, text size and theme, and restoring adds to what is already on the device.
+- **A back-up reminder.** After you save or change a plan or a thing in the way, a banner under the header offers **Back up now** and can be dismissed. Adding `?notrack` to the address turns it off.
+
 **2.5.21**
 - **The Plan tab's date and time bar is at the top.** It sits right under the Today / Outlook / Plan tabs and stays pinned as you scroll, with ‹ and › day arrows, a tappable date, **Now**, the clock and the slider together. The separate date row is gone, and the bar now reaches the very top of the screen on an iPhone.
 - **View from your spot names its day and time.** The card header shows, for example, "Tue, Dec 1 · 5:00 PM" and changes as you drag the slider.
@@ -279,7 +284,7 @@ Actively used and evolving. Scoring constants (cloud sweet-spot ranges, murk-pen
 
 ## Privacy
 
-Afterglow has no accounts and no ads. Your chosen location stays on your device, except when you turn on notifications: then that location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored.
+Afterglow has no accounts and no ads. Your chosen location, saved plans, things in the way and settings stay on your device (a backup is only made when you copy or save one), except when you turn on notifications: then that location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored.
 
 ## Support this project
 
