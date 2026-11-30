@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.21g -->
+<!-- Afterglow v2.5.21h -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -512,7 +512,7 @@
   /* v1.5.0i: Plan time dock, pin hint on the map, Today/Outlook touches, Larger text */
   .map-wrap{ height: clamp(190px, 28vh, 235px); }
   .map-pinhint{ position:absolute; left:52px; right:58px; top:10px; z-index:1001; padding:5px 10px; border-radius:12px; background:rgba(10,11,22,0.82); border:1px solid var(--line); color: var(--sand); font-size:12.5px; line-height:1.3; text-align:center; pointer-events:none; }
-  .plan-dock{ position: sticky; top: env(safe-area-inset-top, 0px); bottom: 0; z-index: 1100; margin: 0 -20px 10px; padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); background: rgb(20,23,44); border-top: 1px solid var(--line); box-shadow: 0 0 16px rgba(0,0,0,0.4); }
+  .plan-dock{ position: sticky; top: 0; z-index: 1100; margin: 0 -20px 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; background: rgb(20,23,44); border-top: 1px solid var(--line); box-shadow: 0 0 16px rgba(0,0,0,0.4); }
   .dock-top{ display:flex; align-items:center; gap:10px; }
   .dock-lbl{ font-size:12.5px; color: var(--slate); line-height:1.25; }
   .dock-main{ min-width:0; }
@@ -699,7 +699,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.21g</div>
+    <div class="test-ver">🧪 TEST · v2.5.21h</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
