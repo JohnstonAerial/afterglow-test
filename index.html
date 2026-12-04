@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22f -->
+<!-- Afterglow v2.5.22g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -717,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22f</div>
+    <div class="test-ver">🧪 TEST · v2.5.22g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1982,15 +1982,17 @@ function liveBlendLayers(h2, beam, obs){
   const split = ("satLm" in obs);
   if(split){
     if(obs.satLm != null){ const r = shift(a[0], m[0], obs.satLm); h3.cloud_cover_low[0] = r[0]; h3.cloud_cover_mid[0] = r[1]; }
-    if(obs.apt != null) h3.cloud_cover_low[0] = lerp(h3.cloud_cover_low[0], obs.apt);
+    const apLow = obs.aptLow != null ? obs.aptLow : obs.apt;   // 2.5.22g: only airport cloud with a low base moves low cloud
+    if(apLow != null) h3.cloud_cover_low[0] = lerp(h3.cloud_cover_low[0], apLow);
   } else if(obs.lm != null){ const r = shift(a[0], m[0], obs.lm); h3.cloud_cover_low[0] = r[0]; h3.cloud_cover_mid[0] = r[1]; }
   let b3 = beam;
   if(beam && typeof beam.low === "number" && typeof beam.mid === "number"){
     if(split){
       let lo = beam.low, mi = beam.mid;
       if(obs.satBlm != null){ const r = shift(lo, mi, obs.satBlm); lo = r[0]; mi = r[1]; }
-      if(obs.aptB != null) lo = lerp(lo, obs.aptB);
-      if(obs.satBlm != null || obs.aptB != null) b3 = Object.assign({}, beam, { low: lo, mid: mi });
+      const apbLow = obs.aptBLow != null ? obs.aptBLow : obs.aptB;
+      if(apbLow != null) lo = lerp(lo, apbLow);
+      if(obs.satBlm != null || apbLow != null) b3 = Object.assign({}, beam, { low: lo, mid: mi });
     } else if(obs.blm != null){ const r = shift(beam.low, beam.mid, obs.blm); b3 = Object.assign({}, beam, { low: r[0], mid: r[1] }); }
   }
   return { h3, b3 };
@@ -2074,12 +2076,15 @@ function liveObsFor(eventIso, mode){
     const satAt = km => { if(!sat) return null; let b = null; sat.pts.forEach(p => { if(b == null || Math.abs(p.km - km) < Math.abs(b.km - km)) b = p; }); return b ? b.lowmid : null; };
     const nearSky = list && list.cmpNear ? med(list.cmpNear.map(k => k.pct)) : null;
     const farSky = list && list.cmp && list.cmp.length ? med(list.cmp.map(k => k.pct)) : null;
+    const lowOf = k => (k.lowPct != null ? k.lowPct : k.pct);
+    const nearLow = list && list.cmpNear ? med(list.cmpNear.map(lowOf)) : null;
+    const farLow = list && list.cmp && list.cmp.length ? med(list.cmp.map(lowOf)) : null;
     const o = {
       w, mins: minsLeft,
       high: sat ? sat.high : null,
       lm: avg([satAt(0), nearSky]),
       blm: avg([satAt(SUN_PATH_SAMPLE_KM), farSky]),
-      satLm: satAt(0), apt: nearSky, satBlm: satAt(SUN_PATH_SAMPLE_KM), aptB: farSky,
+      satLm: satAt(0), apt: nearSky, satBlm: satAt(SUN_PATH_SAMPLE_KM), aptB: farSky, aptLow: nearLow, aptBLow: farLow,
       src: { sat: !!sat, apt: !!(list && list.length) }
     };
     if(o.high == null && o.lm == null && o.blm == null) return null;
@@ -2860,6 +2865,7 @@ function render(){
 // that the forecast missed). Airport reports only see cloud below about 12,000 ft, so they can't judge high
 // cloud (the color). The score is never changed by this.
 const AG_METAR_PROXY = "https://uas-metar.fisherofmen58.workers.dev";
+let AG_APT_BLOCK_FT = 3000; // 2.5.22g (test): airport cloud layers based above this height are not counted as low cloud in the live blend (null = count every layer, as before)
 const RC_COVER = { SKC: 0, CLR: 0, NSC: 0, NCD: 0, CAVOK: 0, FEW: 18, SCT: 44, BKN: 75, OVC: 100, OVX: 100, VV: 100 };
 const RC_WORDS = { FEW: "a few clouds", SCT: "scattered cloud", BKN: "a broken deck", OVC: "overcast", OVX: "overcast", VV: "overcast" };
 const rcEsc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -2886,6 +2892,11 @@ function rcStationSky(st){
   }
   let top = { code: "CLR", base: null, pct: 0 };
   layers.forEach(l => { const pct = RC_COVER[l.code]; if(pct > top.pct || (pct === top.pct && pct > 0 && l.base != null && (top.base == null || l.base < top.base))) top = { code: l.code, base: l.base, pct }; });
+  // 2.5.22g (test): lowPct is the cover from layers with a base at or below AG_APT_BLOCK_FT (a layer with no base height counts). A deck whose base is higher
+  // is mid-level cloud that light can pass under and the airports can't judge, so it is not counted as low cloud in the live blend. null turns this off (lowPct = pct).
+  let lowPct = 0;
+  layers.forEach(l => { const pct = RC_COVER[l.code]; if(AG_APT_BLOCK_FT == null || l.base == null || l.base <= AG_APT_BLOCK_FT){ if(pct > lowPct) lowPct = pct; } });
+  top.lowPct = lowPct;
   return top;
 }
 // The forecast's "toward the sun" cloud is read at one spot, SUN_PATH_SAMPLE_KM out along the sun's line, so the airports that
