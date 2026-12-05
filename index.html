@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22h -->
+<!-- Afterglow v2.5.22i -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -717,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22h</div>
+    <div class="test-ver">🧪 TEST · v2.5.22i</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2914,6 +2914,7 @@ function rcStationSky(st){
 // can fairly check it are the ones out THERE, not the ones nearest you (2.4.5b). The list shows one near you, one in between
 // and the one closest to that spot; list.cmp holds the skies the verdict compares with the forecast (empty = nothing to compare).
 const RC_SPOT_BAND_KM = 70;
+let AG_APT_ANYDIR_KM = 10; // 2.5.22i (test): airports farther than this from home must lie within 40 degrees of the sun's direction (was 20 km: Smithfield, 12 mi east, counted for sunsets)
 async function rcLoad(loc, eventIso, az, beam){
   const pts = [[loc.lat, loc.lon]];
   [SUN_PATH_SAMPLE_KM / 2, SUN_PATH_SAMPLE_KM].forEach(km => { const p = projectPoint(loc.lat, loc.lon, az, km); pts.push([p.lat, p.lon]); });
@@ -2929,7 +2930,7 @@ async function rcLoad(loc, eventIso, az, beam){
     if(age == null || age > 120 || age < -10) return;
     const bd = bearingDist(loc.lat, loc.lon, st.lat, st.lon);
     if(bd.km > 260) return;
-    if(bd.km > 20 && Math.abs(angDiff(az, bd.brg)) > 40) return;
+    if(bd.km > AG_APT_ANYDIR_KM && Math.abs(angDiff(az, bd.brg)) > 40) return;   // 2.5.22i (test): was 20 km
     const sky = rcStationSky(st);
     if(!sky) return;
     out.push({ id: st.icaoId, name: String(st.name || "").split(",")[0].replace(/\s+(Intl|International|Airport|Regional|Rgnl|Municipal|Muni)\b.*$/i, "").trim(), lat: st.lat, lon: st.lon, km: bd.km, brg: bd.brg, obs: st.obsTime, sky });
