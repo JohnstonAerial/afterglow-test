@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22g -->
+<!-- Afterglow v2.5.22h -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -717,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22g</div>
+    <div class="test-ver">🧪 TEST · v2.5.22h</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1960,6 +1960,8 @@ const PEAK_OFFSET_MIN = 17;
 // was a lit sky (Fair or better) in 7 of 7 cases; with overcast airports it was Flat 4 of 6 times. The satellite counts thin cirrus as full cover, so
 // in that case the high cloud in the blend is capped at AG_THIN_CAP (80, the best of 55 to 90 on those cases) instead of following the forecast up to 100%. Evening only. null turns it off.
 let AG_THIN_CAP = 80;
+let AG_CIRRUS_BOOST = 25; // 2.5.22h (test): points added by the strict cirrus boost in scoreWindow (null = off)
+const BOOST_SAT_MIN = 40, BOOST_GAP_MIN = 40, BOOST_SCORE_MAX = 43, BOOST_LM_MAX = 50;
 const THIN_SAT_MIN = 85, THIN_LM_MAX = 20, THIN_APT_MAX = 50;
 function thinCirrusCase(obs, mode){
   return AG_THIN_CAP != null && mode === "evening" && obs && obs.high != null && obs.high >= THIN_SAT_MIN
@@ -2032,6 +2034,14 @@ function scoreWindow(hourly, evtIso, mode, beam, obs){
   if(mode === "evening" && base.low <= LIT_LOW_MAX && (base.mid >= LIT_THICK_MIN || base.high >= LIT_THICK_MIN) && obs.high != null && obs.high <= LIT_SAT_HIGH_MAX){
     if(sc.score < LIT_FLOOR){ sc.score = LIT_FLOOR; sc.litFloor = true; }
     if(sc.scoreX < LIT_FLOOR) sc.scoreX = LIT_FLOOR;
+  }
+  // 2.5.22h (test): strict cirrus boost. 30 Nov-4 Dec webcam rows: when the satellite sees at least 40% high cloud and at least 40 points more than
+  // the forecast, the forecast score is Flat or Fair (43 or less), and the forecast has low and mid cloud each under 50%, the sky beat the forecast
+  // score in 10 of 11 rows. Score the forecast score plus 25 instead of the blend (the blend landed in the right band in only 2 of 10 of those rows).
+  // Sunrise and sunset, and only while the satellite reading is in the blend. null turns it off.
+  if(AG_CIRRUS_BOOST != null && obs.high != null && obs.high >= BOOST_SAT_MIN && obs.high - base.high >= BOOST_GAP_MIN
+     && base.score <= BOOST_SCORE_MAX && base.low < BOOST_LM_MAX && base.mid < BOOST_LM_MAX){
+    sc.score = Math.min(98, base.score + AG_CIRRUS_BOOST); sc.cirrusBoost = true;
   }
   sc.fc = { score: base.score, scoreX: base.scoreX, low: base.low, mid: base.mid, high: base.high, beamLow: base.beamLow, beamMid: base.beamMid };
   sc.live = obs;
@@ -2108,6 +2118,7 @@ function liveWhy(s){
     if(o.blm != null && f.beamLow != null && Math.abs(o.blm - Math.max(f.beamLow, f.beamMid)) >= 15) parts.push(`${Math.round(o.blm)}% low and mid cloud toward the sun (forecast ${Math.round(Math.max(f.beamLow, f.beamMid))}%)`);
     if(s.thinCirrus) parts.push("the satellite sees cloud only high up and the airports are not overcast, so it is likely thin cirrus that can light up");
     if(s.litFloor) parts.push("the forecast shows thick cloud, but the satellite can see through it, so it can still light up");
+    if(s.cirrusBoost) parts.push("the satellite sees much more high cloud than the forecast, with little low or mid cloud in the way, so the sky should beat the forecast");
     const why = parts.length ? parts.join("; ") : "the latest reports";
     return `<div class="hero-sub live-why" style="margin-top:8px;font-size:13px;opacity:.85;">${s.score > f.score ? "Raised" : "Lowered"} from the forecast score of ${f.score}: ${why}.</div>`;
   }catch(e){ return ""; }
