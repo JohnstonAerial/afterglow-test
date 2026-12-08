@@ -5661,7 +5661,7 @@ function applyBigText(on){
   });
 })();
 // ---------- One-time "New" bar after an update (2.5.19a) ----------
-// Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own.
+// Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own. RELEASE RULES: (1) A fix release never changes NEW_ID, the bar text or the README 'What's new' section heading; only the version number and cache version change. (2) Put fix notes in a 'Fixed in x.y.z' list at the bottom of the existing What's new section, so the bar's link still lands on the feature story. (3) Change NEW_ID only for a new feature; if a device may not have seen the earlier news yet, the bar text names both, never just the latest.
 (function(){
   const NEW_ID = "2.5.19", NEW_KEY = "ag_newseen";
   const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
