@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22j -->
+<!-- Afterglow v2.5.22k -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -717,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22j</div>
+    <div class="test-ver">🧪 TEST · v2.5.22k</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -5198,7 +5198,7 @@ scoreBackdrop.addEventListener("click", (e) => { if(e.target === scoreBackdrop) 
 /* ---------- Golden hour, blue hour and twilight (2.5.17a, twilight rows 2.5.17b, best light and glow rows 2.5.17c): tap any of those rows in the day's light list ---------- */
 const LIGHT_HELP = {
   best: ["Best light", "When the color usually peaks.", "The few minutes, about 15 to 20 after sunset or before sunrise, when sky color usually peaks. This is AfterGlow's own rule of thumb, not a standard. Cloud tops catch the last light after the sun is down, so the show often comes later than people expect. Only shown when the forecast is Fair or better."],
-  glow: ["Scored for the glow", "The moment the score is for.", `The score is a forecast for this moment, ${PEAK_OFFSET_MIN} minutes after sunset or before sunrise, not for the instant the sun crosses the horizon. This is AfterGlow's own choice, based on when the color tends to peak.`],
+  glow: ["Scored for the glow", "The time the score is for.", `The score is a forecast for the glow, not for the instant the sun crosses the horizon. AfterGlow reads the forecast ${PEAK_OFFSET_MIN} minutes after sunset or ${PEAK_OFFSET_MIN} minutes before sunrise, because that is when the color usually peaks. Sunrise color tends to peak about 20 minutes before the sun is up. Sunset color tends to peak 15 to 30 minutes after: nearer 15 when clouds are lit, nearer 30 on a clear sky. The best color can come a few minutes either side of the time shown.`],
   golden: ["Golden hour", "Warm, low-angle light.", "The hour or so around sunrise or sunset: from when the sun is about 6° above the horizon until it is 4° below. The light is soft and warm and the shadows are long."],
   blue: ["Blue hour", "Deep blue sky, not yet dark.", "The twilight just before sunrise and just after sunset, with the sun 4° to 6° below the horizon. The sky turns a deep blue, and city lights and skylines look their best. It starts where golden hour ends."],
   civil: ["Last light / first light", "The end (or start) of the glow.", "The sun is 6° below the horizon. The sky still has some glow and you can see without lights. After last light in the evening, or before first light in the morning, it is dark enough that things look like silhouettes."],
