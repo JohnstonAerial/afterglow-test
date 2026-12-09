@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22k -->
+<!-- Afterglow v2.5.22l -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -717,7 +717,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22k</div>
+    <div class="test-ver">🧪 TEST · v2.5.22l</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1791,7 +1791,11 @@ function scoreEvent(hourly, idx, beam){
   // high cloud are left alone. Nothing here lifts a row above 32.
   const DECK_LOW_MIN = 60, DECK_OVERHEAD_MAX = 20, DECK_VIS_MIN_M = 16093, DECK_FLOOR = 32;
   const deckFloor = vis != null && vis > DECK_VIS_MIN_M && mid <= DECK_OVERHEAD_MAX && high <= DECK_OVERHEAD_MAX
-    && (low >= DECK_LOW_MIN || (hasBeam && beam.low >= DECK_LOW_MIN)) && score < DECK_FLOOR;
+    && (low >= DECK_LOW_MIN || (hasBeam && (beam.lowRaw ?? beam.low) >= DECK_LOW_MIN)) && score < DECK_FLOOR;   // 2.5.22l: the deck floor and the experimental score read the unscaled beam low (lowRaw)
+  // 2.5.22l: the experimental score keeps the floor decision it would have had with the unscaled beam low (the scaled main score can sit just above the floor while the experimental one should still get it)
+  const scoreRawBeam = hasBeam && beam.lowRaw != null ? Math.round(Math.max(2, Math.min(98, 100 * canvas * clarity * beamFactor(beam.lowRaw, beam.mid) * ceiling))) : score;
+  const deckFloorX = deckFloor || (vis != null && vis > DECK_VIS_MIN_M && mid <= DECK_OVERHEAD_MAX && high <= DECK_OVERHEAD_MAX
+    && (low >= DECK_LOW_MIN || (hasBeam && (beam.lowRaw ?? beam.low) >= DECK_LOW_MIN)) && scoreRawBeam < DECK_FLOOR);
   if(deckFloor) score = DECK_FLOOR;
 
   // ---- EXPERIMENTAL score (2.4.5c, shown in the test copy only, next to the real one; nothing else uses it) ----
@@ -1803,9 +1807,10 @@ function scoreEvent(hourly, idx, beam){
   let scoreX = score;
   if(hasBeam){
     const X_FREE = 55, X_SOLID = 95, X_FLOOR = 0.10, X_CREDIT = 0.70, X_PEAK = 50, X_SIGMA = 22;
-    const lowFx = beam.low <= X_FREE ? 1 : Math.max(X_FLOOR, 1 - (1 - X_FLOOR) * (beam.low - X_FREE) / (X_SOLID - X_FREE));
+    const bLowX = beam.lowRaw ?? beam.low;
+    const lowFx = bLowX <= X_FREE ? 1 : Math.max(X_FLOOR, 1 - (1 - X_FLOOR) * (bLowX - X_FREE) / (X_SOLID - X_FREE));
     const midFx = Math.max(0.25, 1 - (beam.mid / 100) * 0.55);
-    const hc = Math.max(beam.low, beam.mid);
+    const hc = Math.max(bLowX, beam.mid);
     // Only an otherwise empty sky gets this: full credit with no cloud overhead, fading to none once the overhead cloud reaches the ideal amount (an overcast sky gets none).
     const empty = Math.max(0, 1 - cover / CANVAS_PEAK);
     const credit = X_CREDIT * empty * Math.exp(-Math.pow(hc - X_PEAK, 2) / (2 * X_SIGMA * X_SIGMA));
@@ -1813,11 +1818,11 @@ function scoreEvent(hourly, idx, beam){
     const canvasX = Math.max(canvas, Math.min(0.70, canvas + credit * (1 - canvas)));
     scoreX = Math.round(Math.max(2, Math.min(98, 100 * canvasX * clarity * lowFx * midFx * ceiling)));
   }
-  if(deckFloor && scoreX < DECK_FLOOR) scoreX = DECK_FLOOR;
+  if(deckFloorX && scoreX < DECK_FLOOR) scoreX = DECK_FLOOR;
 
   return { score, scoreX, deckFloor, low, mid, high, midCanvas, hum, precip, vis, hazeFactor, hazeFromVis: vis != null,
            murk: murkFactor < 1, canvas, clarity,
-           beam: hasBeam ? beamF : null, beamLow: hasBeam ? beam.low : null, beamMid: hasBeam ? beam.mid : null };
+           beam: hasBeam ? beamF : null, beamLow: hasBeam ? (beam.lowRaw ?? beam.low) : null, beamLowEff: hasBeam ? beam.low : null, beamMid: hasBeam ? beam.mid : null };
 }
 
 /* ---------- Afterglow timing tip ----------
@@ -1961,6 +1966,11 @@ const PEAK_OFFSET_MIN = 17;
 // in that case the high cloud in the blend is capped at AG_THIN_CAP (80, the best of 55 to 90 on those cases) instead of following the forecast up to 100%. Evening only. null turns it off.
 let AG_THIN_CAP = 80;
 let AG_HIGH_CONFLICT_GAP = 60; // 2.5.22j (test): forecast high cloud this many points or more above the satellite's reading: use the satellite value, no averaging (null = off)
+let AG_FAR_LOW_W = 0.3; // 2.5.22l (test): sunrise only. Low cloud at the 180 km spot toward the sun counts at this share (0.3 = 30%) in the main score, because light grazing the horizon from the east clears low decks beyond about 70 to 100 km; mid cloud is unchanged, and the deck floor and the experimental score read the unscaled value. Replay on 66 sunrise rows, 5-8 Dec: mean miss 17.3 to 17.0 points, 4 more rows in the right band among the 36 it can touch (null = off)
+function farLowBeam(beam, mode){
+  if(AG_FAR_LOW_W == null || mode !== "morning" || !beam || typeof beam.low !== "number") return beam;
+  return Object.assign({}, beam, { low: beam.low * AG_FAR_LOW_W, lowRaw: beam.lowRaw ?? beam.low });
+}
 let AG_CIRRUS_BOOST = 25; // 2.5.22h (test): points added by the strict cirrus boost in scoreWindow (null = off)
 const BOOST_SAT_MIN = 40, BOOST_GAP_MIN = 40, BOOST_SCORE_MAX = 43, BOOST_LM_MAX = 50;
 const THIN_SAT_MIN = 85, THIN_LM_MAX = 20, THIN_APT_MAX = 50;
@@ -2032,7 +2042,7 @@ function scoreWindow(hourly, evtIso, mode, beam, obs){
   if(base.vis != null) hh.visibility = [base.vis];
   const thin = thinCirrusCase(obs, mode);
   const bl = liveBlendLayers(hh, beam, thin ? Object.assign({}, obs, { thinCap: AG_THIN_CAP }) : obs); if(!bl) return base;
-  const sc = scoreEvent(bl.h3, 0, bl.b3);
+  const sc = scoreEvent(bl.h3, 0, farLowBeam(bl.b3, mode));
   if(!sc) return base;
   sc.atEvent = base.atEvent; sc.atEventX = base.atEventX;
   // 2.5.21b (test): lit-cloud floor. 21-29 Nov webcam rows: when the forecast says thick mid or high cloud at sunset with little low cloud, but the satellite can see through the high layer (95% or less), the sky was lit (Fair or better) in 22 of 23 rows while the app said Flat. Lift a sunset score below 30 to 30. Evening only, and only while the satellite reading is in the blend.
@@ -2055,6 +2065,7 @@ function scoreWindow(hourly, evtIso, mode, beam, obs){
   return sc;
 }
 function scoreWindowBase(hourly, evtIso, mode, beam){
+  beam = farLowBeam(beam, mode);   // 2.5.22l (test): sunrise only, see AG_FAR_LOW_W
   const t = hourly && hourly.time; if(!t || !evtIso) return null;
   const idx0 = nearestHourIdx(t, evtIso);
   const old = scoreEvent(hourly, idx0, beam);
@@ -3406,7 +3417,7 @@ function agWhy(sc){
   if(!sc || sc.score >= 44) return "";
   let r = "";
   if(sc.low >= 60) r = "low cloud";
-  else if(sc.beam != null && sc.beamLow != null && Math.max(sc.beamLow, sc.beamMid) >= 70) r = "sun blocked";
+  else if(sc.beam != null && sc.beamLow != null && Math.max(sc.beamLowEff ?? sc.beamLow, sc.beamMid) >= 70) r = "sun blocked";
   else if(sc.mid >= 80 && sc.high >= 70) r = "overcast";
   else if(sc.mid >= 70) r = "mid cloud";
   else if(sc.precip >= 60) r = "rain likely";
