@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.22l -->
+<!-- Afterglow v2.5.22m -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -238,6 +238,18 @@
   .rc-sat-row small{ display:block; color: var(--slate); font-size:10.5px; }
   .rc-sat-key{ font-size:12px; color: var(--slate); margin:6px 0 4px; }
   .rc-note{ margin-top:8px; font-size:12px; line-height:1.4; color: var(--slate); }
+  /* 2.5.22m (test): "How was the sky?" rating card, after the glow time */
+  .rate-card{ border:1px solid var(--line); border-left:4px solid var(--gold); background: var(--card); border-radius:14px; padding:14px 16px 14px; margin:14px 0 12px; }
+  .rate-head{ font:600 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color: var(--slate); }
+  .rate-q{ margin-top:10px; font:600 18px/1.25 Georgia,serif; color: var(--sand); }
+  .rate-text{ margin:6px 0 10px; font-size:14px; line-height:1.45; color: var(--sand); }
+  .rate-bands{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0; }
+  .rate-bands button{ padding:10px 0; border-radius:10px; border:1px solid var(--line); background:transparent; color: var(--sand); font:600 13px system-ui,sans-serif; cursor:pointer; }
+  .rate-bands button[aria-pressed=true]{ background: var(--gold); border-color: var(--gold); color:#1b1408; }
+  .rate-note{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:transparent; color: var(--sand); font:14px system-ui,sans-serif; }
+  .rate-send{ margin-top:10px; width:100%; padding:11px 0; border-radius:999px; border:1px solid var(--gold); background:transparent; color: var(--gold); font:600 14px system-ui,sans-serif; cursor:pointer; }
+  .rate-send:disabled{ opacity:.4; cursor:default; }
+  .rate-fine{ margin-top:8px; font-size:12px; line-height:1.4; color: var(--slate); }
   details.rc-card > summary{ list-style:none; cursor:pointer; position:relative; padding-right:26px; }
   details.rc-card > summary::-webkit-details-marker{ display:none; }
   details.rc-card > summary::after{ content:"▾"; position:absolute; right:0; top:-1px; color: var(--slate); font-size:14px; transition: transform .15s; }
@@ -717,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.22l</div>
+    <div class="test-ver">🧪 TEST · v2.5.22m</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3135,6 +3147,79 @@ function placeLocalToMs(iso, tz){
     return t;
   }catch(e){ return naive; }
 }
+// ---------- 2.5.22m (test): "How was the sky?" ----------
+// After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
+// While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
+const RATE_VER = "2.5.22m (test)";
+const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
+function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function rateKey(eventIso){ const l = state.loc; return [l.lat.toFixed(2), l.lon.toFixed(2), eventIso].join("|"); }
+function rateSnapSave(s, sF, eventIso, mode){
+  try{
+    if(state.activeDay !== 0 || !state.loc || !s) return;
+    const mins = (placeLocalToMs(eventIso, state.tz) - Date.now()) / 60000;
+    if(!(mins > -PEAK_OFFSET_MIN && mins <= 180)) return;
+    const n = x => (x == null || !isFinite(x)) ? null : Math.round(x);
+    const o = s.live || null, f = s.fc || null, r = state.rc && state.rc.key === rateKey(eventIso) ? state.rc : null;
+    const snap = { at: Date.now(), score: s.score, fcScore: f ? f.score : s.score, liveOn: !!f,
+      high: n(sF.high), mid: n(sF.mid), low: n(sF.low), beamLow: sF.beam != null ? n(sF.beamLow) : null, beamMid: sF.beam != null ? n(sF.beamMid) : null,
+      vis: s.vis != null && isFinite(s.vis) ? Math.round(s.vis * 10) / 10 : null,
+      flags: [s.thinCirrus && "thinCirrus", s.litFloor && "litFloor", s.cirrusBoost && "cirrusBoost"].filter(Boolean) };
+    if(o) snap.obs = { satHigh: n(o.high), satLm: n(o.lm), satBlm: n(o.blm), aptNear: n(o.apt), aptFar: n(o.aptB), weight: Math.round(o.w * 100) / 100, minsToEvent: n(o.mins) };
+    if(r && r.sat && Array.isArray(r.sat.pts)) snap.satPts = r.sat.pts.map(p => [n(p.km), n(p.high), n(p.lowmid)]);
+    if(r && Array.isArray(r.list)) snap.apts = r.list.slice(0, 8).map(k => [k.id, n(k.km), k.sky ? k.sky.code : null, k.sky ? k.sky.base : null]);
+    rateLsSet("ag-snap", { key: rateKey(eventIso), snap });
+  }catch(e){}
+}
+function rateSlot(s, sF, eventIso, mode){
+  const el = $("rateSlot"); if(!el) return;
+  el.innerHTML = "";
+  try{
+    if(state.activeDay !== 0 || !state.loc || !s) return;
+    const glow = placeLocalToMs(eventIso, state.tz) + (mode === "evening" ? 1 : -1) * PEAK_OFFSET_MIN * 60000;
+    const since = (Date.now() - glow) / 60000;
+    if(since < 5 || since > 12 * 60) return;
+    const key = rateKey(eventIso), what = mode === "evening" ? "sunset" : "sunrise";
+    const done = rateLsGet("ag-rated");
+    if(done && done.key === key){
+      el.innerHTML = `<div class="rate-card"><div class="rate-head">Thanks</div><div class="rate-text">You rated this ${what} <b>${done.band}</b>. It helps me check the score against real skies.</div></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="rate-card"><div class="rate-head">How was the sky?</div>
+      <div class="rate-q">How did this ${what} look to you?</div>
+      <div class="rate-bands" role="group" aria-label="Your rating">${RATE_BANDS.map(b => `<button type="button" data-band="${b}" aria-pressed="false">${b}</button>`).join("")}</div>
+      <input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
+      <button type="button" class="rate-send" id="rateSend" disabled>Send my rating</button>
+      <div class="rate-fine" id="rateFine">Sends your rating, your note, and what the app showed for this ${what}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km. No name, no account.</div></div>`;
+    let band = null;
+    el.querySelectorAll(".rate-bands button").forEach(b => b.addEventListener("click", () => {
+      band = b.dataset.band;
+      el.querySelectorAll(".rate-bands button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      $("rateSend").disabled = false;
+    }));
+    $("rateSend").addEventListener("click", async () => {
+      if(!band) return;
+      const btn = $("rateSend"), fine = $("rateFine"); btn.disabled = true; btn.textContent = "Sending…";
+      try{
+        const saved = rateLsGet("ag-snap");
+        const snap = saved && saved.key === key ? saved.snap : null;
+        const late = { score: s.score, fcScore: s.fc ? s.fc.score : s.score, high: Math.round(sF.high), mid: Math.round(sF.mid), low: Math.round(sF.low), note: "no snapshot from before the glow; these are the numbers shown when rated" };
+        const body = { v: RATE_VER, mode, eventIso, date: eventIso.slice(0, 10), lat: +state.loc.lat.toFixed(2), lon: +state.loc.lon.toFixed(2), tz: state.tz || null,
+          band, text: ($("rateNote").value || "").slice(0, 160), minsAfterGlow: Math.round(since), snap: snap || late, snapAgeMin: snap ? Math.round((Date.now() - snap.at) / 60000) : null };
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 10000);
+        const res = await fetch(`${PUSH_WORKER_URL}/rating`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+        clearTimeout(to);
+        if(!res.ok) throw new Error("status " + res.status);
+        rateLsSet("ag-rated", { key, band });
+        rateSlot(s, sF, eventIso, mode);
+      }catch(e){
+        btn.disabled = false; btn.textContent = "Send my rating";
+        fine.textContent = "Couldn't send that. Check your connection and try again.";
+      }
+    });
+  }catch(e){ el.innerHTML = ""; }
+}
 function rcSlot(eventIso, mode, az, fc, where, fcHigh, quiet){
   const el = document.getElementById("rcSlot");
   if(!el) return;
@@ -3345,7 +3430,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
       })()}
     </div>
   </div>
-  <div id="rcSlot"></div>`;
+  <div id="rcSlot"></div><div id="rateSlot"></div>`;
 
   // 2.5.1t: Sky breakdown as "how much is this helping the color" bars, with a one-line verdict on top.
   const skySummary = skyMeters(sF, s);
@@ -3384,6 +3469,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   app.innerHTML = html;
   // Airport sensors only see cloud below 12,000 ft, so they are compared with the forecast's LOW cloud only (mid cloud is mostly above what they can see).
   rcSlot(eventIso, mode, azimuth, { low: sF.low, mid: sF.mid, bLow: sF.beam != null ? sF.beamLow : null, bMid: sF.beam != null ? sF.beamMid : null }, sF.beam != null ? "toward the sun" : "at your spot", sF.high);
+  rateSnapSave(s, sF, eventIso, mode); rateSlot(s, sF, eventIso, mode);   // 2.5.22m (test)
 
   document.querySelectorAll(".toggle-btn").forEach(b => b.addEventListener("click", () => {
     keepPlace(() => { state.mode = b.dataset.mode; render(); });   // 2.5.13c: keep your place

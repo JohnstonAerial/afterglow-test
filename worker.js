@@ -821,6 +821,84 @@ async function runScheduledCheck(env) {
   }
 }
 
+// ---------- Sky ratings (test, 2.5.22m): the app's "How was the sky?" card posts here ----------
+// Stored in the same KV namespace as the subscriptions, under "rating:<date>:<mode>:<lat>:<lon>:<who>". <who> is a salted hash of the
+// sender's address plus the date and mode, so one sender has one rating per event (a second one replaces the first); the address itself is never stored.
+// A global daily cap keeps a flood from using up the free KV write allowance that the push alerts need. Read them back with
+// GET /ratings?key=<secret RATINGS_KEY>[&since=YYYY-MM-DD]. If RATINGS_KEY is not set, nothing can be read.
+const RATING_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
+const RATING_DAILY_CAP = 150;
+const RATING_TTL_SECONDS = 400 * 86400;
+
+async function handleRating(request, env) {
+  let d;
+  try {
+    const raw = await request.text();
+    if (raw.length > 8000) return jsonResponse({ error: "Too large" }, 413);
+    d = JSON.parse(raw);
+  } catch {
+    return jsonResponse({ error: "Invalid JSON body" }, 400);
+  }
+  if (!d || typeof d !== "object") return jsonResponse({ error: "Invalid body" }, 400);
+  if (!RATING_BANDS.includes(d.band)) return jsonResponse({ error: "Bad rating" }, 400);
+  if (d.mode !== "morning" && d.mode !== "evening") return jsonResponse({ error: "Bad mode" }, 400);
+  if (typeof d.eventIso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.eventIso)) return jsonResponse({ error: "Bad event" }, 400);
+  if (typeof d.lat !== "number" || typeof d.lon !== "number" || Math.abs(d.lat) > 90 || Math.abs(d.lon) > 180) return jsonResponse({ error: "Bad place" }, 400);
+
+  const day = new Date().toISOString().slice(0, 10);
+  const capKey = "ratingcount:" + day;
+  const used = parseInt((await env.SUBSCRIPTIONS.get(capKey)) || "0", 10) || 0;
+  if (used >= RATING_DAILY_CAP) return jsonResponse({ error: "Too many ratings today, try again tomorrow" }, 429);
+
+  const date = d.eventIso.slice(0, 10);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const who = (await sha256Hex("afterglow-rating|" + ip + "|" + date + "|" + d.mode)).slice(0, 16);
+  const key = "rating:" + date + ":" + d.mode + ":" + d.lat.toFixed(2) + ":" + d.lon.toFixed(2) + ":" + who;
+
+  const record = {
+    receivedAt: new Date().toISOString(),
+    v: typeof d.v === "string" ? d.v.slice(0, 30) : null,
+    mode: d.mode,
+    eventIso: d.eventIso,
+    lat: Math.round(d.lat * 100) / 100,
+    lon: Math.round(d.lon * 100) / 100,
+    tz: typeof d.tz === "string" ? d.tz.slice(0, 60) : null,
+    band: d.band,
+    text: typeof d.text === "string" ? d.text.replace(/[\u0000-\u001f]/g, " ").slice(0, 200) : "",
+    minsAfterGlow: Number.isFinite(d.minsAfterGlow) ? d.minsAfterGlow : null,
+    snapAgeMin: Number.isFinite(d.snapAgeMin) ? d.snapAgeMin : null,
+    snap: d.snap && typeof d.snap === "object" ? d.snap : null,
+  };
+  await env.SUBSCRIPTIONS.put(key, JSON.stringify(record), { expirationTtl: RATING_TTL_SECONDS });
+  await env.SUBSCRIPTIONS.put(capKey, String(used + 1), { expirationTtl: 2 * 86400 });
+  return jsonResponse({ ok: true });
+}
+
+async function handleRatingsList(url, env) {
+  const given = url.searchParams.get("key") || "";
+  const secret = env.RATINGS_KEY || "";
+  // Compare hashes so the check does not leak the secret's length or content through timing.
+  if (!secret || (await sha256Hex("k|" + given)) !== (await sha256Hex("k|" + secret))) return jsonResponse({ error: "Not allowed" }, 403);
+  const since = url.searchParams.get("since") || "";
+  const out = [];
+  let cursor;
+  for (let i = 0; i < 20; i++) {
+    const page = await env.SUBSCRIPTIONS.list({ prefix: "rating:", cursor });
+    for (const k of page.keys) {
+      const date = k.name.split(":")[1] || "";
+      if (since && date < since) continue;
+      try {
+        const v = JSON.parse(await env.SUBSCRIPTIONS.get(k.name));
+        if (v) out.push(v);
+      } catch {}
+    }
+    if (page.list_complete) break;
+    cursor = page.cursor;
+  }
+  out.sort((a, b) => (a.eventIso + a.receivedAt < b.eventIso + b.receivedAt ? -1 : 1));
+  return jsonResponse({ count: out.length, ratings: out });
+}
+
 // ---------- Entry points ----------
 
 export default {
@@ -839,6 +917,12 @@ export default {
     }
     if (url.pathname === "/forecast" && request.method === "GET") {
       return handleForecast(url);
+    }
+    if (url.pathname === "/rating" && request.method === "POST") {
+      return handleRating(request, env);
+    }
+    if (url.pathname === "/ratings" && request.method === "GET") {
+      return handleRatingsList(url, env);
     }
     if (url.pathname === "/vapid-public-key" && request.method === "GET") {
       return jsonResponse({ publicKey: env.VAPID_PUBLIC_KEY });
