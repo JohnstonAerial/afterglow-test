@@ -821,7 +821,7 @@ async function runScheduledCheck(env) {
   }
 }
 
-// ---------- Sky ratings (test, 2.5.22m): the app's "How was the sky?" card posts here ----------
+// ---------- Sky ratings (test, 2.5.23a): the app's "How was the sky?" card posts here ----------
 // Stored in the same KV namespace as the subscriptions, under "rating:<date>:<mode>:<lat>:<lon>:<who>". <who> is a salted hash of the
 // sender's address plus the date and mode, so one sender has one rating per event (a second one replaces the first); the address itself is never stored.
 // A global daily cap keeps a flood from using up the free KV write allowance that the push alerts need. Read them back with
