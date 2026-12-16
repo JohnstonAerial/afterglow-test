@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.23**
+- **A new link preview.** When you share the Afterglow link in a message or on Facebook, the preview picture now shows two phones, the **Today** forecast and the week's **Outlook**, instead of the Outlook alone.
+
 **2.5.22**
 - **My plans.** On the Plan tab, a new closed section lets you save a plan under a name (place, date, time, Subject, height and things in the way), tap it later to open it, delete it, or paste a plan link to open one someone sent you. Plans are kept on your device.
 - **Back up & restore.** Settings has a new **Back up & restore** button. Copy a backup code or save a file (on a phone the share sheet lets you choose Save to Files, AirDrop or email), then restore by pasting the code or choosing the file. It holds your saved plans, things in the way, home place, units, text size and theme, and restoring adds to what is already on the device.
