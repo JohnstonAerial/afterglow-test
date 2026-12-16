@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.23c -->
+<!-- Afterglow v2.5.23d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Afterglow: know the sky, plan the light. Two phones showing the Today forecast score and the week's Outlook of sunrise and sunset scores.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://johnstonaerial.github.io/afterGlow/">
+<meta property="og:url" content="https://johnstonaerial.github.io/afterglow-test/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Afterglow — Sky Forecast">
 <meta name="twitter:description" content="Know the sky. Plan the light: sunrise and sunset forecasts, sun and moon planning, and a printable one-page shoot card, for photographers and drone pilots.">
@@ -729,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.23c</div>
+    <div class="test-ver">🧪 TEST · v2.5.23d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3150,7 +3150,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.23b (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.23c (test)";
+const RATE_VER = "2.5.23d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
