@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.24a -->
+<!-- Afterglow v2.5.25a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -238,7 +238,7 @@
   .rc-sat-row small{ display:block; color: var(--slate); font-size:10.5px; }
   .rc-sat-key{ font-size:12px; color: var(--slate); margin:6px 0 4px; }
   .rc-note{ margin-top:8px; font-size:12px; line-height:1.4; color: var(--slate); }
-  /* 2.5.24a (test): "How was the sky?" rating card, after the glow time */
+  /* 2.5.25a (test): "How was the sky?" rating card, after the glow time */
   .rate-card{ border:1px solid var(--line); border-left:4px solid var(--gold); background: var(--card); border-radius:14px; padding:14px 16px 14px; margin:14px 0 12px; }
   .rate-head{ font:600 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color: var(--slate); }
   .rate-q{ margin-top:10px; font:600 18px/1.25 Georgia,serif; color: var(--sand); }
@@ -729,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.24a</div>
+    <div class="test-ver">🧪 TEST · v2.5.25a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3147,10 +3147,10 @@ function placeLocalToMs(iso, tz){
     return t;
   }catch(e){ return naive; }
 }
-// ---------- 2.5.24a (test): "How was the sky?" ----------
+// ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.24a (test)";
+const RATE_VER = "2.5.25a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -3176,7 +3176,7 @@ function rateSlot(){
   const el = $("rateSlot"); if(!el) return;
   el.innerHTML = "";
   try{
-    // 2.5.24a: ask about the most recent of today's two events (glow passed 5 minutes to 12 hours ago), whichever day or mode is on screen.
+    // 2.5.25a: ask about the most recent of today's two events (glow passed 5 minutes to 12 hours ago), whichever day or mode is on screen.
     // After sunset the app opens on tomorrow's sunrise, so tying the card to the viewed day would hide it exactly when people want it.
     const { daily, hourly } = state;
     if(!daily || !hourly || !state.loc) return;
@@ -3222,6 +3222,8 @@ function rateSlot(){
         const res = await fetch(`${PUSH_WORKER_URL}/rating`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
         clearTimeout(to);
         if(!res.ok) throw new Error("status " + res.status);
+        const ans = await res.json().catch(() => null);
+        if(!ans || ans.ok !== true) throw new Error("not stored");   // an old Worker answers any path with a plain 200; only a stored rating says Thanks
         rateLsSet("ag-rated", { key, band });
         rateSlot();
       }catch(e){
@@ -3480,7 +3482,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   app.innerHTML = html;
   // Airport sensors only see cloud below 12,000 ft, so they are compared with the forecast's LOW cloud only (mid cloud is mostly above what they can see).
   rcSlot(eventIso, mode, azimuth, { low: sF.low, mid: sF.mid, bLow: sF.beam != null ? sF.beamLow : null, bMid: sF.beam != null ? sF.beamMid : null }, sF.beam != null ? "toward the sun" : "at your spot", sF.high);
-  rateSnapSave(s, sF, eventIso, mode); rateSlot();   // 2.5.24a (test)
+  rateSnapSave(s, sF, eventIso, mode); rateSlot();   // 2.5.25a (test)
 
   document.querySelectorAll(".toggle-btn").forEach(b => b.addEventListener("click", () => {
     keepPlace(() => { state.mode = b.dataset.mode; render(); });   // 2.5.13c: keep your place
@@ -5771,7 +5773,7 @@ function applyBigText(on){
 // ---------- One-time "New" bar after an update (2.5.19a) ----------
 // Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own. RELEASE RULES: (1) A fix release never changes NEW_ID, the bar text or the README 'What's new' section heading; only the version number and cache version change. (2) Put fix notes in a 'Fixed in x.y.z' list at the bottom of the existing What's new section, so the bar's link still lands on the feature story. (3) Change NEW_ID only for a new feature; if a device may not have seen the earlier news yet, the bar text names both, never just the latest.
 (function(){
-  const NEW_ID = "2.5.19", NEW_KEY = "ag_newseen";
+  const NEW_ID = "2.5.24", NEW_KEY = "ag_newseen";
   const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
   const base = help ? (help.getAttribute("href") || "").replace(/#.*$/, "") : "";
   const wl = document.getElementById("whatsNewLink"); if(wl && base) wl.href = base + "#whats-new";
@@ -5785,7 +5787,7 @@ function applyBigText(on){
   }
   const app = document.getElementById("app"); if(!app || !app.parentNode || !base) return;
   const bar = document.createElement("div"); bar.className = "newbar"; bar.setAttribute("role", "status");
-  bar.innerHTML = '<span><b>New:</b> tap golden hour, blue hour, Best light and the other times in the Today list to see what each means. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
+  bar.innerHTML = '<span><b>New:</b> after sunrise or sunset, Today asks how the sky looked. Tap a rating to help check the score against real skies. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
   bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   app.parentNode.insertBefore(bar, app);

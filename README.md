@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.24**
+- **How was the sky?** After the glow time, Today asks how that sunrise or sunset looked: **Flat, Fair, Good, Great or Epic**, with an optional note. It asks about the most recent one of the day, from 5 minutes to 12 hours after the glow, and only on Today. Your rating helps me check the score against real skies. It is optional, and the card turns into a thank-you once you have rated. What it sends is listed under Privacy below.
+
 **2.5.23**
 - **A new link preview.** When you share the Afterglow link in a message or on Facebook, the preview picture now shows two phones, the **Today** forecast and the week's **Outlook**, instead of the Outlook alone.
 
@@ -256,6 +259,7 @@ Afterglow 2.0 is a big redesign of the Plan tab, with a few new tools.
 - **Moon conditions** — phase, illumination, moonrise/moonset with compass headings, and a callout for the "big warm moon on the horizon" alignment window. Includes an hourly timelapse-conditions score.
 - **Plan tab** — Sun and Moon direction and height at any time, on any date, anywhere, on a free, keyless Leaflet/OpenStreetMap map that also opens full screen. Place a subject, find the dates the Sun or Moon lines up with it, allow for height and obstructions, share a link, add the shoot to your calendar, or print a shoot card.
 - **Reality check** — in the 3 hours before sunrise or sunset, a card compares the forecast with recent airport weather reports toward the sun and a satellite view of high cloud. It appears only in that window, and in that window the score moves toward what they report (see 2.5.0 in What's new).
+- **How was the sky?** — after the glow time, a short optional card asks you to rate that sunrise or sunset (Flat, Fair, Good, Great or Epic), so scores can be checked against real skies.
 - **Three tabs** — Today, Outlook and Plan.
 - **Installable app (PWA)** — add it to your Home Screen on iOS or Android for a real standalone app experience, with offline support for the app itself (forecast data always pulls fresh, never stale).
 - **Push notifications** — optional alerts before sunrise, sunset, or golden hour (morning and evening), sent right to your phone. You choose which alerts you want and how far ahead: 15, 30, 60 or 90 minutes, and sunrise and sunset alerts can wait for a minimum forecast (Good or better, Great or better, or Epic only). Notifications need the app installed (Home Screen on a phone or tablet, Dock or app window on a computer) (see the [how-to](HOW-TO.md)).
@@ -287,7 +291,7 @@ Actively used and evolving. Scoring constants (cloud sweet-spot ranges, murk-pen
 
 ## Privacy
 
-Afterglow has no accounts and no ads. Your chosen location, saved plans, things in the way and settings stay on your device (a backup is only made when you copy or save one), except when you turn on notifications: then that location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored.
+Afterglow has no accounts and no ads. Your chosen location, saved plans, things in the way and settings stay on your device (a backup is only made when you copy or save one), except when you turn on notifications: then that location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored. If you tap **Send my rating** on the "How was the sky?" card, the app sends your rating, your optional note, and what it showed for that sunrise or sunset (the scores, cloud numbers, and airport and satellite readings) to the same Worker, which stores them. Your place is rounded to about 1 km. There is no name and no account, and your network address is not stored: it is only used, scrambled with a one-way hash, so one device has one rating per sunrise or sunset. The app keeps one copy of those readings on your device so they can be included. Nothing is sent unless you tap Send.
 
 ## Support this project
 
