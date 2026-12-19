@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.26a -->
+<!-- Afterglow v2.5.27a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -314,6 +314,11 @@
   .ag-head{ font-size:11px; color: var(--slate); text-transform:uppercase; letter-spacing:.08em; font-family:'IBM Plex Mono', monospace; margin:2px 0 6px; }
   .ag-row{ margin-bottom:8px; }
   .ag-day{ font-family: Georgia, serif; font-size:15px; font-weight:600; color: var(--sand); display:flex; align-items:center; }
+  .sp-row{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:10px 0 8px; position:relative; }
+  .sp-row.sp-best{ border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .sp-tag{ position:absolute; right:10px; top:-9px; background: var(--ink); border:1px solid var(--gold); border-radius:8px; padding:0 7px; line-height:16px; font-size:11px; color: var(--gold); }
+  .sp-nm{ flex:1; min-width:0; } .sp-nm b{ display:block; font-weight:600; font-size:14px; color: var(--sand); } .sp-nm span{ display:block; font-size:12px; color: var(--slate); line-height:1.45; }
+  .sp-sc{ text-align:right; min-width:58px; } .sp-sc b{ display:block; font-family: Georgia, 'Times New Roman', serif; font-size:28px; line-height:1; font-weight:600; color: var(--sand); } .sp-sc span{ font-size:12px; color: var(--slate); }
   .ag-cell{ border:1px solid var(--line); background: var(--card); border-radius:12px; padding:8px 10px; cursor:pointer; position:relative; }
   .ag-cell.best{ border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .ag-cell .t1{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
@@ -733,7 +738,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.26a</div>
+    <div class="test-ver">🧪 TEST · v2.5.27a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1213,6 +1218,26 @@ function addRecent(loc){
 function recentsFor(exceptLoc){
   return loadRecents().filter(x => !exceptLoc || Math.abs(x.lat - exceptLoc.lat) > 0.002 || Math.abs(x.lon - exceptLoc.lon) > 0.002);
 }
+
+// 2.5.27a (test): saved spots for the Compare card. Named places only (like Recent places), up to five, kept on this device and included in Back up and restore.
+const SPOTS_KEY = "afterglow_spots", SPOTS_MAX = 5;
+function loadSpots(){
+  try{ const a = JSON.parse(localStorage.getItem(SPOTS_KEY)); if(Array.isArray(a)) return a.filter(x => x && isFinite(x.lat) && isFinite(x.lon) && x.name).slice(0, SPOTS_MAX); }catch(e){}
+  return [];
+}
+function spotSame(a, b){ return Math.abs(a.lat - b.lat) < 0.002 && Math.abs(a.lon - b.lon) < 0.002; }
+function canSpot(loc){ return !!loc && !!loc.name && loc.name !== MYLOC && loc.name !== "Current location" && isFinite(loc.lat) && isFinite(loc.lon); }
+function isSpot(loc){ return !!loc && loadSpots().some(x => spotSame(x, loc)); }
+function writeSpots(a){ try{ localStorage.setItem(SPOTS_KEY, JSON.stringify(a.slice(0, SPOTS_MAX))); }catch(e){} }
+function addSpot(loc){
+  if(!canSpot(loc)) return "no";
+  const a = loadSpots();
+  if(a.some(x => spotSame(x, loc))) return "dup";
+  if(a.length >= SPOTS_MAX) return "full";
+  a.push({ name: String(loc.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: loc.lat, lon: loc.lon, tz: loc.tz || null });
+  writeSpots(a); return "ok";
+}
+function removeSpot(i){ const a = loadSpots(); if(i >= 0 && i < a.length){ a.splice(i, 1); writeSpots(a); } }
 
 // Open-Meteo occasionally stalls on the 700hPa pressure-level field while serving
 // surface data fine. When everything rode in one request, that stall took down the
@@ -2834,6 +2859,51 @@ function keepPlace(redraw){
   if(el2) window.scrollTo(0, Math.max(0, window.scrollY + el2.getBoundingClientRect().top - off));
   else window.scrollTo(0, y);
 }
+// 2.5.27a (test): Compare my spots. Same forecast-only score as the Sky forecast on Plan (scoreWindow), for the sunrise or sunset and day that are open on Today.
+function spotsFoldHtml(){
+  const sp = loadSpots(); if(!sp.length) return "";
+  const evName = state.mode === "evening" ? "Sunset" : "Sunrise";
+  const inner = `<div class="note" style="margin-bottom:8px">${evName} on the day shown above. Forecast only for each spot, so it can differ from the live score on this page.${sp.length < 2 ? " Save one more spot to compare." : ""}</div><div id="spotsList"></div>`;
+  return uiFold("spots", `<span>★ Compare my spots</span> <span class="sub">${sp.length} saved · ${evName}</span>`, inner);
+}
+async function spotData(sp){
+  const key = sp.lat.toFixed(3) + "," + sp.lon.toFixed(3);
+  if(state.loc && spotSame(sp, state.loc) && state.daily && state.hourly) return { daily: state.daily, hourly: state.hourly, sample: state.sample };
+  state.spotCache = state.spotCache || {};
+  const c = state.spotCache[key];
+  if(c && Date.now() - c.at < 20 * 60000) return c;
+  const data = await fetchCore(sp);
+  let sample = { morning: null, evening: null };
+  try{ sample = await fetchSunPathSamples(sp, data.daily); }catch(e){}
+  const out = { at: Date.now(), daily: data.daily, hourly: data.hourly, sample };
+  state.spotCache[key] = out; return out;
+}
+async function spotsFill(){
+  const box = $("spotsList"); if(!box) return;
+  const sp = loadSpots(); if(!sp.length) return;
+  const tok = state.spotsTok = (state.spotsTok || 0) + 1;
+  const mode = state.mode, date = state.daily && state.daily.time ? state.daily.time[state.activeDay] : null;
+  const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+  box.innerHTML = '<div class="note">Reading the sky at your spots…</div>';
+  const rows = await Promise.all(sp.map(async (x) => {
+    const here = state.loc && spotSame(x, state.loc);
+    const dist = here ? "Open now" : (state.loc && isFinite(state.loc.lat) ? fmtDist(bearingDist(state.loc.lat, state.loc.lon, x.lat, x.lon).km) + " away" : "");
+    try{
+      const d = await spotData(x), i = date ? d.daily.time.indexOf(date) : -1;
+      if(i < 0) return { x, dist, none: "No forecast for this date" };
+      const evt = mode === "evening" ? d.daily.sunset[i] : d.daily.sunrise[i];
+      const sc = evt ? scoreWindow(d.hourly, evt, mode, sampleAt(d.sample && d.sample[mode], evt)) : null;
+      if(!sc) return { x, dist, none: "No score for this date" };
+      return { x, dist, sc, evt };
+    }catch(e){ return { x, dist, none: "Didn't load" }; }
+  }));
+  if(tok !== state.spotsTok || !$("spotsList")) return;
+  const ok = rows.filter(r => r.sc).sort((a, b) => b.sc.score - a.sc.score), bad = rows.filter(r => !r.sc);
+  const best = ok.length > 1 ? ok[0] : null;
+  box.innerHTML = ok.concat(bad).map(r => r.sc
+    ? `<div class="sp-row${r === best ? " sp-best" : ""}">${r === best ? '<span class="sp-tag">Best</span>' : ""}<div class="sp-nm"><b>${esc(r.x.name)}</b><span>${r.dist ? r.dist + " · " : ""}${fmtTime(r.evt)}</span><span>High ${Math.round(r.sc.high)}% · Mid ${Math.round(r.sc.mid)}% · Low ${Math.round(r.sc.low)}%</span></div><div class="sp-sc"><b>${r.sc.score}</b><span>${label(r.sc.score)}</span></div></div>`
+    : `<div class="sp-row"><div class="sp-nm"><b>${esc(r.x.name)}</b><span>${r.dist ? r.dist + " · " : ""}${r.none}</span></div></div>`).join("");
+}
 function bindFolds(){
   document.querySelectorAll("details.today-fold").forEach(d => d.addEventListener("toggle", () => { state.fold = state.fold || {}; state.fold[d.dataset.fold] = d.open; }));
 }
@@ -3155,7 +3225,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.26a (test)";
+const RATE_VER = "2.5.27a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3497,8 +3567,10 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   if(state.windPending) tlSum = ` · <span class="nw">Timelapse: checking wind…</span>`;
   html += uiFold("moon", `<span>🎞 Timelapse &amp; <span id="moonEmoji">${moon.emoji}</span> Moon</span> <span class="sub"><span id="moonPh">${moon.phaseName}</span> · <span class="nw" id="moonPct">${moon.illumPct}% lit</span>${tlSum}</span>`, `<div class="grid"><div id="moonSlot" style="display:contents">${moonCardHTML(moon)}</div>${timelapseCardHTML(timelapse)}</div>`, "moonfold");
 
+  html += spotsFoldHtml();
   html += checklistBtnHtml(state.loc, "todayChk");
   app.innerHTML = html;
+  spotsFill();
   // Airport sensors only see cloud below 12,000 ft, so they are compared with the forecast's LOW cloud only (mid cloud is mostly above what they can see).
   rcSlot(eventIso, mode, azimuth, { low: sF.low, mid: sF.mid, bLow: sF.beam != null ? sF.beamLow : null, bMid: sF.beam != null ? sF.beamMid : null }, sF.beam != null ? "toward the sun" : "at your spot", sF.high);
   rateSnapSave(s, sF, eventIso, mode); rateSlot();   // 2.5.25a (test)
@@ -5561,11 +5633,34 @@ let searchTimeout;
 let enterWanted = false, shownQ = "";
 function showRecentPlaces(){
   const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-  const list = recentsFor(state.loc);
-  $("locResults").innerHTML = list.length ? '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Recent places</div>' + list.map((r, i) =>
-    `<div class="modal-result" data-recent="${i}">📍 ${esc(r.name)}</div>`).join("") : "";
+  const list = recentsFor(state.loc), spots = loadSpots();
+  let h = "";
+  // 2.5.27a (test): save or remove the place on screen, then the saved spots.
+  if(canSpot(state.loc)){
+    if(isSpot(state.loc)) h += `<div class="modal-result" data-spotrm="1">★ Saved spot · tap to remove</div>`;
+    else if(spots.length >= SPOTS_MAX) h += `<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;white-space:normal;">Five spots are saved. Remove one to save this place.</div>`;
+    else h += `<div class="modal-result" data-spotsave="1">☆ Save this spot</div>`;
+  }
+  if(spots.length){
+    h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Saved spots</div>' + spots.map((r, i) =>
+      `<div class="modal-result" data-spot="${i}" style="display:flex;justify-content:space-between;gap:8px;"><span>★ ${esc(r.name)}</span><span data-spotx="${i}" role="button" aria-label="Remove ${esc(r.name)}" style="color:var(--slate);padding:0 6px;">✕</span></div>`).join("");
+  }
+  if(list.length) h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Recent places</div>' + list.map((r, i) =>
+    `<div class="modal-result" data-recent="${i}">📍 ${esc(r.name)}</div>`).join("");
+  $("locResults").innerHTML = h;
   document.querySelectorAll(".modal-result[data-recent]").forEach(el => el.addEventListener("click", () => {
     const r = list[+el.dataset.recent], loc = { name: r.name, lat: r.lat, lon: r.lon };
+    saveLoc(loc); backdrop.classList.remove("open"); boot(loc);
+  }));
+  const sv = document.querySelector(".modal-result[data-spotsave]");
+  if(sv) sv.addEventListener("click", () => { addSpot(state.loc); showRecentPlaces(); render(); });
+  const rm = document.querySelector(".modal-result[data-spotrm]");
+  if(rm) rm.addEventListener("click", () => { const k = loadSpots().findIndex(x => spotSame(x, state.loc)); if(k >= 0) removeSpot(k); showRecentPlaces(); render(); });
+  document.querySelectorAll(".modal-result[data-spot]").forEach(el => el.addEventListener("click", (e) => {
+    const x = e.target && e.target.closest ? e.target.closest("[data-spotx]") : null;
+    if(x){ removeSpot(+x.dataset.spotx); showRecentPlaces(); render(); return; }
+    const r = spots[+el.dataset.spot]; if(!r) return;
+    const loc = { name: r.name, lat: r.lat, lon: r.lon, tz: r.tz || undefined };
     saveLoc(loc); backdrop.classList.remove("open"); boot(loc);
   }));
 }
@@ -5822,7 +5917,7 @@ function applyBigText(on){
   const obstCount = o => Object.keys(o || {}).reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].length : 0), 0);
   const build = () => {
     const loc = jget("afterglow_loc", null);
-    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY), ratehide: lsGet(RATE_OFF_KEY) === "1" ? "1" : "0" };
+    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), spots: loadSpots(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY), ratehide: lsGet(RATE_OFF_KEY) === "1" ? "1" : "0" };
   };
   const toCode = o => PFX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const fromText = t => {
@@ -5943,6 +6038,7 @@ function applyBigText(on){
       if(okLoc(o.loc) && o.loc.name !== MYLOC) localStorage.setItem("afterglow_loc", JSON.stringify({ name: o.loc.name.slice(0, 80), lat: o.loc.lat, lon: o.loc.lon, tz: o.loc.tz || null }));
       const rec = loadRecents(); (Array.isArray(o.recent) ? o.recent : []).slice(0, 6).reverse().forEach(x => { if(okLoc(x) && !rec.some(r => Math.abs(r.lat - x.lat) < 0.002 && Math.abs(r.lon - x.lon) < 0.002)) rec.push({ name: x.name.slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); });
       localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, RECENT_MAX)));
+      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(okLoc(x) && sp.length < SPOTS_MAX && !sp.some(r => spotSame(r, x))) sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); }); writeSpots(sp); }
       if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
