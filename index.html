@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.27a -->
+<!-- Afterglow v2.5.27b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -738,7 +738,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.27a</div>
+    <div class="test-ver">🧪 TEST · v2.5.27b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1551,8 +1551,10 @@ function looksLikeCoords(q){ return /^[\s\d.,;()\[\]°'"′″\-NSEWnsew]+$/.tes
 // A plain town name behaves as before. Returns up to 6 Open-Meteo results; throws on a network failure.
 const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 const STATE_ABBR = Object.fromEntries(Object.entries(STATES).map(([a, n]) => [n, a]));
+// ZIP+4 ("27592-9259", what iPhone AutoFill fills in) is searched as the 5-digit ZIP; the place database only knows the 5 digits
+function stripZip4(q){ return String(q).trim().replace(/^(\d{5})(?:[\s\-\u2010-\u2015]?)\d{4}$/, '$1'); }
 async function geocode(query){
-  const q = String(query).trim();
+  const q = stripZip4(query);
   const ALIAS = { wien:'Vienna', roma:'Rome', firenze:'Florence', venezia:'Venice', napoli:'Naples', milano:'Milan', torino:'Turin', genova:'Genoa', praha:'Prague', warszawa:'Warsaw', krakow:'Krakow', gdansk:'Gdansk', wroclaw:'Wroclaw', goteborg:'Gothenburg', kobenhavn:'Copenhagen', koeln:'Cologne', koln:'Cologne', munchen:'Munich', muenchen:'Munich', nurnberg:'Nuremberg', nuernberg:'Nuremberg', 'ciudad de mexico':'Mexico City', lisboa:'Lisbon', bruxelles:'Brussels', brussel:'Brussels', geneve:'Geneva', zuerich:'Zurich', 'den haag':'The Hague', antwerpen:'Antwerp', sevilla:'Seville', moskva:'Moscow', athina:'Athens', bucuresti:'Bucharest', beograd:'Belgrade', helsingfors:'Helsinki', 'sankt petersburg':'Saint Petersburg', 'sao paulo':'Sao Paulo', 'rio de janeiro':'Rio de Janeiro', 'nueva york':'New York', londres:'London', parigi:'Paris', napels:'Naples' };
   const aNorm = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.']/g, '').trim();
   // "Angier NC" / "Angier, NC" -> search the town, then prefer that state
@@ -3225,7 +3227,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.27a (test)";
+const RATE_VER = "2.5.27b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5033,7 +5035,7 @@ function renderPlan(app, tabsHtml){
     if(!q) return;
     const ll = parseLatLon(q);
     if(!ll && isMapLink(q)){ p.msg = MAP_LINK_MSG; render(); return; }
-    if(!ll && looksLikeCoords(q)){ p.msg = "That doesn't look like coordinates. Latitude is -90 to 90 and longitude is -180 to 180, for example 35.7672, -78.6631."; render(); return; }
+    if(!ll && looksLikeCoords(q) && stripZip4(q) === q){ p.msg = "That doesn't look like coordinates. Latitude is -90 to 90 and longitude is -180 to 180, for example 35.7672, -78.6631."; render(); return; }
     if(ll){
       const la = ll.lat, lo = ll.lon;
       p.msg = "Looking up the time zone…"; render();
