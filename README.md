@@ -24,7 +24,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
-**2.5.27**
+**2.5.26**
 - **Saved spots and Compare my spots.** In **Change location**, tap **Save this spot** to keep up to five named places. A new folded card on Today, **Compare my spots**, ranks them for the sunrise or sunset and day you have open, with distance, time and the high, mid and low cloud numbers. It uses the forecast-only score (the same as the Sky forecast on Plan), so it can differ from the live score on Today. A spot is tagged **Best** only when it scores higher than the others, so on a day when the sky is the same everywhere they simply tie. Saved spots stay on your device and are included in **Back up & restore**. A place found with **My location** can't be saved; search it by name or coordinates instead.
 
 **2.5.24**
