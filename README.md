@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.27**
+- **Saved spots and Compare my spots.** In **Change location**, tap **Save this spot** to keep up to five named places. A new folded card on Today, **Compare my spots**, ranks them for the sunrise or sunset and day you have open, with distance, time and the high, mid and low cloud numbers. It uses the forecast-only score (the same as the Sky forecast on Plan), so it can differ from the live score on Today. A spot is tagged **Best** only when it scores higher than the others, so on a day when the sky is the same everywhere they simply tie. Saved spots stay on your device and are included in **Back up & restore**. A place found with **My location** can't be saved; search it by name or coordinates instead.
+
 **2.5.24**
 - **How was the sky?** After the glow time, Today asks how that sunrise or sunset looked: **Flat, Fair, Good, Great or Epic**, with an optional note. It asks about the most recent one of the day, from 5 minutes to 12 hours after the glow, and only on Today. Your rating helps me check the score against real skies. It is optional, and the card turns into a thank-you once you have rated. What it sends is listed under Privacy below.
 
@@ -256,6 +259,7 @@ Afterglow 2.0 is a big redesign of the Plan tab, with a few new tools.
 - **Golden & blue hour, precisely** — computed from actual solar angle (civil twilight math), not flat clock-time offsets. Nautical and astronomical twilight times shown when they fall that day.
 - **Outlook** — the coming sunrises and sunsets, each scored, with past times dimmed.
 - **Any location** — search by city, state or ZIP, type coordinates, or use your current position, and switch any time with the location button. Your chosen location stays on your device.
+- **Saved spots** — save up to five named places in Change location and compare their forecast-only sunrise or sunset scores in a folded card on Today. Kept on your device and included in Back up & restore.
 - **Moon conditions** — phase, illumination, moonrise/moonset with compass headings, and a callout for the "big warm moon on the horizon" alignment window. Includes an hourly timelapse-conditions score.
 - **Plan tab** — Sun and Moon direction and height at any time, on any date, anywhere, on a free, keyless Leaflet/OpenStreetMap map that also opens full screen. Place a subject, find the dates the Sun or Moon lines up with it, allow for height and obstructions, share a link, add the shoot to your calendar, or print a shoot card.
 - **Reality check** — in the 3 hours before sunrise or sunset, a card compares the forecast with recent airport weather reports toward the sun and a satellite view of high cloud. It appears only in that window, and in that window the score moves toward what they report (see 2.5.0 in What's new).
