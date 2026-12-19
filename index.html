@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.25b -->
+<!-- Afterglow v2.5.25c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -729,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.25b</div>
+    <div class="test-ver">🧪 TEST · v2.5.25c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3150,7 +3150,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.25b (test)";
+const RATE_VER = "2.5.25c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -5809,8 +5809,14 @@ function applyBigText(on){
   const fromText = t => {
     t = String(t || "").trim();
     if(t.length > 3000000) throw new Error("too big");
-    const raw = t.startsWith(PFX) ? decodeURIComponent(escape(atob(t.slice(PFX.length).replace(/\s+/g, "")))) : t;
-    const o = JSON.parse(raw);
+    // 2.5.25c (test): find the code anywhere in what was pasted, in any capitals (an iPhone text field can turn AFTERGLOW into afterglow), ignoring quote marks, spaces, line breaks and words around it.
+    const m = /afterglow-backup-1:\s*([A-Za-z0-9+\/=\s]+)/i.exec(t);
+    let raw = t;
+    if(m){
+      let b = m[1].replace(/\s+/g, ""); const pad = b.indexOf("="); if(pad >= 0) b = b.slice(0, pad) + b.slice(pad).match(/^=*/)[0];
+      try{ raw = decodeURIComponent(escape(atob(b))); }catch(e){ const er = new Error("cut"); er.agMsg = "Found the start of a backup code, but the rest looks cut short or changed. Copy the whole code again and paste it here."; throw er; }
+    }
+    let o; try{ o = JSON.parse(raw); }catch(e){ const er = new Error("bad"); er.agMsg = m ? "Found the start of a backup code, but the rest looks cut short or changed. Copy the whole code again and paste it here." : "That doesn't look like an AfterGlow backup. A code starts with AFTERGLOW-BACKUP-1:"; throw er; }
     if(!o || o.app !== "afterglow" || typeof o !== "object") throw new Error("not a backup");
     return o;
   };
@@ -5920,7 +5926,7 @@ function applyBigText(on){
     return { np, no };
   };
   const run = text => {
-    let o; try{ o = fromText(text); }catch(e){ say("That doesn't look like an AfterGlow backup.", true); return; }
+    let o; try{ o = fromText(text); }catch(e){ say(e && e.agMsg ? e.agMsg : "That doesn't look like an AfterGlow backup.", true); return; }
     const r = restore(o);
     say("Restored: " + r.np + " new plan" + (r.np === 1 ? "" : "s") + " and " + r.no + " new thing" + (r.no === 1 ? "" : "s") + " in the way, plus your place and settings. Reloading…");
     setTimeout(() => location.reload(), 1300);
