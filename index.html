@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.27a -->
+<!-- Afterglow v2.5.27b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -738,7 +738,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.27a</div>
+    <div class="test-ver">🧪 TEST · v2.5.27b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2899,7 +2899,7 @@ async function spotsFill(){
   }));
   if(tok !== state.spotsTok || !$("spotsList")) return;
   const ok = rows.filter(r => r.sc).sort((a, b) => b.sc.score - a.sc.score), bad = rows.filter(r => !r.sc);
-  const best = ok.length > 1 ? ok[0] : null;
+  const best = ok.length > 1 && ok[0].sc.score > ok[1].sc.score ? ok[0] : null;   // 2.5.27b: Best only when one spot is ahead; a tie has no best
   box.innerHTML = ok.concat(bad).map(r => r.sc
     ? `<div class="sp-row${r === best ? " sp-best" : ""}">${r === best ? '<span class="sp-tag">Best</span>' : ""}<div class="sp-nm"><b>${esc(r.x.name)}</b><span>${r.dist ? r.dist + " · " : ""}${fmtTime(r.evt)}</span><span>High ${Math.round(r.sc.high)}% · Mid ${Math.round(r.sc.mid)}% · Low ${Math.round(r.sc.low)}%</span></div><div class="sp-sc"><b>${r.sc.score}</b><span>${label(r.sc.score)}</span></div></div>`
     : `<div class="sp-row"><div class="sp-nm"><b>${esc(r.x.name)}</b><span>${r.dist ? r.dist + " · " : ""}${r.none}</span></div></div>`).join("");
@@ -3225,7 +3225,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.27a (test)";
+const RATE_VER = "2.5.27b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
