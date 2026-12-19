@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.25d -->
+<!-- Afterglow v2.5.25e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -240,6 +240,10 @@
   .rc-note{ margin-top:8px; font-size:12px; line-height:1.4; color: var(--slate); }
   /* 2.5.25a (test): "How was the sky?" rating card, after the glow time */
   .rate-card{ border:1px solid var(--line); border-left:4px solid var(--gold); background: var(--card); border-radius:14px; padding:14px 16px 14px; margin:14px 0 12px; }
+  .rate-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .rate-hide{ background:transparent; border:0; color: var(--slate); font:600 12px system-ui,sans-serif; padding:6px 4px 6px 10px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .rate-slim{ display:flex; width:100%; box-sizing:border-box; align-items:center; justify-content:space-between; gap:10px; margin:14px 0 12px; padding:11px 14px; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; background: var(--card); color: var(--sand); font:600 14px system-ui,sans-serif; text-align:left; cursor:pointer; }
+  .rate-slim span{ color: var(--slate); font-weight:500; font-size:13px; }
   .rate-head{ font:600 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color: var(--slate); }
   .rate-q{ margin-top:10px; font:600 18px/1.25 Georgia,serif; color: var(--sand); }
   .rate-text{ margin:6px 0 10px; font-size:14px; line-height:1.45; color: var(--sand); }
@@ -729,7 +733,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.25d</div>
+    <div class="test-ver">🧪 TEST · v2.5.25e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -739,6 +743,7 @@
         <div class="set-row"><span class="set-k">Units</span><div class="set-seg" role="group" aria-label="Units"><button type="button" data-unit="mi">mi</button><button type="button" data-unit="km">km</button></div></div>
         <div class="set-row"><span class="set-k">Text size</span><div class="set-seg" role="group" aria-label="Text size"><button type="button" data-bigtext="0">Normal</button><button type="button" data-bigtext="1">Large</button></div></div>
         <div class="set-row"><span class="set-k">Theme</span><div class="set-seg" role="group" aria-label="Theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+        <div class="set-row"><span class="set-k">Sky rating card</span><div class="set-seg" role="group" aria-label="Sky rating card"><button type="button" data-rate="show">Show</button><button type="button" data-rate="hide">Hide</button></div></div>
         <button type="button" class="set-link" id="backupLink" aria-haspopup="dialog">Back up &amp; restore <span aria-hidden="true">›</span></button>
         <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
         <a class="set-link" id="whatsNewLink" href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener" aria-label="What’s new (opens the README in a new tab)">What’s new <span aria-hidden="true">›</span></a>
@@ -792,7 +797,7 @@
     <div class="bk-row"><button type="button" id="bkCopy">Copy code</button><button type="button" id="bkSave">Save file</button><button type="button" id="bkShare" hidden>Share…</button></div>
     <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
-    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size and theme.</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size, theme and sky rating card setting.</div>
     <textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
@@ -3150,8 +3155,12 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.25d (test)";
+const RATE_VER = "2.5.25e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
+// 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
+const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
+function rateOff(){ try{ return localStorage.getItem(RATE_OFF_KEY) === "1"; }catch(e){ return false; } }
+function rateHead(t){ return `<div class="rate-top"><div class="rate-head">${t}</div><button type="button" class="rate-hide" id="rateHide" aria-label="Fold this card to one line">Hide</button></div>`; }
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function rateKey(eventIso){ const l = state.loc; return [l.lat.toFixed(2), l.lon.toFixed(2), eventIso].join("|"); }
@@ -3175,6 +3184,7 @@ function rateSnapSave(s, sF, eventIso, mode){
 function rateSlot(){
   const el = $("rateSlot"); if(!el) return;
   el.innerHTML = "";
+  if(rateOff()) return;
   try{
     // 2.5.25a: ask about the most recent of today's two events (glow passed 5 minutes to 12 hours ago), whichever day or mode is on screen.
     // After sunset the app opens on tomorrow's sunrise, so tying the card to the viewed day would hide it exactly when people want it.
@@ -3192,17 +3202,26 @@ function rateSlot(){
     if(!s) return;
     const sF = s.fc ? Object.assign({}, s, s.fc) : s;
     const key = rateKey(eventIso), what = mode === "evening" ? "sunset" : "sunrise", lbl = mode === "evening" ? "tonight\u2019s sunset" : "this morning\u2019s sunrise";
-    const done = rateLsGet("ag-rated");
-    if(done && done.key === key){
-      el.innerHTML = `<div class="rate-card"><div class="rate-head">Thanks</div><div class="rate-text">You rated ${lbl} <b>${done.band}</b>. It helps me check the score against real skies.</div></div>`;
+    const done = rateLsGet("ag-rated"), isDone = !!(done && done.key === key);
+    let folded = null; try{ folded = localStorage.getItem(RATE_MIN_KEY); }catch(e){}
+    if(folded === key){
+      el.innerHTML = `<button type="button" class="rate-slim" id="rateOpen">How was the sky? <span>${isDone ? "You rated it " + done.band : "Tap to rate"}</span></button>`;
+      $("rateOpen").addEventListener("click", () => { try{ localStorage.removeItem(RATE_MIN_KEY); }catch(e){} rateSlot(); });
       return;
     }
-    el.innerHTML = `<div class="rate-card"><div class="rate-head">How was the sky?</div>
+    const fold = () => { const h = $("rateHide"); if(h) h.addEventListener("click", () => { try{ localStorage.setItem(RATE_MIN_KEY, key); }catch(e){} rateSlot(); }); };
+    if(isDone){
+      el.innerHTML = `<div class="rate-card">${rateHead("Thanks")}<div class="rate-text">You rated ${lbl} <b>${done.band}</b>. It helps me check the score against real skies.</div></div>`;
+      fold();
+      return;
+    }
+    el.innerHTML = `<div class="rate-card">${rateHead("How was the sky?")}
       <div class="rate-q">How did ${lbl} look to you?</div>
       <div class="rate-bands" role="group" aria-label="Your rating">${RATE_BANDS.map(b => `<button type="button" data-band="${b}" aria-pressed="false">${b}</button>`).join("")}</div>
       <input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
       <button type="button" class="rate-send" id="rateSend" disabled>Send my rating</button>
       <div class="rate-fine" id="rateFine">Sends your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km. No name, no account.</div></div>`;
+    fold();
     let band = null;
     el.querySelectorAll(".rate-bands button").forEach(b => b.addEventListener("click", () => {
       band = b.dataset.band;
@@ -5803,7 +5822,7 @@ function applyBigText(on){
   const obstCount = o => Object.keys(o || {}).reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].length : 0), 0);
   const build = () => {
     const loc = jget("afterglow_loc", null);
-    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY) };
+    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY), ratehide: lsGet(RATE_OFF_KEY) === "1" ? "1" : "0" };
   };
   const toCode = o => PFX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const fromText = t => {
@@ -5823,7 +5842,7 @@ function applyBigText(on){
   const say = (t, bad) => { const m = g("bkMsg"); m.textContent = t; m.style.color = bad ? "#e0775f" : ""; };
   const fresh = () => {
     const b = build(), np = b.plans.length, no = obstCount(b.obst);
-    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size and theme. It stays on your device unless you copy or save it.";
+    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size, theme and the sky rating card setting. It stays on your device unless you copy or save it.";
     g("bkText").value = ""; say("");
   };
   // Back-up reminder, like the checklist's: shown after a plan or a thing in the way is saved, changed or removed; cleared by a finished backup or the X.
@@ -5922,6 +5941,7 @@ function applyBigText(on){
       if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
+      if(o.ratehide === "1") localStorage.setItem(RATE_OFF_KEY, "1"); else if(o.ratehide === "0") localStorage.removeItem(RATE_OFF_KEY);   // 2.5.25e: the Sky rating card switch; a backup from before this has no such field and leaves it alone
     }catch(e){}
     return { np, no };
   };
@@ -5961,6 +5981,7 @@ function applyBigText(on){
     panel.querySelectorAll("[data-unit]").forEach(b => { const on = b.dataset.unit === u; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true";
     panel.querySelectorAll("[data-bigtext]").forEach(b => { const on = (b.dataset.bigtext === "1") === big; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    panel.querySelectorAll("[data-rate]").forEach(b => { const on = (b.dataset.rate === "hide") === rateOff(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     const th = document.documentElement.getAttribute("data-theme-pref") || "auto";
     panel.querySelectorAll("[data-th]").forEach(b => { const on = b.dataset.th === th; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   };
@@ -5971,6 +5992,7 @@ function applyBigText(on){
   panel.addEventListener("click", e => e.stopPropagation());
   panel.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { if(agUnits() !== b.dataset.unit) press(document.getElementById("unitBtn")); sync(); }));
   panel.querySelectorAll("[data-bigtext]").forEach(b => b.addEventListener("click", () => { const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true"; if(big !== (b.dataset.bigtext === "1")) press(document.getElementById("textBtn")); sync(); }));
+  panel.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => { try{ if(b.dataset.rate === "hide") localStorage.setItem(RATE_OFF_KEY, "1"); else localStorage.removeItem(RATE_OFF_KEY); }catch(e){} try{ rateSlot(); }catch(e){} sync(); }));
   panel.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => { const o = document.querySelector('.theme-opt[data-theme-pref="' + b.dataset.th + '"]'); if(o) press(o); sync(); }));
   document.addEventListener("click", () => { if(!busy && !panel.hidden) open(false); });
   document.addEventListener("keydown", e => { if(e.key === "Escape" && !panel.hidden){ open(false); btn.focus(); } });
