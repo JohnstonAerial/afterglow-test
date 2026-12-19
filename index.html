@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.25c -->
+<!-- Afterglow v2.5.25d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -729,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.25c</div>
+    <div class="test-ver">🧪 TEST · v2.5.25d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3150,7 +3150,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.25c (test)";
+const RATE_VER = "2.5.25d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -5928,11 +5928,29 @@ function applyBigText(on){
   const run = text => {
     let o; try{ o = fromText(text); }catch(e){ say(e && e.agMsg ? e.agMsg : "That doesn't look like an AfterGlow backup.", true); return; }
     const r = restore(o);
-    say("Restored: " + r.np + " new plan" + (r.np === 1 ? "" : "s") + " and " + r.no + " new thing" + (r.no === 1 ? "" : "s") + " in the way, plus your place and settings. Reloading…");
-    setTimeout(() => location.reload(), 1300);
+    const done = "Restored: " + r.np + " new plan" + (r.np === 1 ? "" : "s") + " and " + r.no + " new thing" + (r.no === 1 ? "" : "s") + " in the way, plus your place and settings.";
+    say(done + " Reloading…");
+    // 2.5.25d (test): the page reloads to apply the restore and lands on Today, which used to wipe the message in about a second. Keep it and show it again after the reload.
+    try{ sessionStorage.setItem("ag_restored_msg", done); }catch(e){}
+    setTimeout(() => location.reload(), 900);
   };
   g("bkRestore").addEventListener("click", () => { const t = g("bkText").value.trim(); if(!t){ say("Paste a backup code first, or choose a backup file.", true); return; } run(t); });
   g("bkFile").addEventListener("change", () => { const f = g("bkFile").files && g("bkFile").files[0]; if(!f) return; if(f.size > 3000000){ say("That file is too big to be an AfterGlow backup.", true); return; } const r = new FileReader(); r.onload = () => run(String(r.result || "")); r.onerror = () => say("Couldn't read that file.", true); r.readAsText(f); });
+})();
+// ---------- 2.5.25d (test): show the "Restored" message again after the reload that applies a restore; it stays until tapped OK (or 30 s) ----------
+(function(){
+  let msg = null; try{ msg = sessionStorage.getItem("ag_restored_msg"); sessionStorage.removeItem("ag_restored_msg"); }catch(e){}
+  if(!msg) return;
+  const show = () => {
+    const d = document.createElement("div"); d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;width:min(88%,360px);padding:14px 16px;border-radius:12px;background:#1b1b1f;color:#f3efe6;border:1px solid #c9a24a;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)";
+    const m = document.createElement("div"); m.textContent = msg; m.style.marginBottom = "10px";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "OK";
+    b.style.cssText = "font:inherit;padding:8px 22px;border-radius:8px;border:1px solid #c9a24a;background:#c9a24a;color:#1b1b1f;cursor:pointer";
+    b.onclick = () => d.remove(); d.appendChild(m); d.appendChild(b); document.body.appendChild(d);
+    setTimeout(() => { if(d.parentNode) d.remove(); }, 30000);
+  };
+  if(document.body) show(); else document.addEventListener("DOMContentLoaded", show);
 })();
 // ---------- Settings panel (2.5.14d): units, larger text and theme, using the same code as the old header buttons ----------
 (function(){
