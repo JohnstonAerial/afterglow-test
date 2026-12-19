@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.25e -->
+<!-- Afterglow v2.5.26a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -733,7 +733,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.25e</div>
+    <div class="test-ver">🧪 TEST · v2.5.26a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3155,7 +3155,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.25e (test)";
+const RATE_VER = "2.5.26a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5832,8 +5832,13 @@ function applyBigText(on){
     const m = /afterglow-backup-1:\s*([A-Za-z0-9+\/=\s]+)/i.exec(t);
     let raw = t;
     if(m){
-      let b = m[1].replace(/\s+/g, ""); const pad = b.indexOf("="); if(pad >= 0) b = b.slice(0, pad) + b.slice(pad).match(/^=*/)[0];
-      try{ raw = decodeURIComponent(escape(atob(b))); }catch(e){ const er = new Error("cut"); er.agMsg = "Found the start of a backup code, but the rest looks cut short or changed. Copy the whole code again and paste it here."; throw er; }
+      // Words after the code look like more code, so drop trailing pieces until what is left reads as a backup.
+      const parts = m[1].trim().split(/\s+/); raw = null;
+      for(let n = parts.length; n > 0 && raw == null; n--){
+        let b = parts.slice(0, n).join(""); const pad = b.indexOf("="); if(pad >= 0) b = b.slice(0, pad) + b.slice(pad).match(/^=*/)[0];
+        try{ const r = decodeURIComponent(escape(atob(b))); JSON.parse(r); raw = r; }catch(e){}
+      }
+      if(raw == null){ const er = new Error("cut"); er.agMsg = "Found the start of a backup code, but the rest looks cut short or changed. Copy the whole code again and paste it here."; throw er; }
     }
     let o; try{ o = JSON.parse(raw); }catch(e){ const er = new Error("bad"); er.agMsg = m ? "Found the start of a backup code, but the rest looks cut short or changed. Copy the whole code again and paste it here." : "That doesn't look like an AfterGlow backup. A code starts with AFTERGLOW-BACKUP-1:"; throw er; }
     if(!o || o.app !== "afterglow" || typeof o !== "object") throw new Error("not a backup");
