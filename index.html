@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.25a -->
+<!-- Afterglow v2.5.25b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -729,7 +729,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.25a</div>
+    <div class="test-ver">🧪 TEST · v2.5.25b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3150,7 +3150,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.25a (test)";
+const RATE_VER = "2.5.25b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -4846,7 +4846,8 @@ function renderPlan(app, tabsHtml){
   const lenChg = () => { const h = Math.max(0, Math.min(12, parseInt($("calLenH").value) || 0)), m = Math.max(0, Math.min(59, parseInt($("calLenM").value) || 0)); calSet({ lenKind: "fixed", lenMin: Math.max(15, h * 60 + m) }); };
   ["calLenH", "calLenM"].forEach(id => { const e = $(id); if(e) e.addEventListener("change", lenChg); });
   document.querySelectorAll("[data-vm]").forEach(b => b.addEventListener("click", () => { p.vmode = b.dataset.vm; if(p.alt == null) p.alt = 400; saveUi(); render(); }));
-  document.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { setUnits(b.dataset.unit === "m" ? "km" : "mi"); saveUi(); render(); }));
+  // 2.5.25b (test): only the Plan tab's own Use meters / Use feet button (data-unit m or ft). Before, this also grabbed the Settings mi / km buttons, so tapping km in Settings was switched straight back to miles once the Plan tab had been drawn.
+  document.querySelectorAll('[data-unit="m"],[data-unit="ft"]').forEach(b => b.addEventListener("click", () => { setUnits(b.dataset.unit === "m" ? "km" : "mi"); saveUi(); render(); }));
   document.querySelectorAll("[data-altq]").forEach(b => b.addEventListener("click", () => { p.alt = +b.dataset.altq; saveUi(); render(); }));
   const altIn = $("planAlt");
   if(altIn) altIn.addEventListener("change", () => { const v = parseFloat(altIn.value); if(isFinite(v) && v >= 0) p.alt = lenIn(v, planUnit()); saveUi(); render(); });
