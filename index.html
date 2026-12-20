@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.30b -->
+<!-- Afterglow v2.5.30c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -198,6 +198,9 @@
   .map-center-btn:active{ opacity: 0.7; }
   /* v2.0.4a: Plan map full screen */
   .map-full-btn{ top: 58px; font-size: 18px; }
+  .map-north-btn{ top: 104px; } .map-sunset-btn{ top: 150px; }
+  .map-wrap.full .map-north-btn{ top: calc(104px + env(safe-area-inset-top, 0px)); }
+  .map-wrap.full .map-sunset-btn{ top: calc(150px + env(safe-area-inset-top, 0px)); }
   .map-fs-panel{ display:none; }
   html.map-full, html.map-full body{ overflow:hidden; }
   .map-wrap.full{ position:fixed; inset:0; z-index:3000; height:auto; margin:0; border-radius:0; border:0; }
@@ -748,7 +751,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.30b</div>
+    <div class="test-ver">🧪 TEST · v2.5.30c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3034,7 +3037,7 @@ function render(){
   // The Leaflet instance is tied to a DOM node that app.innerHTML is about to
   // replace or discard, so tear it down whenever we're not rendering the Plan
   // tab — otherwise Leaflet keeps handles to elements that no longer exist.
-  if(state.view !== "plan") destroySunMap();
+  if(state.view !== "plan"){ destroySunMap(); if(state.plan) state.plan.bearing = 0; }
   if(state.view === "outlook"){
     renderOutlook(app, tabsHtml);
   } else if(state.view === "plan"){
@@ -3299,7 +3302,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.30b (test)";
+const RATE_VER = "2.5.30c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3784,13 +3787,16 @@ function touchMapMode(map, el){
 
 // 2.4.9m: Leaflet loads on demand (and a few seconds after the first screen, so the Plan tab is usually ready). Resolves once both files are in.
 let leafletPromise = null;
+let lfReady = false;
 function loadLeaflet(){
-  if(typeof L !== "undefined") return Promise.resolve();
+  if(lfReady) return Promise.resolve();
   if(leafletPromise) return leafletPromise;
   const base = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
   const css = new Promise((res, rej) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = base + "leaflet.min.css"; l.onload = () => res(); l.onerror = () => rej(new Error("leaflet css")); document.head.appendChild(l); });
   const js = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = base + "leaflet.min.js"; sc.onload = () => res(); sc.onerror = () => rej(new Error("leaflet js")); document.head.appendChild(sc); });
-  leafletPromise = Promise.all([css, js]).then(() => {}, (e) => { leafletPromise = null; throw e; });
+  // 2.5.30c: the twist-to-turn plugin (MIT) is our own file, loaded after Leaflet; if it can't load the map still works, it just doesn't turn
+  const rot = js.then(() => new Promise((res) => { const sc = document.createElement("script"); sc.src = "leaflet-rotate.js"; sc.onload = () => res(); sc.onerror = () => res(); document.head.appendChild(sc); }));
+  leafletPromise = Promise.all([css, rot]).then(() => { lfReady = true; }, (e) => { leafletPromise = null; throw e; });
   return leafletPromise;
 }
 
@@ -4696,7 +4702,7 @@ function renderPlan(app, tabsHtml){
   if(p.msg) html += `<div class="plan-msg">${esc(p.msg)}</div>`;
   html += `<div class="plan-seg plan-tap-row" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap the map to place:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div>`;
   if(p.subject){ const nv = (p.subject.name && p.subject.name !== "Subject") ? p.subject.name : ""; html += `<input class="plan-name plan-subjname" id="planSubjName" value="${esc(nv)}" maxlength="40" placeholder="Name this spot (optional), e.g. Water tower" aria-label="Name this spot (optional)">`; html += `<div class="plan-row plan-subjname"><span style="font-size:13px;flex:0 0 auto;">Looks like</span><select class="plan-name" id="planSubjType" aria-label="What the subject looks like in the picture" style="margin:0;">${SUBJ_TYPES.map(q => `<option value="${q[0]}"${(p.subject.type || "marker") === q[0] ? " selected" : ""}>${q[1]}</option>`).join("")}</select></div>`; }
-  html += `<div class="map-wrap${p.full ? " full" : ""}"><div id="sunMap"></div><button type="button" class="map-center-btn" id="planCenter" title="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}" aria-label="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}">⌖</button><button type="button" class="map-center-btn map-full-btn" id="planFull" title="${p.full ? 'Close full screen' : 'Full screen map'}" aria-label="${p.full ? 'Close full screen map' : 'Open full screen map'}">${p.full ? '✕' : '⤢'}</button><!--FSPANEL-->${p.subject ? "" : '<div class="map-pinhint">Tap to drop a pin on what you want to shoot</div>'}</div>`;
+  html += `<div class="map-wrap${p.full ? " full" : ""}"><div id="sunMap"></div><button type="button" class="map-center-btn" id="planCenter" title="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}" aria-label="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}">⌖</button><button type="button" class="map-center-btn map-full-btn" id="planFull" title="${p.full ? 'Close full screen' : 'Full screen map'}" aria-label="${p.full ? 'Close full screen map' : 'Open full screen map'}">${p.full ? '✕' : '⤢'}</button><button type="button" class="map-center-btn map-north-btn" id="planNorth" title="North up" aria-label="North up"><svg id="planNorthSvg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 12 L11 10.5 L7 12 Z" fill="#e8553a"/><path d="M11 20 L15 12 L11 10.5 L7 12 Z" fill="currentColor" opacity="0.55"/></svg></button><button type="button" class="map-center-btn map-sunset-btn" id="planSunsetUp" title="Sunset up" aria-label="Sunset up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L12 8 M9.6 5.4 L12 3 L14.4 5.4" stroke="#FF6B35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#FF6B35"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><!--FSPANEL-->${p.subject ? "" : '<div class="map-pinhint">Tap to drop a pin on what you want to shoot</div>'}</div>`;
 
   const dayMin = Math.max(60, Math.round((pl.t1 - pl.t0) / 60000));
   const plKey = p.loc.lat.toFixed(3) + "," + p.loc.lon.toFixed(3);
@@ -4827,8 +4833,9 @@ function renderPlan(app, tabsHtml){
   let mapLayout = null; const liveAz = { sun: null, moon: null };
   function buildSunMap(){
     try{
-      sunMapInstance = L.map(mapEl, { attributionControl: true }).setView(p.view ? [p.view.lat, p.view.lng] : [lat, lon], p.view ? p.view.z : 13);
+      sunMapInstance = L.map(mapEl, { attributionControl: true, rotate: true, touchRotate: true, dragRotate: false, shiftKeyRotate: false, rotateControl: false, bearing: p.bearing || 0 }).setView(p.view ? [p.view.lat, p.view.lng] : [lat, lon], p.view ? p.view.z : 13);
       touchMapMode(sunMapInstance, mapEl);
+      if(sunMapInstance.touchGestures){ sunMapInstance.touchGestures._SCALE_THRESHOLD = 0.002; }
       // Remember the view (including the automatic fit) so a redraw keeps the map where it was
       sunMapInstance.on("moveend", () => { const c = sunMapInstance.getCenter(); p.view = { lat: c.lat, lng: c.lng, z: sunMapInstance.getZoom() }; });
       // Coming back from full screen: re-fit so your spot and your subject are both in view
@@ -4905,6 +4912,8 @@ function renderPlan(app, tabsHtml){
           if(ringMk) ringMk.setIcon(icon); else ringMk = L.marker([lat, lon], { icon, interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(map);
         }
         const BIG = 3 * Math.max(W, H) + 400, put = [];
+        // the compass ring is a normal (upright) marker, so turn it by hand: its N tick must point where true north is on screen
+        { const n = geo(0).d, rot = Math.atan2(n.x, -n.y) * 180 / Math.PI, sv = ringMk && ringMk.getElement() && ringMk.getElement().querySelector("svg"); if(sv){ sv.style.transform = "rotate(" + rot.toFixed(1) + "deg)"; sv.querySelectorAll("text").forEach(tx => tx.setAttribute("transform", "rotate(" + (-rot).toFixed(1) + " " + tx.getAttribute("x") + " " + tx.getAttribute("y") + ")")); } const ns = document.getElementById("planNorthSvg"); if(ns) ns.style.transform = "rotate(" + rot.toFixed(1) + "deg)"; }
         statics.forEach(st => {
           const g = geo(st.az);
           st.ln.setLatLngs([[lat, lon], ll(g.o.add(g.d.multiplyBy(BIG)))]);
@@ -4927,7 +4936,7 @@ function renderPlan(app, tabsHtml){
           }
         }
         // keep labels clear of the map's own buttons (zoom top left, locate and expand top right)
-        const avoid = [[0, 0, 62, 92], [W - 66, 0, W, 128]];
+        const avoid = [[0, 0, 62, 92], [W - 66, 0, W, 196]];
         put.forEach(st => {
           avoid.forEach(r => {
             const hw = st.w / 2, hit = () => st.pt.x + hw > r[0] && st.pt.x - hw < r[2] && st.pt.y + 11 > r[1] && st.pt.y - 11 < r[3];
@@ -4948,7 +4957,16 @@ function renderPlan(app, tabsHtml){
         });
       };
       mapLayout = layout;
-      map.on("move zoom resize", layout);
+      map.on("move zoom resize rotate", layout);
+      if(map.setBearing){
+        // after the map has been turned, a pin dragged straight away jumped (the drag handler keeps old numbers), so re-arm the draggable pin once the turning settles
+        let rt = null;
+        map.on("rotate", () => {
+          p.bearing = map.getBearing ? map.getBearing() : 0;
+          clearTimeout(rt);
+          rt = setTimeout(() => { try{ map.eachLayer(l => { if(l.dragging && l.dragging.enabled && l.dragging.enabled()){ l.dragging.disable(); l.dragging.enable(); } }); }catch(e){} }, 200);
+        });
+      }
       layout();
     }catch(e){
       console.error("Plan map failed to initialize:", e);
@@ -4957,7 +4975,7 @@ function renderPlan(app, tabsHtml){
     }
   }
   if(mapEl){
-    if(typeof L !== "undefined") buildSunMap();
+    if(lfReady) buildSunMap();
     else{
       mapEl.innerHTML = '<div class="loading" style="padding-top:40%;">Loading map…</div>';
       loadLeaflet().then(() => {
@@ -5032,6 +5050,18 @@ function renderPlan(app, tabsHtml){
   const fullBtn = $("planFull");
   if(fullBtn) fullBtn.addEventListener("click", () => { p.full = !p.full; p.fit = !p.full; render(); if(!p.full) { const w = document.querySelector(".map-wrap"); if(w) w.scrollIntoView({ block: "center" }); } });
   if(!window.__agMapEsc){ window.__agMapEsc = true; document.addEventListener("keydown", e => { if(e.key === "Escape" && state.view === "plan" && state.plan && state.plan.full){ state.plan.full = false; state.plan.fit = true; render(); } }); }
+  { // 2.5.30c: turn the map: two fingers twist it; these two buttons set it straight
+    const nb = $("planNorth"), sb = $("planSunsetUp");
+    const canTurn = () => sunMapInstance && typeof sunMapInstance.setBearing === "function";
+    if(nb && !canTurn() && typeof L !== "undefined" && !(L.Map.prototype && L.Map.prototype.setBearing)){ nb.style.display = "none"; if(sb) sb.style.display = "none"; }
+    if(nb) nb.addEventListener("click", () => { if(canTurn()){ sunMapInstance.setBearing(0); p.bearing = 0; } });
+    if(sb) sb.addEventListener("click", () => {
+      if(!canTurn()) return;
+      const az = (typeof sun !== "undefined" && sun) ? sun.setAz : null;
+      if(az == null) return;
+      const b = ((-az % 360) + 360) % 360; sunMapInstance.setBearing(b); p.bearing = b;
+    });
+  }
   const center = $("planCenter");
   if(center) center.addEventListener("click", () => {
     // On a dropped pin, the crosshair takes you back to your saved place (subject pin stays); otherwise it just centers
