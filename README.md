@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.30**
+- **Change location window matches the Checklist.** **My location** now sits above the search box, and the extra "Change location" title is gone (you have just tapped it, so the window is clearly for the place). Scoring unchanged.
+
 **2.5.29**
 - **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To. Results are labeled the same way as in the Checklist: "Raleigh, NC" (with the county underneath), and "Munich, Bavaria, DE" outside the US.
 

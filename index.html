@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.29b -->
+<!-- Afterglow v2.5.30a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -538,7 +538,7 @@
   .chk-btn svg{ width:30px; height:30px; flex:none; }
   .loc-ico{ width:18px; height:18px; flex:none; }
   #planGps, .modal-gps{ display:flex; align-items:center; gap:10px; }
-  .modal-gps{ width:100%; text-align:left; margin:8px 0 4px; background: var(--card); border:1px solid var(--line); color: var(--sand); border-radius: 12px; padding: 9px 12px; font-size: 14px; cursor:pointer; font-family: inherit; }
+  .modal-gps{ width:100%; text-align:left; margin:0 0 10px; background: var(--card); border:1px solid var(--line); color: var(--sand); border-radius: 12px; padding: 9px 12px; font-size: 14px; cursor:pointer; font-family: inherit; }
 
   /* v1.5.0i: Plan time dock, pin hint on the map, Today/Outlook touches, Larger text */
   .map-wrap{ height: clamp(190px, 28vh, 235px); }
@@ -747,7 +747,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.29b</div>
+    <div class="test-ver">🧪 TEST · v2.5.30a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -793,10 +793,9 @@
 </div>
 
 <div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal">
-    <h3>Change location</h3>
-    <div class="loc-row"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
+  <div class="modal" role="dialog" aria-label="Change location">
     <button type="button" class="modal-gps" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
+    <div class="loc-row"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
     <div class="modal-results" id="locResults"></div>
     <div class="modal-actions">
       <button id="closeModal">Cancel</button>
@@ -3299,7 +3298,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.29b (test)";
+const RATE_VER = "2.5.30a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
