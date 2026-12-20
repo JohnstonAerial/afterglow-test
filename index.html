@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.28a -->
+<!-- Afterglow v2.5.28b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -516,7 +516,13 @@
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
   }
   .modal-results{ max-height: 220px; overflow-y: auto; }
-  #locResults{ min-height: 220px; }   /* 2.4.9k: keep the search box the same height while results load, so the popup does not jump (layout shift 0.32 seen in Cloudflare analytics) */
+  #locResults{ min-height: 220px; }
+  /* 2.5.28b: with the keyboard open (Safari tab, small phones) the window sits at the top of the visible area and the list takes what is left and scrolls, so Saved spots are not hidden behind the keyboard */
+  #modalBackdrop.kb{ align-items:flex-start; padding:8px 12px; }
+  #modalBackdrop.kb .modal{ display:flex; flex-direction:column; padding:14px 16px; max-height:100%; }
+  #modalBackdrop.kb .modal h3{ margin:0 0 8px; font-size:16px; }
+  #modalBackdrop.kb #locResults{ flex:1 1 auto; min-height:60px; max-height:none; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #modalBackdrop.kb .modal-actions{ margin-top:6px; flex:none; }   /* 2.4.9k: keep the search box the same height while results load, so the popup does not jump (layout shift 0.32 seen in Cloudflare analytics) */
   .modal-result{ padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
   .modal-result:hover{ background: rgba(245,230,211,0.08); }
   .modal-actions{ display:flex; justify-content: space-between; margin-top: 10px; }
@@ -738,7 +744,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.28a</div>
+    <div class="test-ver">🧪 TEST · v2.5.28b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3285,7 +3291,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.28a (test)";
+const RATE_VER = "2.5.28b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5429,6 +5435,19 @@ async function boot(loc, keep){
 
 /* ---------- Location modal ---------- */
 const backdrop = $("modalBackdrop");
+// 2.5.28b: fit the Change location window to the part of the screen the keyboard leaves free
+function fitLocModal(){
+  const vv = window.visualViewport;
+  const kb = !!vv && backdrop.classList.contains("open") && (window.innerHeight - vv.height) > 120;
+  backdrop.classList.toggle("kb", kb);
+  backdrop.style.top = kb ? vv.offsetTop + "px" : "";
+  backdrop.style.height = kb ? vv.height + "px" : "";
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", fitLocModal);
+  window.visualViewport.addEventListener("scroll", fitLocModal);
+  new MutationObserver(fitLocModal).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+}
 $("locBtn").addEventListener("click", () => {
   if(state.view === "plan" && state.plan){ const p = state.plan; p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching){ const q = $("planQ"); if(q) q.focus(); } return; }
   backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); $("locInput").focus();
