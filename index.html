@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.28b -->
+<!-- Afterglow v2.5.29a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -515,6 +515,9 @@
     width:100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
   }
+  .loc-row{ display:flex; gap:8px; align-items:flex-start; }
+  .loc-row input{ width:auto; flex:1 1 auto; min-width:0; }
+  .loc-go{ margin-bottom:10px; padding:11px 14px; flex:none; }
   .modal-results{ max-height: 220px; overflow-y: auto; }
   #locResults{ min-height: 220px; }
   /* 2.5.28b: with the keyboard open (Safari tab, small phones) the window sits at the top of the visible area and the list takes what is left and scrolls, so Saved spots are not hidden behind the keyboard */
@@ -744,7 +747,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.28b</div>
+    <div class="test-ver">🧪 TEST · v2.5.29a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -792,7 +795,7 @@
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
     <h3>Change location</h3>
-    <input type="text" id="locInput" placeholder="City, state, ZIP, or coordinates" autocomplete="off" enterkeyhint="go">
+    <div class="loc-row"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
     <button type="button" class="modal-gps" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
     <div class="modal-results" id="locResults"></div>
     <div class="modal-actions">
@@ -3291,7 +3294,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.28b (test)";
+const RATE_VER = "2.5.29a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4676,7 +4679,7 @@ function renderPlan(app, tabsHtml){
   const sameAsSaved = Math.abs(state.loc.lat - p.loc.lat) < 0.02 && Math.abs(state.loc.lon - p.loc.lon) < 0.02;
   html += "<!--DOCK-->";   // 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
   if(p.searching){
-    html += `<form class="plan-search" id="planForm"><input id="planQ" type="search" placeholder="City, state, ZIP, or coordinates" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button class="plan-btn" type="submit">Search</button></form>`;
+    html += `<form class="plan-search" id="planForm"><input id="planQ" type="search" placeholder="Town, ZIP, or place" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button class="plan-btn" type="submit">Search</button></form>`;
     html += `<button type="button" class="plan-btn plan-res" id="planGps" style="margin-top:8px;"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>${p.loc.name === MYLOC ? "Update my location" : "My location"}</span></button>`;
     if(!p.results.length && !p.msg){
       const rl = recentsFor(p.loc);
@@ -5764,6 +5767,7 @@ function showRecentPlaces(){
 }
 // 2.5.28: results of a place search. With nothing found, a "Search more places" row looks on OpenStreetMap when tapped (or on Return).
 const escH = (t) => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+let locEmptyQ = "";
 function showLocResults(results, q, afterOsm){
   const box = $("locResults");
   box.innerHTML = results.map(r =>
@@ -5771,7 +5775,8 @@ function showLocResults(results, q, afterOsm){
       ${escH(r.name)}${r.admin1 ? ", " + escH(r.admin1) : ""}${r.detail ? " · " + escH(r.detail) : ""}${r.country ? " — " + escH(r.country) : ""}
     </div>`
   ).join("") || ('<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>'
-    + (afterOsm ? "" : '<div class="modal-result" data-osm="1">🔎 Search more places <span style="color:var(--slate);font-size:12px;">(landmarks, parks, trails · OpenStreetMap)</span></div>'));
+    + (afterOsm ? "" : '<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;font-size:12px;">Tap <b>Search</b> (or press Return) to also look for parks, landmarks and trails.</div>'));
+  locEmptyQ = (!results.length && !afterOsm) ? q : "";
   box.querySelectorAll(".modal-result[data-lat]").forEach(el => {
     el.addEventListener("click", () => {
       const loc = { name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon) };
@@ -5780,8 +5785,6 @@ function showLocResults(results, q, afterOsm){
       boot(loc);
     });
   });
-  const more = box.querySelector(".modal-result[data-osm]");
-  if(more) more.addEventListener("click", () => runOsm(q));
 }
 async function runOsm(q){
   $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--slate);">Searching more places…</div>';
@@ -5823,6 +5826,20 @@ $("locInput").addEventListener("input", (e) => {
     }catch(err){ enterWanted = false; $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search failed</div>'; }
   }, 350);
 });
+// 2.5.29: the Search button lists the matches (and looks on OpenStreetMap by itself when there are none), like the Search button in the Checklist
+$("locGo").addEventListener("click", async () => {
+  const q = $("locInput").value.trim();
+  if(q.length < 2) return;
+  clearTimeout(searchTimeout); enterWanted = false;
+  if(parseLatLon(q) || isMapLink(q)){ $("locInput").dispatchEvent(new Event("input")); return; }
+  $("locInput").blur();
+  $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--slate);">Searching…</div>';
+  try{
+    const res = await geocode(q);
+    if($("locInput").value.trim() !== q) return;
+    if(res.length){ showLocResults(res, q, false); shownQ = q; } else runOsm(q);
+  }catch(err){ $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search failed</div>'; }
+});
 // Return (Go) does what tapping the top result does; if the matches haven't arrived yet it waits for them.
 $("locInput").addEventListener("keydown", (e) => {
   if(e.key !== "Enter") return;
@@ -5831,7 +5848,7 @@ $("locInput").addEventListener("keydown", (e) => {
   if(q.length < 2) return;
   const first = document.querySelector("#locResults .modal-result[data-lat]");
   if(first && shownQ === q){ first.click(); return; }
-  if(!first && shownQ === q && document.querySelector("#locResults .modal-result[data-osm]")){ runOsm(q); return; }
+  if(!first && shownQ === q && locEmptyQ === q){ runOsm(q); return; }
   enterWanted = true;
 });
 

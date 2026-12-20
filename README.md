@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.5.29**
+- **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To.
+
 **2.5.28**
 - **Find more places, and rename saved spots.** When a place search finds nothing, Afterglow tries again without words like "State Park" or "Trail" ("Medoc State Park" finds Medoc Mountain State Park). If that still finds nothing, tap **Search more places** (or press Return) to look up landmarks, parks and trailheads on OpenStreetMap, such as the Eiffel Tower, Delicate Arch or a trail. In **Change location**, tap the ✎ beside a saved spot to give it your own name.
 
@@ -261,7 +264,7 @@ Afterglow 2.0 is a big redesign of the Plan tab, with a few new tools.
 - **Sky quality scoring** — a heuristic model based on published sunset-photography guidance: mid/high cloud in the right range catches color, low cloud blocks it, haze flattens it. Scores are checked against real shoots and still being refined. Like any forecast, it can miss, especially on high cloud.
 - **Golden & blue hour, precisely** — computed from actual solar angle (civil twilight math), not flat clock-time offsets. Nautical and astronomical twilight times shown when they fall that day.
 - **Outlook** — the coming sunrises and sunsets, each scored, with past times dimmed.
-- **Any location** — search by city, state or ZIP, type coordinates, or use your current position, and switch any time with the location button. Your chosen location stays on your device.
+- **Any location** — search by town, ZIP or place name (parks, landmarks, trails), type coordinates or paste a map link, or use your current position, and switch any time with the location button. Your chosen location stays on your device.
 - **Saved spots** — save up to five named places in Change location and compare their forecast-only sunrise or sunset scores in a folded card on Today. Kept on your device and included in Back up & restore.
 - **Moon conditions** — phase, illumination, moonrise/moonset with compass headings, and a callout for the "big warm moon on the horizon" alignment window. Includes an hourly timelapse-conditions score.
 - **Plan tab** — Sun and Moon direction and height at any time, on any date, anywhere, on a free, keyless Leaflet/OpenStreetMap map that also opens full screen. Place a subject, find the dates the Sun or Moon lines up with it, allow for height and obstructions, share a link, add the shoot to your calendar, or print a shoot card.

@@ -10,9 +10,11 @@ The app has three tabs: **Today**, **Outlook** and **Plan**.
 
 Tap the location button near the top. You can:
 - tap **My location** (your browser will ask permission), or
-- search by city, state or ZIP, or type coordinates (decimal, degrees/minutes/seconds, survey or aviation style, or a pasted Google or Apple Maps link).
+- search for a town, a ZIP code (a ZIP+4 works too), or a place name such as a park, landmark or trail, then tap **Search** (or press Return). Matches also appear as you type. For a town, add the state or country: **Raleigh NC**, **Munich, Germany**. A state or country on its own isn't a place, so it won't work alone.
+- type coordinates in the same box: decimal degrees like **35.77, -78.64**, degrees/minutes/seconds like **35°46'12"N 78°38'24"W** (a W or S letter sets the sign, so no minus is needed), survey style, or compact aviation style (**354612N 0783824W**).
+- paste a Google Maps or Apple Maps link that shows the coordinates in its address (the long link from the browser bar). Short links like maps.app.goo.gl can't be read: open the link first, then copy the long address.
 
-If a search finds nothing, tap **Search more places** (or press Return) to look for landmarks, parks and trailheads on OpenStreetMap. The Plan tab search does this by itself.
+If a search finds nothing, **Search** also looks for landmarks, parks and trailheads on OpenStreetMap by itself, and so does the Plan tab search.
 
 To keep a place, open the location button and tap **Save this spot** (up to five; a place found with **My location** can't be saved, so search it by name instead). Saved spots are listed there with a ✎ to rename them (handy when search names a place after the nearest town) and a ✕ to remove them, and once you have saved one, Today gets a folded **Compare my spots** card that ranks them for the sunrise or sunset you have open. It uses the forecast-only score, so it can differ from the live score above it, and spots that share the same sky simply tie.
 
