@@ -12,7 +12,9 @@ Tap the location button near the top. You can:
 - tap **My location** (your browser will ask permission), or
 - search by city, state or ZIP, or type coordinates (decimal, degrees/minutes/seconds, survey or aviation style, or a pasted Google or Apple Maps link).
 
-To keep a place, open the location button and tap **Save this spot** (up to five; a place found with **My location** can't be saved, so search it by name instead). Saved spots are listed there with a ✕ to remove them, and once you have saved one, Today gets a folded **Compare my spots** card that ranks them for the sunrise or sunset you have open. It uses the forecast-only score, so it can differ from the live score above it, and spots that share the same sky simply tie.
+If a search finds nothing, tap **Search more places** (or press Return) to look for landmarks, parks and trailheads on OpenStreetMap. The Plan tab search does this by itself.
+
+To keep a place, open the location button and tap **Save this spot** (up to five; a place found with **My location** can't be saved, so search it by name instead). Saved spots are listed there with a ✎ to rename them (handy when search names a place after the nearest town) and a ✕ to remove them, and once you have saved one, Today gets a folded **Compare my spots** card that ranks them for the sunrise or sunset you have open. It uses the forecast-only score, so it can differ from the live score above it, and spots that share the same sky simply tie.
 
 Your choice is saved on your device. If you tap **My location** again later it says **Update my location**, and your place only changes when you tap it, never on its own.
 

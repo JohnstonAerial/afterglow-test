@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.27c -->
+<!-- Afterglow v2.5.28a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -738,7 +738,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.27c</div>
+    <div class="test-ver">🧪 TEST · v2.5.28a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1636,6 +1636,17 @@ async function geocode(query){
       }
     } else list = await geo(name);
     if (state) { const f = list.filter(r => r.admin1 === state); if (f.length) list = f; }
+  // 2.5.28: nothing found? Try again without a trailing generic word ("Medoc State Park" -> "Medoc"): the place database matches the start of a name.
+  if (!list.length && !/^\d{5}$/.test(q)) {
+    const GEN = /\s+(?:state\s+park|national\s+park|national\s+forest|national\s+monument|recreation\s+area|state\s+forest|trailhead|trail|park|overlook|viewpoint|preserve|reserve|area)$/i;
+    const short = name.replace(GEN, '').trim();
+    if (short.length >= 3 && short.toLowerCase() !== name.toLowerCase()) {
+      try { list = await geo(short); } catch (e) { list = []; }
+      if (state) { const f = list.filter(r => r.admin1 === state); if (f.length) list = f; }
+      const OUTDOOR = { PRK: 1, RES: 1, RESN: 1, RESF: 1, FRST: 1, MT: 1, MTS: 1, CNYN: 1, LK: 1, FLLS: 1, DAM: 1, BCH: 1, CLF: 1, VLC: 1 };
+      list = list.map((r, i) => [r, i]).sort((a, b) => ((OUTDOOR[b[0].feature_code] ? 1 : 0) - (OUTDOOR[a[0].feature_code] ? 1 : 0)) || (a[1] - b[1])).map(x => x[0]);
+    }
+  }
   // The place database knows some ZIP codes but not all (27592 Willow Spring and 27526 Fuquay-Varina are missing), so a plain 5-digit US ZIP that finds nothing
   // is looked up on zippopotam.us (free, no key). Only the 5 digits are sent. A failure there just means no matches, as before.
   if (!list.length && /^\d{5}$/.test(q)) {
@@ -1649,6 +1660,41 @@ async function geocode(query){
     } catch (e) { /* no matches */ }
   }
   return list.slice(0, 6);
+}
+
+// 2.5.28: landmarks, parks and trailheads the town database lacks come from OpenStreetMap (Nominatim). Only when a person taps "Search more places" or presses Return on an empty search
+// (their rules do not allow search-as-you-type), one request a second, up to four tries: what was typed, then the name with the state after a comma, then the name with its last word or two dropped.
+// "Middle Creek Trail St George Utah" ends up searching "Middle Creek Trail, Utah". Returns up to 6 results in the same shape as geocode(); throws on a network failure.
+async function osmSearch(query){
+  const q = String(query).trim();
+  const clean = (t) => String(t || '').replace(/[<>&"'`]/g, '').trim();
+  const qq = q.replace(/[,\s]+(?:USA|US|United States)$/i, '');
+  let name = qq, stateName = '';
+  const m = qq.match(/^(.*?)[,\s]+([A-Za-z]{2})$/);
+  if (m && STATES[m[2].toUpperCase()]) { name = m[1].trim(); stateName = STATES[m[2].toUpperCase()]; }
+  else {
+    for (const sn of Object.values(STATES).sort((a, b) => b.length - a.length)) {
+      const fm = qq.match(new RegExp('^(.+?)[,\\s]+' + sn.replace(/ /g, '\\s+') + '$', 'i'));
+      if (fm && fm[1].trim()) { name = fm[1].trim().replace(/,$/, ''); stateName = sn; break; }
+    }
+  }
+  const tries = [q];
+  if (stateName) { const w = name.split(/\s+/); for (let k = 0; k <= 2 && w.length - k >= 1; k++) tries.push(w.slice(0, w.length - k).join(' ') + ', ' + stateName); }
+  const seen = new Set(), qs = tries.filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+  for (let i = 0; i < qs.length; i++) {
+    if (i) await new Promise(r => setTimeout(r, 1100));
+    const r = await fetchWithTimeout('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&dedupe=1&accept-language=en&q=' + encodeURIComponent(qs[i]), 9000);
+    if (!r.ok) throw new Error('osm ' + r.status);
+    const arr = await r.json();
+    const out = (Array.isArray(arr) ? arr : []).map(x => {
+      const a = x.address || {};
+      const nm = clean(x.name || String(x.display_name || '').split(',')[0]);
+      return { id: 'osm' + x.osm_id, name: nm, admin1: clean(a.state || a.region || a.province || a.county || ''), detail: clean(a.county && a.state ? a.county : ''), country: clean(a.country || ''),
+               latitude: parseFloat(x.lat), longitude: parseFloat(x.lon), timezone: null };
+    }).filter(x => x.name && isFinite(x.latitude) && isFinite(x.longitude));
+    if (out.length) return out.slice(0, 6);
+  }
+  return [];
 }
 
 /* ---------- Sun-path sampling ----------
@@ -3239,7 +3285,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.27c (test)";
+const RATE_VER = "2.5.28a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4630,7 +4676,7 @@ function renderPlan(app, tabsHtml){
       const rl = recentsFor(p.loc);
       if(rl.length) html += `<div class="note" style="margin:8px 0 4px">Recent places</div>` + rl.map((r, i) => `<button type="button" class="plan-btn plan-res" data-recent="${i}">📍 ${esc(r.name)}</button>`).join("");
     }
-    html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(r.name)}${r.admin1 ? ", " + esc(r.admin1) : ""}${r.country ? " · " + esc(r.country) : ""}</button>`).join("");
+    html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(r.name)}${r.admin1 ? ", " + esc(r.admin1) : ""}${r.detail ? " · " + esc(r.detail) : ""}${r.country ? " · " + esc(r.country) : ""}</button>`).join("");
     if(!sameAsSaved) html += `<button type="button" class="plan-btn plan-res" id="planSaved">Back to ${esc(state.loc.name)}</button>`;
   }
   if(p.msg) html += `<div class="plan-msg">${esc(p.msg)}</div>`;
@@ -5059,7 +5105,8 @@ function renderPlan(app, tabsHtml){
     }
     p.msg = "Searching…"; render();
     try{
-      const res = await geocode(q);
+      let res = await geocode(q);
+      if(!res.length){ p.msg = "Searching more places…"; render(); res = await osmSearch(q); }
       p.results = res;
       p.msg = res.length ? "" : "No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or paste coordinates from Google Maps like 35.7672, -78.6631.";
     }catch(err){ p.results = []; p.msg = "Search didn't go through. Check your connection and try again."; }
@@ -5645,6 +5692,11 @@ updateNotifButtonIndicator();
 
 let searchTimeout;
 let enterWanted = false, shownQ = "";
+let spotEdit = -1;   // 2.5.28: which saved spot is being renamed
+function renameSpot(i, name){
+  const a = loadSpots(), nm = String(name).replace(/[<>&"'`]/g, "").trim().slice(0, 40);
+  if(i >= 0 && i < a.length && nm){ a[i].name = nm; writeSpots(a); }
+}
 function showRecentPlaces(){
   const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
   const list = recentsFor(state.loc), spots = loadSpots();
@@ -5657,7 +5709,9 @@ function showRecentPlaces(){
   }
   if(spots.length){
     h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Saved spots</div>' + spots.map((r, i) =>
-      `<div class="modal-result" data-spot="${i}" style="display:flex;justify-content:space-between;gap:8px;"><span>★ ${esc(r.name)}</span><span data-spotx="${i}" role="button" aria-label="Remove ${esc(r.name)}" style="color:var(--slate);padding:0 6px;">✕</span></div>`).join("");
+      i === spotEdit
+        ? `<div class="modal-result" data-spotrow="${i}" style="cursor:default;display:flex;align-items:center;gap:8px;"><input id="spotNameIn" type="text" maxlength="40" value="${esc(r.name)}" aria-label="Spot name" style="flex:1;min-width:0;background:rgba(255,255,255,.08);color:inherit;border:1px solid var(--slate);border-radius:8px;padding:6px 8px;font:inherit;"><span data-spotok="${i}" role="button" style="padding:0 6px;">Save</span><span data-spotno="1" role="button" aria-label="Cancel" style="color:var(--slate);padding:0 6px;">✕</span></div>`
+        : `<div class="modal-result" data-spot="${i}" style="display:flex;justify-content:space-between;gap:8px;"><span>★ ${esc(r.name)}</span><span style="white-space:nowrap;"><span data-spotedit="${i}" role="button" aria-label="Rename ${esc(r.name)}" style="color:var(--slate);padding:0 8px;">✎</span><span data-spotx="${i}" role="button" aria-label="Remove ${esc(r.name)}" style="color:var(--slate);padding:0 6px;">✕</span></span></div>`).join("");
   }
   if(list.length) h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Recent places</div>' + list.map((r, i) =>
     `<div class="modal-result" data-recent="${i}">📍 ${esc(r.name)}</div>`).join("");
@@ -5672,11 +5726,51 @@ function showRecentPlaces(){
   if(rm) rm.addEventListener("click", () => { const k = loadSpots().findIndex(x => spotSame(x, state.loc)); if(k >= 0) removeSpot(k); showRecentPlaces(); render(); });
   document.querySelectorAll(".modal-result[data-spot]").forEach(el => el.addEventListener("click", (e) => {
     const x = e.target && e.target.closest ? e.target.closest("[data-spotx]") : null;
-    if(x){ removeSpot(+x.dataset.spotx); showRecentPlaces(); render(); return; }
+    if(x){ spotEdit = -1; removeSpot(+x.dataset.spotx); showRecentPlaces(); render(); return; }
+    const ed = e.target && e.target.closest ? e.target.closest("[data-spotedit]") : null;
+    if(ed){ spotEdit = +ed.dataset.spotedit; showRecentPlaces(); return; }
     const r = spots[+el.dataset.spot]; if(!r) return;
     const loc = { name: r.name, lat: r.lat, lon: r.lon, tz: r.tz || undefined };
     saveLoc(loc); backdrop.classList.remove("open"); boot(loc);
   }));
+  const inp = $("spotNameIn");
+  if(inp){
+    const done = (save) => { if(save) renameSpot(spotEdit, inp.value); spotEdit = -1; showRecentPlaces(); render(); };
+    inp.focus(); inp.select();
+    inp.addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); done(true); } else if(e.key === "Escape"){ e.preventDefault(); done(false); } });
+    const ok = document.querySelector("[data-spotok]"), no = document.querySelector("[data-spotno]");
+    if(ok) ok.addEventListener("click", () => done(true));
+    if(no) no.addEventListener("click", () => done(false));
+  }
+}
+// 2.5.28: results of a place search. With nothing found, a "Search more places" row looks on OpenStreetMap when tapped (or on Return).
+const escH = (t) => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+function showLocResults(results, q, afterOsm){
+  const box = $("locResults");
+  box.innerHTML = results.map(r =>
+    `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${escH(r.name + ", " + (r.admin1 || r.country))}">
+      ${escH(r.name)}${r.admin1 ? ", " + escH(r.admin1) : ""}${r.detail ? " · " + escH(r.detail) : ""}${r.country ? " — " + escH(r.country) : ""}
+    </div>`
+  ).join("") || ('<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>'
+    + (afterOsm ? "" : '<div class="modal-result" data-osm="1">🔎 Search more places <span style="color:var(--slate);font-size:12px;">(landmarks, parks, trails · OpenStreetMap)</span></div>'));
+  box.querySelectorAll(".modal-result[data-lat]").forEach(el => {
+    el.addEventListener("click", () => {
+      const loc = { name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon) };
+      saveLoc(loc);
+      backdrop.classList.remove("open");
+      boot(loc);
+    });
+  });
+  const more = box.querySelector(".modal-result[data-osm]");
+  if(more) more.addEventListener("click", () => runOsm(q));
+}
+async function runOsm(q){
+  $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--slate);">Searching more places…</div>';
+  try{
+    const res = await osmSearch(q);
+    if($("locInput").value.trim() !== q) return;
+    showLocResults(res, q, true); shownQ = q;
+  }catch(err){ $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search didn\'t go through. Check your connection and try again.</div>'; }
 }
 $("locInput").addEventListener("input", (e) => {
   clearTimeout(searchTimeout); enterWanted = false;
@@ -5703,21 +5797,10 @@ $("locInput").addEventListener("input", (e) => {
   searchTimeout = setTimeout(async () => {
     try{
       const results = await geocode(q);
-      $("locResults").innerHTML = results.map(r =>
-        `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${r.name}, ${r.admin1 || r.country}">
-          ${r.name}${r.admin1 ? ", " + r.admin1 : ""}${r.country ? " — " + r.country : ""}
-        </div>`
-      ).join("") || '<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>';
-      document.querySelectorAll(".modal-result[data-lat]").forEach(el => {
-        el.addEventListener("click", () => {
-          const loc = { name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon) };
-          saveLoc(loc);
-          backdrop.classList.remove("open");
-          boot(loc);
-        });
-      });
+      if($("locInput").value.trim() !== q) return;
+      showLocResults(results, q, false);
       shownQ = q;
-      if(enterWanted){ enterWanted = false; const first = document.querySelector("#locResults .modal-result[data-lat]"); if(first) first.click(); }
+      if(enterWanted){ enterWanted = false; const first = document.querySelector("#locResults .modal-result[data-lat]"); if(first) first.click(); else if(!results.length) runOsm(q); }
     }catch(err){ enterWanted = false; $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search failed</div>'; }
   }, 350);
 });
@@ -5729,6 +5812,7 @@ $("locInput").addEventListener("keydown", (e) => {
   if(q.length < 2) return;
   const first = document.querySelector("#locResults .modal-result[data-lat]");
   if(first && shownQ === q){ first.click(); return; }
+  if(!first && shownQ === q && document.querySelector("#locResults .modal-result[data-osm]")){ runOsm(q); return; }
   enterWanted = true;
 });
 
