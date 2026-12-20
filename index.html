@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.29a -->
+<!-- Afterglow v2.5.29b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -747,7 +747,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.29a</div>
+    <div class="test-ver">🧪 TEST · v2.5.29b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1663,7 +1663,7 @@ async function geocode(query){
       const zr = await fetchWithTimeout('https://api.zippopotam.us/us/' + q, 6000);
       if (zr.ok) {
         const z = await zr.json();
-        list = (z.places || []).slice(0, 3).map((pl, i) => ({ id: 'zip' + q + '-' + i, name: pl['place name'], admin1: pl.state, country: 'United States', latitude: parseFloat(pl.latitude), longitude: parseFloat(pl.longitude), timezone: null }))
+        list = (z.places || []).slice(0, 3).map((pl, i) => ({ id: 'zip' + q + '-' + i, name: pl['place name'], admin1: pl.state, country: 'United States', country_code: 'US', latitude: parseFloat(pl.latitude), longitude: parseFloat(pl.longitude), timezone: null }))
           .filter(r => isFinite(r.latitude) && isFinite(r.longitude));
       }
     } catch (e) { /* no matches */ }
@@ -1671,6 +1671,11 @@ async function geocode(query){
   return list.slice(0, 6);
 }
 
+// 2.5.29: one result label for both place searches, the same as the Checklist's: "Raleigh, NC" (the US state is abbreviated and "United States" is left off), "Munich, Bavaria, DE" elsewhere
+function placeLabel(r){
+  const region = r.admin1 ? ((r.country_code === 'US' && STATE_ABBR[r.admin1]) ? STATE_ABBR[r.admin1] : r.admin1) : '';
+  return r.name + (region ? ', ' + region : '') + (r.country_code && r.country_code !== 'US' ? ', ' + r.country_code : '');
+}
 // 2.5.28: landmarks, parks and trailheads the town database lacks come from OpenStreetMap (Nominatim). Only when a person taps "Search more places" or presses Return on an empty search
 // (their rules do not allow search-as-you-type), one request a second, up to four tries: what was typed, then the name with the state after a comma, then the name with its last word or two dropped.
 // "Middle Creek Trail St George Utah" ends up searching "Middle Creek Trail, Utah". Returns up to 6 results in the same shape as geocode(); throws on a network failure.
@@ -1698,7 +1703,7 @@ async function osmSearch(query){
     const out = (Array.isArray(arr) ? arr : []).map(x => {
       const a = x.address || {};
       const nm = clean(x.name || String(x.display_name || '').split(',')[0]);
-      return { id: 'osm' + x.osm_id, name: nm, admin1: clean(a.state || a.region || a.province || a.county || ''), detail: clean(a.county && a.state ? a.county : ''), country: clean(a.country || ''),
+      return { id: 'osm' + x.osm_id, name: nm, admin1: clean(a.state || a.region || a.province || a.county || ''), admin2: clean(a.county && a.state ? a.county : ''), country: clean(a.country || ''), country_code: String(a.country_code || '').toUpperCase(),
                latitude: parseFloat(x.lat), longitude: parseFloat(x.lon), timezone: null };
     }).filter(x => x.name && isFinite(x.latitude) && isFinite(x.longitude));
     if (out.length) return out.slice(0, 6);
@@ -3294,7 +3299,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.29a (test)";
+const RATE_VER = "2.5.29b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4685,7 +4690,7 @@ function renderPlan(app, tabsHtml){
       const rl = recentsFor(p.loc);
       if(rl.length) html += `<div class="note" style="margin:8px 0 4px">Recent places</div>` + rl.map((r, i) => `<button type="button" class="plan-btn plan-res" data-recent="${i}">📍 ${esc(r.name)}</button>`).join("");
     }
-    html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(r.name)}${r.admin1 ? ", " + esc(r.admin1) : ""}${r.detail ? " · " + esc(r.detail) : ""}${r.country ? " · " + esc(r.country) : ""}</button>`).join("");
+    html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(placeLabel(r))}${r.admin2 ? " · " + esc(r.admin2) : ""}</button>`).join("");
     if(!sameAsSaved) html += `<button type="button" class="plan-btn plan-res" id="planSaved">Back to ${esc(state.loc.name)}</button>`;
   }
   if(p.msg) html += `<div class="plan-msg">${esc(p.msg)}</div>`;
@@ -5093,7 +5098,7 @@ function renderPlan(app, tabsHtml){
   }));
   document.querySelectorAll(".plan-res[data-i]").forEach(b => b.addEventListener("click", () => {
     const r = p.results[+b.dataset.i];
-    setPlace({ name: r.name + (r.admin1 ? ", " + r.admin1 : ""), lat: r.latitude, lon: r.longitude, tz: r.timezone || null });
+    setPlace({ name: placeLabel(r), lat: r.latitude, lon: r.longitude, tz: r.timezone || null });
   }));
   const form = $("planForm");
   if(form) form.addEventListener("submit", async (e) => {
@@ -5771,8 +5776,8 @@ let locEmptyQ = "";
 function showLocResults(results, q, afterOsm){
   const box = $("locResults");
   box.innerHTML = results.map(r =>
-    `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${escH(r.name + ", " + (r.admin1 || r.country))}">
-      ${escH(r.name)}${r.admin1 ? ", " + escH(r.admin1) : ""}${r.detail ? " · " + escH(r.detail) : ""}${r.country ? " — " + escH(r.country) : ""}
+    `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${escH(placeLabel(r))}">
+      ${escH(placeLabel(r))}${r.admin2 ? '<span style="display:block;font-size:12px;color:var(--slate);">' + escH(r.admin2) + '</span>' : ""}
     </div>`
   ).join("") || ('<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>'
     + (afterOsm ? "" : '<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;font-size:12px;">Tap <b>Search</b> (or press Return) to also look for parks, landmarks and trails.</div>'));

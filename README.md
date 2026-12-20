@@ -25,7 +25,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.5.29**
-- **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To.
+- **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To. Results are labeled the same way as in the Checklist: "Raleigh, NC" (with the county underneath), and "Munich, Bavaria, DE" outside the US.
 
 **2.5.28**
 - **Find more places, and rename saved spots.** When a place search finds nothing, Afterglow tries again without words like "State Park" or "Trail" ("Medoc State Park" finds Medoc Mountain State Park). If that still finds nothing, tap **Search more places** (or press Return) to look up landmarks, parks and trailheads on OpenStreetMap, such as the Eiffel Tower, Delicate Arch or a trail. In **Change location**, tap the ✎ beside a saved spot to give it your own name.
