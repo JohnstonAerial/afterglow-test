@@ -31,6 +31,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Map styles.** A layers button on the Plan map switches between **Street** (as before), **Satellite** (USGS National Map imagery, United States only) and **Topo** (contour lines and terrain). Your choice is remembered on your device. The lines, labels and compass ring show on all three. Scoring unchanged.
 - **Change location window matches the Checklist.** **My location** now sits above the search box, and the extra "Change location" title is gone (you have just tapped it, so the window is clearly for the place). Scoring unchanged.
 
+**Fixed in 2.5.31**
+- The **How was the sky?** card's **Hide** button is now **Collapse** (it folds the card to one line for that sunrise or sunset, like Collapse in the Checklist). The card now says where to switch it off for good (**Settings**, with a link), and Settings explains the **Sky rating card** switch. Scoring unchanged.
+
 **2.5.29**
 - **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To. Results are labeled the same way as in the Checklist: "Raleigh, NC" (with the county underneath), and "Munich, Bavaria, DE" outside the US.
 
