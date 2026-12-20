@@ -33,6 +33,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 **Fixed in 2.5.31**
 - The **How was the sky?** card's **Hide** button is now **Collapse** (it folds the card to one line for that sunrise or sunset, like Collapse in the Checklist). The card now says where to switch it off for good (**Settings**, with a link), and Settings explains the **Sky rating card** switch. The Settings panel now has a **Done** button at the bottom to close it (tapping outside it or the Settings button still works). Scoring unchanged.
+- **Shoot card moved up next to sharing.** On the Plan tab, the **Shoot card** button (print or save a one-page PDF) now sits in the Share row beside **Copy link** and **Share…**, and the separate "Print a shoot card" box is gone. The print screen tips are in the How-To. Scoring unchanged.
 - **More ratings now carry a "what the app showed" snapshot.** The app remembers, on your device only, what it showed in the 12 hours before each sunrise or sunset (it was 3 hours), keeping the latest four. A rating you send hours later can then include what the app said beforehand, not today's revised numbers. Nothing leaves your device unless you tap **Send my rating**. Scoring unchanged.
 
 **2.5.29**
