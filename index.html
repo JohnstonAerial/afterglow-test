@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.30f -->
+<!-- Afterglow v2.5.30g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -204,15 +204,16 @@
   .map-wrap.full .map-center-btn.map-sunset-btn{ top: calc(196px + env(safe-area-inset-top, 0px)); }
   .map-info-btn{ right: auto; left: 12px; top: 104px; font: italic 700 19px Georgia, "Times New Roman", serif; }
   .map-wrap.full .map-center-btn.map-info-btn{ right: auto; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(104px + env(safe-area-inset-top, 0px)); }
-  .map-info-card{ position:fixed; z-index:3100; left:16px; right:16px; margin:0 auto; max-width:380px; top:calc(52px + env(safe-area-inset-top, 0px)); max-height:calc(100vh - 160px); overflow:auto; background: var(--ink-2); color: var(--sand); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:14.5px; line-height:1.35; box-shadow:0 6px 24px rgba(0,0,0,0.35); }
+  .map-info-card{ position:fixed; z-index:5001; left:16px; right:16px; margin:0 auto; max-width:380px; top:calc(52px + env(safe-area-inset-top, 0px)); max-height:calc(100vh - 160px); overflow:auto; background: var(--ink-2); color: var(--sand); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:14.5px; line-height:1.35; box-shadow:0 6px 24px rgba(0,0,0,0.35); }
   .map-info-card[hidden]{ display:none; }
+  .map-info-back{ position:fixed; inset:0; z-index:5000; background:rgba(8,10,24,0.45); touch-action:none; }
     .map-info-card .mi-t{ font-weight:700; font-size:16px; margin:0 28px 10px 0; }
   .map-info-card .mi-r{ display:flex; gap:8px; align-items:flex-start; margin:0 0 10px; }
   .map-info-card .mi-ic{ flex:0 0 24px; width:24px; display:flex; justify-content:center; padding-top:1px; font-size:18px; }
   .map-info-card .mi-n{ opacity:0.8; font-size:12.5px; margin:2px 0 8px; }
   .map-info-card .mi-l{ color: var(--gold, #F2B84B); font-weight:600; text-decoration:underline; }
   .map-info-x{ position:absolute; top:6px; right:6px; width:30px; height:30px; border:0; background:none; color:inherit; font-size:16px; cursor:pointer; }
-  /* 2.5.30f: the small (not full screen) map is short, so its five buttons are a little smaller and closer to all fit */
+  /* 2.5.30g: the small (not full screen) map is short, so its five buttons are a little smaller and closer to all fit */
   .map-wrap:not(.full) .map-center-btn{ width:34px; height:34px; right:10px; top:8px; font-size:15px; }
   .map-wrap:not(.full) .map-center-btn.map-full-btn{ top:46px; }
   .map-wrap:not(.full) .map-center-btn.map-north-btn{ top:84px; }
@@ -770,7 +771,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.30f</div>
+    <div class="test-ver">🧪 TEST · v2.5.30g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3056,7 +3057,7 @@ function render(){
   // The Leaflet instance is tied to a DOM node that app.innerHTML is about to
   // replace or discard, so tear it down whenever we're not rendering the Plan
   // tab — otherwise Leaflet keeps handles to elements that no longer exist.
-  if(state.view !== "plan"){ destroySunMap(); if(state.plan) state.plan.bearing = 0; }
+  if(state.view !== "plan"){ destroySunMap(); planInfoCleanup(); if(state.plan) state.plan.bearing = 0; }
   if(state.view === "outlook"){
     renderOutlook(app, tabsHtml);
   } else if(state.view === "plan"){
@@ -3321,7 +3322,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.30f (test)";
+const RATE_VER = "2.5.30g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3813,7 +3814,7 @@ function loadLeaflet(){
   const base = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
   const css = new Promise((res, rej) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = base + "leaflet.min.css"; l.onload = () => res(); l.onerror = () => rej(new Error("leaflet css")); document.head.appendChild(l); });
   const js = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = base + "leaflet.min.js"; sc.onload = () => res(); sc.onerror = () => rej(new Error("leaflet js")); document.head.appendChild(sc); });
-  // 2.5.30f: the twist-to-turn plugin (MIT) is our own file, loaded after Leaflet; if it can't load the map still works, it just doesn't turn
+  // 2.5.30g: the twist-to-turn plugin (MIT) is our own file, loaded after Leaflet; if it can't load the map still works, it just doesn't turn
   const rot = js.then(() => new Promise((res) => { const sc = document.createElement("script"); sc.src = "leaflet-rotate.js"; sc.onload = () => res(); sc.onerror = () => res(); document.head.appendChild(sc); }));
   leafletPromise = Promise.all([css, rot]).then(() => { lfReady = true; }, (e) => { leafletPromise = null; throw e; });
   return leafletPromise;
@@ -4679,7 +4680,8 @@ function planFitMap(map, lat, lon, p, animate){
     else map.setView([lat, lon], map.getZoom(), { animate: !!animate });
   }catch(e){}
 }
-// 2.5.30f: the little "i" card on the Plan map: what the map gestures and buttons do
+// 2.5.30g: the little "i" card on the Plan map: what the map gestures and buttons do
+function planInfoCleanup(){ document.querySelectorAll("body > #planInfoCard, body > .map-info-back").forEach(n => n.remove()); }
 function planInfoCard(){
   const ic = (svg) => `<span class="mi-ic">${svg}</span>`;
   const twist = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.3-5.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18.5 3v4.6h-4.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -4870,7 +4872,7 @@ function renderPlan(app, tabsHtml){
       sunMapInstance = L.map(mapEl, { attributionControl: true, rotate: true, touchRotate: true, dragRotate: false, shiftKeyRotate: false, rotateControl: false, bearing: p.bearing || 0 }).setView(p.view ? [p.view.lat, p.view.lng] : [lat, lon], p.view ? p.view.z : 13);
       touchMapMode(sunMapInstance, mapEl);
       if(sunMapInstance.touchGestures){ sunMapInstance.touchGestures._SCALE_THRESHOLD = 0.002; }
-      // 2.5.30f: once per device, on touch screens, tell people the map can be turned
+      // 2.5.30g: once per device, on touch screens, tell people the map can be turned
       try{
         const touchy = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         if(touchy && sunMapInstance.setBearing && !localStorage.getItem("ag_maprot_hint") && mapEl.parentElement){
@@ -5093,7 +5095,7 @@ function renderPlan(app, tabsHtml){
   const fullBtn = $("planFull");
   if(fullBtn) fullBtn.addEventListener("click", () => { p.full = !p.full; p.fit = !p.full; render(); if(!p.full) { const w = document.querySelector(".map-wrap"); if(w) w.scrollIntoView({ block: "center" }); } });
   if(!window.__agMapEsc){ window.__agMapEsc = true; document.addEventListener("keydown", e => { if(e.key === "Escape" && state.view === "plan" && state.plan && state.plan.full){ state.plan.full = false; state.plan.fit = true; render(); } }); }
-  { // 2.5.30f: turn the map: two fingers twist it; these two buttons set it straight
+  { // 2.5.30g: turn the map: two fingers twist it; these two buttons set it straight
     const nb = $("planNorth"), sb = $("planSunsetUp"), rb = $("planSunriseUp");
     const canTurn = () => sunMapInstance && typeof sunMapInstance.setBearing === "function";
     if(nb && !canTurn() && typeof L !== "undefined" && !(L.Map.prototype && L.Map.prototype.setBearing)){ nb.style.display = "none"; if(sb) sb.style.display = "none"; if(rb) rb.style.display = "none"; }
@@ -5111,10 +5113,21 @@ function renderPlan(app, tabsHtml){
       const b = ((-az % 360) + 360) % 360; sunMapInstance.setBearing(b); p.bearing = b;
     });
   }
-  { const ib = $("planInfo"), card = $("planInfoCard"), ix = $("planInfoX");
-    const setInfo = (on) => { if(!card) return; card.hidden = !on; if(ib) ib.setAttribute("aria-expanded", on ? "true" : "false"); };
+  { // the "i" card opens on top of everything (the page's sticky time bar used to cover it), with a dim backdrop; tap the backdrop, the ✕, or Escape to close
+    planInfoCleanup();
+    const ib = $("planInfo"), card = $("planInfoCard"), ix = $("planInfoX");
+    const setInfo = (on) => {
+      if(!card) return;
+      document.querySelectorAll("body > .map-info-back").forEach(b => b.remove());
+      card.hidden = !on; if(ib) ib.setAttribute("aria-expanded", on ? "true" : "false");
+      if(on){
+        document.body.appendChild(card);
+        const bk = document.createElement("div"); bk.className = "map-info-back"; bk.addEventListener("click", () => setInfo(false)); document.body.insertBefore(bk, card);
+      }
+    };
     if(ib) ib.addEventListener("click", (e) => { e.stopPropagation(); setInfo(card.hidden); });
     if(ix) ix.addEventListener("click", (e) => { e.stopPropagation(); setInfo(false); });
+    if(!window.__agInfoEsc){ window.__agInfoEsc = true; document.addEventListener("keydown", e => { if(e.key === "Escape"){ const c = document.querySelector("body > #planInfoCard"); if(c && !c.hidden){ c.hidden = true; document.querySelectorAll("body > .map-info-back").forEach(b => b.remove()); } } }); }
   }
   const center = $("planCenter");
   if(center) center.addEventListener("click", () => {
