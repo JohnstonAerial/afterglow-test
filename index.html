@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.31a -->
+<!-- Afterglow v2.5.31b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -213,7 +213,7 @@
   .map-info-card .mi-n{ opacity:0.8; font-size:12.5px; margin:2px 0 8px; }
   .map-info-card .mi-l{ color: var(--gold, #F2B84B); font-weight:600; text-decoration:underline; }
   .map-info-x{ position:absolute; top:6px; right:6px; width:30px; height:30px; border:0; background:none; color:inherit; font-size:16px; cursor:pointer; }
-  /* 2.5.31a: the small (not full screen) map is short, so its five buttons are a little smaller and closer to all fit */
+  /* 2.5.31b: the small (not full screen) map is short, so its five buttons are a little smaller and closer to all fit */
   .map-wrap:not(.full) .map-center-btn{ width:34px; height:34px; right:10px; top:8px; font-size:15px; }
   .map-wrap:not(.full) .map-center-btn.map-full-btn{ top:46px; }
   .map-wrap:not(.full) .map-center-btn.map-north-btn{ top:84px; }
@@ -782,7 +782,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.31a</div>
+    <div class="test-ver">🧪 TEST · v2.5.31b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3334,12 +3334,12 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.31a (test)";
+const RATE_VER = "2.5.31b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
 function rateOff(){ try{ return localStorage.getItem(RATE_OFF_KEY) === "1"; }catch(e){ return false; } }
-const RATE_SET = `<div class="rate-fine">Don\u2019t want this card? Turn it off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.</div>`;   // 2.5.31a: says where the off switch is (Collapse only folds it for this sunrise or sunset)
+const RATE_SET = `<div class="rate-fine">Don\u2019t want this card? Turn it off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.</div>`;   // 2.5.31b: says where the off switch is (Collapse only folds it for this sunrise or sunset)
 function rateHead(t){ return `<div class="rate-top"><div class="rate-head">${t}</div><button type="button" class="rate-hide" id="rateHide" aria-label="Collapse this card to one line">Collapse</button></div>`; }
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -3389,7 +3389,7 @@ function rateSlot(){
       $("rateOpen").addEventListener("click", () => { try{ localStorage.removeItem(RATE_MIN_KEY); }catch(e){} rateSlot(); });
       return;
     }
-    const fold = () => { const h = $("rateHide"); if(h) h.addEventListener("click", () => { try{ localStorage.setItem(RATE_MIN_KEY, key); }catch(e){} rateSlot(); }); const sl = $("rateSet"); if(sl) sl.addEventListener("click", e => { e.stopPropagation(); const b = document.getElementById("setBtn"); if(b) b.click(); }); };
+    const fold = () => { const h = $("rateHide"); if(h) h.addEventListener("click", () => { try{ localStorage.setItem(RATE_MIN_KEY, key); }catch(e){} rateSlot(); }); const sl = $("rateSet"); if(sl) sl.addEventListener("click", e => { e.stopPropagation(); window.scrollTo(0, 0); const b = document.getElementById("setBtn"); if(b) b.click(); }); };
     if(isDone){
       el.innerHTML = `<div class="rate-card">${rateHead("Thanks")}<div class="rate-text">You rated ${lbl} <b>${done.band}</b>. It helps me check the score against real skies.</div>${RATE_SET}</div>`;
       fold();
@@ -3827,7 +3827,7 @@ function loadLeaflet(){
   const base = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
   const css = new Promise((res, rej) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = base + "leaflet.min.css"; l.onload = () => res(); l.onerror = () => rej(new Error("leaflet css")); document.head.appendChild(l); });
   const js = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = base + "leaflet.min.js"; sc.onload = () => res(); sc.onerror = () => rej(new Error("leaflet js")); document.head.appendChild(sc); });
-  // 2.5.31a: the twist-to-turn plugin (MIT) is our own file, loaded after Leaflet; if it can't load the map still works, it just doesn't turn
+  // 2.5.31b: the twist-to-turn plugin (MIT) is our own file, loaded after Leaflet; if it can't load the map still works, it just doesn't turn
   const rot = js.then(() => new Promise((res) => { const sc = document.createElement("script"); sc.src = "leaflet-rotate.js"; sc.onload = () => res(); sc.onerror = () => res(); document.head.appendChild(sc); }));
   leafletPromise = Promise.all([css, rot]).then(() => { lfReady = true; }, (e) => { leafletPromise = null; throw e; });
   return leafletPromise;
@@ -4693,7 +4693,7 @@ function planFitMap(map, lat, lon, p, animate){
     else map.setView([lat, lon], map.getZoom(), { animate: !!animate });
   }catch(e){}
 }
-// 2.5.31a: the little "i" card on the Plan map: what the map gestures and buttons do
+// 2.5.31b: the little "i" card on the Plan map: what the map gestures and buttons do
 function planInfoCleanup(){ document.querySelectorAll("body > #planInfoCard, body > .map-info-back").forEach(n => n.remove()); }
 function planInfoCard(){
   let touchy = false; try{ touchy = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }catch(e){}
@@ -4892,7 +4892,7 @@ function renderPlan(app, tabsHtml){
       sunMapInstance = L.map(mapEl, { attributionControl: true, rotate: true, touchRotate: true, dragRotate: false, shiftKeyRotate: false, rotateControl: false, bearing: p.bearing || 0 }).setView(p.view ? [p.view.lat, p.view.lng] : [lat, lon], p.view ? p.view.z : 13);
       touchMapMode(sunMapInstance, mapEl);
       if(sunMapInstance.touchGestures){ sunMapInstance.touchGestures._SCALE_THRESHOLD = 0.002; }
-      // 2.5.31a: Safari on a Mac passes a trackpad twist and pinch to the page as 'gesture' events; use them to turn and zoom the map (other computer browsers don't send these)
+      // 2.5.31b: Safari on a Mac passes a trackpad twist and pinch to the page as 'gesture' events; use them to turn and zoom the map (other computer browsers don't send these)
       try{
         const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         const m0 = sunMapInstance;
@@ -4912,7 +4912,7 @@ function renderPlan(app, tabsHtml){
           }, { passive: false });
         }
       }catch(e){}
-      // 2.5.31a: once per device, on touch screens, tell people the map can be turned
+      // 2.5.31b: once per device, on touch screens, tell people the map can be turned
       try{
         const touchy = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         if(touchy && sunMapInstance.setBearing && !localStorage.getItem("ag_maprot_hint") && mapEl.parentElement){
@@ -4933,7 +4933,7 @@ function renderPlan(app, tabsHtml){
         else p.subject = { name: (p.subject && p.subject.name) || "Subject", type: p.subject && p.subject.type, lat: ev.latlng.lat, lon: ev.latlng.lng };
         render();
       });
-      // 2.5.31a: map styles: Street (OpenStreetMap), Satellite (USGS National Map imagery, US coverage) and Topo (OpenTopoMap). The choice is remembered on this device.
+      // 2.5.31b: map styles: Street (OpenStreetMap), Satellite (USGS National Map imagery, US coverage) and Topo (OpenTopoMap). The choice is remembered on this device.
       const MAP_STYLES = {
         street: { name: "Street", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", o: { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }, err: "The map needs a connection to show new areas" },
         sat: { name: "Satellite", url: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}", o: { maxZoom: 19, maxNativeZoom: 16, attribution: 'Imagery: <a href="https://www.usgs.gov/core-science-systems/national-geospatial-program/national-map">USGS National Map</a>' }, err: "Satellite images cover the United States only. Switch to Street here" },
@@ -5171,7 +5171,7 @@ function renderPlan(app, tabsHtml){
   const fullBtn = $("planFull");
   if(fullBtn) fullBtn.addEventListener("click", () => { p.full = !p.full; p.fit = !p.full; render(); if(!p.full) { const w = document.querySelector(".map-wrap"); if(w) w.scrollIntoView({ block: "center" }); } });
   if(!window.__agMapEsc){ window.__agMapEsc = true; document.addEventListener("keydown", e => { if(e.key === "Escape" && state.view === "plan" && state.plan && state.plan.full){ state.plan.full = false; state.plan.fit = true; render(); } }); }
-  { // 2.5.31a: turn the map: two fingers twist it; these two buttons set it straight
+  { // 2.5.31b: turn the map: two fingers twist it; these two buttons set it straight
     const nb = $("planNorth"), sb = $("planSunsetUp"), rb = $("planSunriseUp");
     const canTurn = () => sunMapInstance && typeof sunMapInstance.setBearing === "function";
     if(nb && !canTurn() && typeof L !== "undefined" && !(L.Map.prototype && L.Map.prototype.setBearing)){ nb.style.display = "none"; if(sb) sb.style.display = "none"; if(rb) rb.style.display = "none"; }
