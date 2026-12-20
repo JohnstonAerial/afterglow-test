@@ -33,6 +33,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 **Fixed in 2.5.31**
 - The **How was the sky?** card's **Hide** button is now **Collapse** (it folds the card to one line for that sunrise or sunset, like Collapse in the Checklist). The card now says where to switch it off for good (**Settings**, with a link), and Settings explains the **Sky rating card** switch. Scoring unchanged.
+- **More ratings now carry a "what the app showed" snapshot.** The app remembers, on your device only, what it showed in the 12 hours before each sunrise or sunset (it was 3 hours), keeping the latest four. A rating you send hours later can then include what the app said beforehand, not today's revised numbers. Nothing leaves your device unless you tap **Send my rating**. Scoring unchanged.
 
 **2.5.29**
 - **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To. Results are labeled the same way as in the Checklist: "Raleigh, NC" (with the county underneath), and "Munich, Bavaria, DE" outside the US.
