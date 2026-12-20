@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.30a -->
+<!-- Afterglow v2.5.30b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -366,6 +366,7 @@
   .plan-res{ display:block; width:100%; text-align:left; margin-bottom:6px; }
   .plan-msg{ font-size:13px; color: var(--slate); margin: 0 0 10px; line-height:1.5; }
   .plan-lbl{ background:none; border:none; }
+  .plan-ring{ background:none; border:none; pointer-events:none; }
   .plan-lbl span{ position:absolute; transform: translate(-50%,-50%); white-space:nowrap; font-size:11px; font-weight:600; padding:2px 7px; border-radius:999px; background: rgba(20,23,44,0.88); border:1px solid currentColor; }
   .plan-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color: var(--slate); margin: 0 0 14px; }
   .plan-legend i{ display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px; }
@@ -747,7 +748,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.30a</div>
+    <div class="test-ver">🧪 TEST · v2.5.30b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3298,7 +3299,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.30a (test)";
+const RATE_VER = "2.5.30b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4823,6 +4824,7 @@ function renderPlan(app, tabsHtml){
   const mapEl = $("sunMap");
   document.documentElement.classList.toggle("map-full", !!p.full);
   const { lat, lon } = p.loc;
+  let mapLayout = null; const liveAz = { sun: null, moon: null };
   function buildSunMap(){
     try{
       sunMapInstance = L.map(mapEl, { attributionControl: true }).setView(p.view ? [p.view.lat, p.view.lng] : [lat, lon], p.view ? p.view.z : 13);
@@ -4851,23 +4853,103 @@ function renderPlan(app, tabsHtml){
         const mid = [(lat + sj[0]) / 2, (lon + sj[1]) / 2];
         L.marker(mid, { icon: L.divIcon({ className: "plan-lbl", iconSize: [0, 0], html: `<span style="color:#ff8a70">${(p.subject.name || "Subject").replace(/[<>&]/g, "")} · ${Math.round(bd.brg)}° · ${fmtDist(bd.km).split(" · ")[0]}</span>` }), interactive: false }).addTo(sunMapInstance);
       }
-      const KM = 1.5;
-      const line = (az, color, text, dashed) => {
-        if(az == null) return;
-        const e = projectPoint(lat, lon, az, KM);
-        L.polyline([[lat, lon], [e.lat, e.lon]], { interactive: false, color: color, weight: 4, opacity: 0.95, dashArray: dashed ? "2 8" : null, lineCap: "round" }).addTo(sunMapInstance);
-        L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "plan-lbl", iconSize: [0, 0], html: `<span style="color:${color}">${text}</span>` }), interactive: false }).addTo(sunMapInstance);
+      // 2.5.30: the direction lines run to the edge of the map and are redrawn when it moves or zooms; each label sits where its line leaves the map (so they spread out instead of piling up beside your spot); a compass ring with letters and tick marks surrounds your spot
+      const map = sunMapInstance;
+      const geo = (az) => {
+        const o = map.latLngToContainerPoint([lat, lon]);
+        const q = projectPoint(lat, lon, az, 2);
+        const v = map.latLngToContainerPoint([q.lat, q.lon]).subtract(o);
+        const n = Math.hypot(v.x, v.y) || 1;
+        return { o, d: L.point(v.x / n, v.y / n) };
       };
-      line(sun.riseAz, "#F2B84B", `Sunrise ${Math.round(sun.riseAz)}°`, false);
-      line(sun.setAz, "#FF6B35", `Sunset ${Math.round(sun.setAz)}°`, false);
-      line(moon.moonriseAz, "#9db4e8", `Moonrise ${moon.moonriseAz == null ? "" : Math.round(moon.moonriseAz) + "°"}`, true);
+      const ll = (pt) => map.containerPointToLatLng(pt);
+      const statics = [];
+      const addStatic = (az, color, text, dashed) => {
+        if(az == null) return;
+        const ln = L.polyline([[lat, lon], [lat, lon]], { interactive: false, color: color, weight: 4, opacity: 0.95, dashArray: dashed ? "2 8" : null, lineCap: "round" }).addTo(map);
+        const mk = L.marker([lat, lon], { icon: L.divIcon({ className: "plan-lbl", iconSize: [0, 0], html: `<span style="color:${color}">${text}</span>` }), interactive: false, keyboard: false }).addTo(map);
+        statics.push({ az, ln, mk, w: text.length * 6.4 + 18 });
+      };
+      addStatic(sun.riseAz, "#F2B84B", `Sunrise ${Math.round(sun.riseAz)}°`, false);
+      addStatic(sun.setAz, "#FF6B35", `Sunset ${Math.round(sun.setAz)}°`, false);
+      addStatic(moon.moonriseAz, "#9db4e8", `Moonrise ${moon.moonriseAz == null ? "" : Math.round(moon.moonriseAz) + "°"}`, true);
       p.live = {};
       [["sun", "#FF6B35", "#F2B84B"], ["moon", "#6f8fd8", "#dfe8ff"]].forEach(([k, lc, fc]) => {
-        const ln = L.polyline([[lat, lon], [lat, lon]], { interactive: false, color: lc, weight: 4, opacity: 0, lineCap: "round" }).addTo(sunMapInstance);
-        const mk = L.circleMarker([lat, lon], { radius: 11, color: "#fff", weight: 2, fillColor: fc, fillOpacity: 0, opacity: 0, interactive: false }).addTo(sunMapInstance);
+        const ln = L.polyline([[lat, lon], [lat, lon]], { interactive: false, color: lc, weight: 4, opacity: 0, lineCap: "round" }).addTo(map);
+        const mk = L.circleMarker([lat, lon], { radius: 11, color: "#fff", weight: 2, fillColor: fc, fillOpacity: 0, opacity: 0, interactive: false }).addTo(map);
         p.live[k] = { ln, mk };
       });
-      line(moon.moonsetAz, "#9db4e8", `Moonset ${moon.moonsetAz == null ? "" : Math.round(moon.moonsetAz) + "°"}`, true);
+      addStatic(moon.moonsetAz, "#9db4e8", `Moonset ${moon.moonsetAz == null ? "" : Math.round(moon.moonsetAz) + "°"}`, true);
+      let ringMk = null, ringR = 0;
+      const ringSvg = (R) => {
+        const S2 = 2 * R + 44, c = S2 / 2;
+        const pt = (deg, r) => { const a = deg * Math.PI / 180; return [(c + r * Math.sin(a)).toFixed(1), (c - r * Math.cos(a)).toFixed(1)]; };
+        let g = `<circle cx="${c}" cy="${c}" r="${R}" fill="rgba(20,23,44,0.06)" stroke="rgba(20,23,44,0.6)" stroke-width="2"/>`;
+        for(let d = 0; d < 360; d += 15){
+          const big = d % 45 === 0, p1 = pt(d, R), p2 = pt(d, R - (big ? 9 : 5));
+          g += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="rgba(20,23,44,0.75)" stroke-width="${big ? 2 : 1.2}"/>`;
+        }
+        ["N", "NE", "E", "SE", "S", "SW", "W", "NW"].forEach((t, i) => {
+          const q = pt(i * 45, R + 15);
+          g += `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" dominant-baseline="central" font-size="${i % 2 ? 11 : 13}" font-weight="700" fill="${i === 0 ? "#c0361b" : "#14172c"}" stroke="#fff" stroke-width="3" paint-order="stroke" style="font-family:system-ui,sans-serif">${t}</text>`;
+        });
+        return `<svg width="${S2}" height="${S2}" viewBox="0 0 ${S2} ${S2}" aria-hidden="true">${g}</svg>`;
+      };
+      const layout = () => {
+        const sz = map.getSize(), W = sz.x, H = sz.y, mx = 46, my = 16, myb = 30;
+        const R = Math.max(38, Math.min(120, Math.round(Math.min(W, H) * 0.3)));
+        if(R !== ringR){
+          ringR = R;
+          const S2 = 2 * R + 44;
+          const icon = L.divIcon({ className: "plan-ring", iconSize: [S2, S2], iconAnchor: [S2 / 2, S2 / 2], html: ringSvg(R) });
+          if(ringMk) ringMk.setIcon(icon); else ringMk = L.marker([lat, lon], { icon, interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(map);
+        }
+        const BIG = 3 * Math.max(W, H) + 400, put = [];
+        statics.forEach(st => {
+          const g = geo(st.az);
+          st.ln.setLatLngs([[lat, lon], ll(g.o.add(g.d.multiplyBy(BIG)))]);
+          const tx = g.d.x > 0 ? (W - mx - g.o.x) / g.d.x : g.d.x < 0 ? (mx - g.o.x) / g.d.x : Infinity;
+          const ty = g.d.y > 0 ? (H - myb - g.o.y) / g.d.y : g.d.y < 0 ? (my - g.o.y) / g.d.y : Infinity;
+          const t = Math.min(tx, ty);
+          if(!isFinite(t) || t < R + 26){ st.mk.setOpacity(0); st.pt = null; return; }
+          st.mk.setOpacity(1);
+          st.pt = g.o.add(g.d.multiplyBy(t)); st.az2 = st.az; put.push(st);
+        });
+        // nudge labels apart along the edge when two would overlap
+        for(let pass = 0; pass < 3; pass++){
+          for(let i = 0; i < put.length; i++) for(let j = 0; j < i; j++){
+            const a1 = put[i], b1 = put[j];
+            if(Math.abs(a1.pt.x - b1.pt.x) < (a1.w + b1.w) / 2 + 2 && Math.abs(a1.pt.y - b1.pt.y) < 22){
+              const onSide = a1.pt.x <= mx + 1 || a1.pt.x >= W - mx - 1;
+              if(onSide) a1.pt.y = Math.min(H - myb, Math.max(my, a1.pt.y + (a1.pt.y >= b1.pt.y ? 24 : -24)));
+              else a1.pt.x = Math.min(W - mx, Math.max(mx, a1.pt.x + (a1.pt.x >= b1.pt.x ? (a1.w + b1.w) / 2 + 4 : -((a1.w + b1.w) / 2 + 4))));
+            }
+          }
+        }
+        // keep labels clear of the map's own buttons (zoom top left, locate and expand top right)
+        const avoid = [[0, 0, 62, 92], [W - 66, 0, W, 128]];
+        put.forEach(st => {
+          avoid.forEach(r => {
+            const hw = st.w / 2, hit = () => st.pt.x + hw > r[0] && st.pt.x - hw < r[2] && st.pt.y + 11 > r[1] && st.pt.y - 11 < r[3];
+            if(!hit()) return;
+            const onSide = st.pt.x <= mx + 1 || st.pt.x >= W - mx - 1;
+            if(onSide) st.pt.y = Math.min(H - myb, r[3] + 14);
+            else st.pt.x = r[0] === 0 ? Math.min(W - mx, r[2] + hw + 4) : Math.max(mx, r[0] - hw - 4);
+          });
+        });
+        put.forEach(st => st.mk.setLatLng(ll(st.pt)));
+        // the live Sun and Moon (time slider) lines run to the edge too, and their dot rides on the ring
+        ["sun", "moon"].forEach(k => {
+          const lv = p.live && p.live[k], az = liveAz[k];
+          if(!lv || az == null) return;
+          const g = geo(az);
+          lv.ln.setLatLngs([[lat, lon], ll(g.o.add(g.d.multiplyBy(BIG)))]);
+          lv.mk.setLatLng(ll(g.o.add(g.d.multiplyBy(R))));
+        });
+      };
+      mapLayout = layout;
+      map.on("move zoom resize", layout);
+      layout();
     }catch(e){
       console.error("Plan map failed to initialize:", e);
       sunMapInstance = null;
@@ -4917,10 +4999,11 @@ function renderPlan(app, tabsHtml){
     if(p.live){
       [["sun", S, "#FF6B35"], ["moon", M, "#9db4e8"]].forEach(([k, h]) => {
         const L1 = p.live[k]; if(!L1) return;
-        const vis = h.alt >= 0, e = projectPoint(la, lo, h.az, 1.2);
-        L1.ln.setLatLngs([[la, lo], [e.lat, e.lon]]); L1.mk.setLatLng([e.lat, e.lon]);
+        const vis = h.alt >= 0;
+        liveAz[k] = vis ? h.az : null;
         L1.ln.setStyle({ opacity: vis ? 0.95 : 0 }); L1.mk.setStyle({ opacity: vis ? 1 : 0, fillOpacity: vis ? 1 : 0 });
       });
+      if(mapLayout) mapLayout();
     }
     const dial = (id, h) => {
       const c = $(id); if(!c) return;

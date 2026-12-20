@@ -25,6 +25,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.5.30**
+- **Plan map: longer lines, a compass ring, and labels that no longer pile up.** The sunrise, sunset, moonrise and moonset lines now run out to the edge of the map and redraw as you zoom or move it, so you can follow a direction all the way out. Each label sits where its line leaves the map, kept clear of the map buttons. A compass ring (N, NE, E and so on, with tick marks) surrounds your spot, and the live Sun and Moon dot from the time slider rides on the ring. The subject line and all the numbers are unchanged. Scoring unchanged.
 - **Change location window matches the Checklist.** **My location** now sits above the search box, and the extra "Change location" title is gone (you have just tapped it, so the window is clearly for the place). Scoring unchanged.
 
 **2.5.29**
