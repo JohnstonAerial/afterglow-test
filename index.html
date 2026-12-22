@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32j -->
+<!-- Afterglow v2.5.32k -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -587,10 +587,12 @@
   .ar-line.hit{ color:#7fd99a; }
   .ar-msg{ position:absolute; left:16px; right:16px; top:42%; text-align:center; font-size:14px; line-height:1.4; text-shadow:0 1px 6px #000; pointer-events:none; }
   .ar-bottom{ position:absolute; left:0; right:0; bottom:0; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); }
-  .ar-adj{ background:rgba(20,22,40,.72); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:10px 14px; margin-bottom:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .ar-adj{ background:rgba(20,22,40,.6); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:8px 12px; margin-bottom:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   .ar-adj label{ display:flex; justify-content:space-between; font-size:13px; margin:4px 0 2px; }
   .ar-adj input{ width:100%; margin:0 0 4px; }
-  .ar-adj .ar-fine{ font-size:11px; opacity:.75; line-height:1.35; margin-top:2px; }
+  .ar-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ar-two label{ font-size:12px; }
+  .ar-adj .ar-fine{ font-size:12px; opacity:.75; line-height:1.35; margin-top:2px; }
   .ar-row{ display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
   #arTime{ flex:1 1 auto; text-align:center; background:rgba(20,22,40,.62); border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:9px 12px; font-size:14px; font-variant-numeric:tabular-nums; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   #arSlider{ width:100%; height:34px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; }
@@ -838,7 +840,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32j</div>
+    <div class="test-ver">🧪 TEST · v2.5.32k</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -928,12 +930,12 @@
   <div class="ar-msg" id="arMsg"></div>
   <div class="ar-bottom">
     <div class="ar-adj" id="arAdj" hidden>
-      <label><span>Fine left or right</span><span id="arNudgeV">0°</span></label>
-      <input type="range" id="arNudge" min="-45" max="45" step="0.5" value="0" aria-label="Left or right correction">
-      <label><span>Field of view (long side of the picture)</span><span id="arFovV">65°</span></label>
-      <input type="range" id="arFov" min="45" max="90" step="1" value="65" aria-label="Field of view">
-      <div class="ar-row" style="margin:6px 0 4px"><button type="button" id="arSet">The real <span id="arSetNm">Sun</span> is in the crosshair: set</button><button type="button" id="arReset">Reset</button></div>
-      <div class="ar-fine"><b>Best way:</b> point the crosshair at the real Moon (or a landmark you know), then tap the first button. The marker is moved onto it and stays lined up. Fine-tune with the sliders if needed; the sliders are remembered on this phone, the set button is for this visit only. Low in the sky works best; straight overhead the compass is very sensitive.</div>
+      <div class="ar-fine" style="margin:0 0 6px">Put the real <span id="arSetNm2">Sun</span> in the crosshair, then tap Set.</div>
+      <div class="ar-row" style="margin:0 0 6px"><button type="button" id="arSet">Set on crosshair</button><button type="button" id="arReset">Reset</button></div>
+      <div class="ar-two">
+        <div><label><span>Left/right</span><span id="arNudgeV">0°</span></label><input type="range" id="arNudge" min="-45" max="45" step="0.5" value="0" aria-label="Left or right correction"></div>
+        <div><label><span>Zoom (view)</span><span id="arFovV">65°</span></label><input type="range" id="arFov" min="45" max="90" step="1" value="65" aria-label="Field of view of the picture"></div>
+      </div>
     </div>
     <div class="ar-row"><button type="button" id="arAdjB">Line up</button><div id="arTime"></div><button type="button" id="arNow">Now</button></div>
     <input type="range" id="arSlider" min="0" max="1439" step="1" aria-label="Time of day">
@@ -3434,7 +3436,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32j (test)";
+const RATE_VER = "2.5.32k (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6180,7 +6182,7 @@ function arOpen(){
   if(!window.Astronomy) return;
   AR.body = PT.body; AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
   PT.decl = magDeclination(PT.lat, PT.lon, new Date());
-  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon"); $("arSetNm").textContent = AR.body === "moon" ? "Moon" : "Sun";
+  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon"); $("arSetNm2").textContent = AR.body === "moon" ? "Moon" : "Sun";
   $("arNudge").value = AR.nudge; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°";
   $("arFov").value = AR.fov; $("arFovV").textContent = AR.fov + "°"; $("arAdj").hidden = true; $("arAdjB").classList.remove("on");
   arEl.classList.add("open"); AR.open = true;
@@ -6204,8 +6206,8 @@ function arClose(){
 $("ptModeV").addEventListener("click", () => { $("ptModeV").classList.add("on"); $("ptModeP").classList.remove("on"); arOpen(); });
 $("ptModeP").addEventListener("click", () => { if(AR.open) arClose(); });
 $("arX").addEventListener("click", arClose);
-$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSetNm").textContent = "Sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
-$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arSetNm").textContent = "Moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
+$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSetNm2").textContent = "Sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
+$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arSetNm2").textContent = "Moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
 $("arNow").addEventListener("click", () => { PT.at = null; });
 $("arSet").addEventListener("click", () => {
   if(!AR.last || !AR.basis) return;
