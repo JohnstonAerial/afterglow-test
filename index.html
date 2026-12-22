@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.31e -->
+<!-- Afterglow v2.5.32a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -543,6 +543,32 @@
     color: var(--slate); opacity: 0.8; word-break: break-word; line-height: 1.5; }
 
   /* location modal */
+
+  /* 2.5.32a: Point your phone */
+  .pt-open{ display:block; width:100%; margin-top:10px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background: var(--card); color: var(--gold); font: inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
+  #pointBackdrop .modal{ max-width:420px; text-align:center; padding:16px 18px; }
+  #pointBackdrop .modal h3{ margin:0 0 8px; }
+  #pointBackdrop.night .modal{ background:#0b0000; border-color:#4a0f0f; color:#ff5a4d; }
+  #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
+  #pointBackdrop.night .modal button{ background:#190000 !important; }
+  #pointBackdrop.night .pt-read > div{ background:transparent !important; }
+  #pointBackdrop.night .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
+  #pointBackdrop.night #ptHit{ stroke:#ff5a4d; }
+  #pointBackdrop.night #ptArrow path{ fill:#ff5a4d; }
+  .pt-seg{ display:flex; gap:8px; justify-content:center; margin:2px 0 10px; }
+  .pt-seg button{ flex:1 1 0; padding:9px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--slate); font:inherit; font-size:14px; cursor:pointer; }
+  .pt-seg button.on{ color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600; }
+  .pt-dial{ position:relative; width:min(220px, 34vh); aspect-ratio:1; margin:4px auto 2px; }
+  .pt-dial svg{ width:100%; height:100%; display:block; }
+  .pt-line{ font-family:Georgia,serif; font-size:20px; line-height:1.25; margin:4px 0 2px; min-height:50px; }
+  .pt-line.hit{ color:#7fd99a; }
+  .pt-read{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; text-align:left; }
+  .pt-read > div{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--card); min-width:0; }
+  .pt-read .label{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); }
+  .pt-read .v{ font-size:16px; font-weight:600; margin-top:2px; }
+  .pt-note{ font-size:12px; color:var(--slate); line-height:1.4; margin:6px 0; }
+  .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:8px; }
+  .pt-actions button{ padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--sand); font:inherit; font-size:14px; cursor:pointer; }
   .modal-backdrop{ position:fixed; inset:0; background: rgba(10,11,22,0.7); display:none; align-items:center; justify-content:center; z-index: 5000; padding: 20px;}
   .modal-backdrop.open{ display:flex; }
   .modal{ background: var(--ink-2); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
@@ -783,7 +809,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.31e</div>
+    <div class="test-ver">🧪 TEST · v2.5.32a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -862,6 +888,26 @@
     <div id="scoreTiers"></div>
     <div class="tier-note">The score is a forecast of the odds, not a promise. It is for the glow about 20 minutes after sunset or before sunrise, and it can change when a new forecast run arrives, so check again closer to the time.</div>
     <div class="modal-actions"><button id="closeScoreModal">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pointBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pointTitle">
+    <h3 id="pointTitle">Point your phone</h3>
+    <div class="pt-seg" role="group" aria-label="What to find"><button type="button" id="ptSun" class="on">Sun</button><button type="button" id="ptMoon">Moon</button></div>
+    <div class="pt-dial"><svg viewBox="0 0 220 220" aria-hidden="true">
+      <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+      <text x="110" y="22" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".6">N</text>
+      <g id="ptArrow" style="transform-origin:110px 110px;transition:transform .12s linear;"><path d="M110 28 L140 98 L118 98 L118 178 L102 178 L102 98 L80 98 Z" fill="#F2B84B"/></g>
+      <circle id="ptHit" cx="110" cy="110" r="46" fill="none" stroke="#7fd99a" stroke-width="5" opacity="0"/>
+    </svg></div>
+    <div class="pt-line" id="ptLine" aria-live="polite"></div>
+    <div class="pt-read">
+      <div><div class="label" id="ptTL">Sun is at</div><div class="v" id="ptTV"></div></div>
+      <div><div class="label">Your phone</div><div class="v" id="ptPV">no compass</div></div>
+    </div>
+    <div class="pt-note" id="ptNote"></div>
+    <div class="pt-actions"><button type="button" id="ptNight">Night mode</button><button type="button" id="ptNow" hidden>Use now</button><button type="button" id="ptClose">Close</button></div>
   </div>
 </div>
 
@@ -2711,6 +2757,7 @@ function moonCardHTML(m){
         : `<div class="value">Below the horizon${(m.moonrise && m.moonrise > m.nowPos.at) ? ` <small>· <span style="white-space:nowrap;">rises in ${(() => { const mins = Math.max(1, Math.round((m.moonrise - m.nowPos.at) / 60000)); const h = Math.floor(mins / 60), r = mins % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; })()}</span></small>` : ""}</div>`}
     </div>` : ""}
     ${moonPathHTML(m)}
+    <button type="button" class="pt-open" data-pt="today">📱 Point your phone</button>
     ${alignNote ? `<div class="outlook-note" style="margin-top:10px;">${alignNote}</div>` : ""}
     <div class="outlook-note" style="margin-top:${alignNote ? 6 : 10}px;">Rise/set times are calculated, not observed — usually within a few minutes, but can be off by up to ~30-45 min when the Moon crosses the horizon at a shallow angle.</div>
   </div>`;
@@ -3336,7 +3383,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.31e (test)";
+const RATE_VER = "2.5.32a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4791,7 +4838,7 @@ function renderPlan(app, tabsHtml){
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
   cap("time", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot<span class="hz-when" id="planHzWhen"></span></div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
+  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot<span class="hz-when" id="planHzWhen"></span></div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><button type="button" class="pt-open" data-pt="plan">📱 Point your phone</button><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
   cap("hz", i0);
   i0 = html.length;
   cap("jump", i0);
@@ -5114,6 +5161,7 @@ function renderPlan(app, tabsHtml){
     p.min = min;
     if(touched) saveUi();
     const t = new Date(pl.t0.getTime() + min * 60000), la = p.loc.lat, lo = p.loc.lon;
+    p.curAt = t.getTime();   // 2.5.32a: Point your phone uses the time on the bar
     const S = bodyHorizontal(Astronomy.Body.Sun, t, la, lo), M = bodyHorizontal(Astronomy.Body.Moon, t, la, lo);
     const desc = h => h.alt >= 0 ? `${Math.round(h.az)}° ${compassDir(h.az)} · ${Math.round(h.alt)}° up` : "below the horizon";
     const clock = $("planTime"); if(clock) clock.textContent = fmtZ(t, tz);
@@ -5750,6 +5798,160 @@ document.addEventListener("keydown", (e) => {
 });
 $("closeScoreModal").addEventListener("click", () => scoreBackdrop.classList.remove("open"));
 scoreBackdrop.addEventListener("click", (e) => { if(e.target === scoreBackdrop) scoreBackdrop.classList.remove("open"); });
+
+
+/* ---------- Point your phone (2.5.32a): a live compass and height readout for the Sun or Moon ----------
+   Uses the phone's compass and tilt (nothing is sent anywhere). Sun and Moon positions come from Astronomy Engine; true north from the
+   World Magnetic Model 2025 (NOAA/NCEI and BGS, public domain), worked out on the device. */
+const WMM_TXT = "1,0,-29351.8,0,12,0;1,1,-1410.8,4545.4,9.7,-21.5;2,0,-2556.6,0,-11.6,0;2,1,2951.1,-3133.6,-5.2,-27.7;2,2,1649.3,-815.1,-8,-12.1;3,0,1361,0,-1.3,0;3,1,-2404.1,-56.6,-4.2,4;3,2,1243.8,237.5,0.4,-0.3;3,3,453.6,-549.5,-15.6,-4.1;4,0,895,0,-1.6,0;4,1,799.5,278.6,-2.4,-1.1;4,2,55.7,-133.9,-6,4.1;4,3,-281.1,212,5.6,1.6;4,4,12.1,-375.6,-7,-4.4;5,0,-233.2,0,0.6,0;5,1,368.9,45.4,1.4,-0.5;5,2,187.2,220.2,0,2.2;5,3,-138.7,-122.9,0.6,0.4;5,4,-142,43,2.2,1.7;5,5,20.9,106.1,0.9,1.9;6,0,64.4,0,-0.2,0;6,1,63.8,-18.4,-0.4,0.3;6,2,76.9,16.8,0.9,-1.6;6,3,-115.7,48.8,1.2,-0.4;6,4,-40.9,-59.8,-0.9,0.9;6,5,14.9,10.9,0.3,0.7;6,6,-60.7,72.7,0.9,0.9;7,0,79.5,0,-0,0;7,1,-77,-48.9,-0.1,0.6;7,2,-8.8,-14.4,-0.1,0.5;7,3,59.3,-1,0.5,-0.8;7,4,15.8,23.4,-0.1,0;7,5,2.5,-7.4,-0.8,-1;7,6,-11.1,-25.1,-0.8,0.6;7,7,14.2,-2.3,0.8,-0.2;8,0,23.2,0,-0.1,0;8,1,10.8,7.1,0.2,-0.2;8,2,-17.5,-12.6,0,0.5;8,3,2,11.4,0.5,-0.4;8,4,-21.7,-9.7,-0.1,0.4;8,5,16.9,12.7,0.3,-0.5;8,6,15,0.7,0.2,-0.6;8,7,-16.8,-5.2,-0,0.3;8,8,0.9,3.9,0.2,0.2;9,0,4.6,0,-0,0;9,1,7.8,-24.8,-0.1,-0.3;9,2,3,12.2,0.1,0.3;9,3,-0.2,8.3,0.3,-0.3;9,4,-2.5,-3.3,-0.3,0.3;9,5,-13.1,-5.2,0,0.2;9,6,2.4,7.2,0.3,-0.1;9,7,8.6,-0.6,-0.1,-0.2;9,8,-8.7,0.8,0.1,0.4;9,9,-12.9,10,-0.1,0.1;10,0,-1.3,0,0.1,0;10,1,-6.4,3.3,0,0;10,2,0.2,0,0.1,-0;10,3,2,2.4,0.1,-0.2;10,4,-1,5.3,-0,0.1;10,5,-0.6,-9.1,-0.3,-0.1;10,6,-0.9,0.4,0,0.1;10,7,1.5,-4.2,-0.1,0;10,8,0.9,-3.8,-0.1,-0.1;10,9,-2.7,0.9,-0,0.2;10,10,-3.9,-9.1,-0,-0;11,0,2.9,0,0,0;11,1,-1.5,0,-0,-0;11,2,-2.5,2.9,0,0.1;11,3,2.4,-0.6,0,-0;11,4,-0.6,0.2,0,0.1;11,5,-0.1,0.5,-0.1,-0;11,6,-0.6,-0.3,0,-0;11,7,-0.1,-1.2,-0,0.1;11,8,1.1,-1.7,-0.1,-0;11,9,-1,-2.9,-0.1,0;11,10,-0.2,-1.8,-0.1,0;11,11,2.6,-2.3,-0.1,0;12,0,-2,0,0,0;12,1,-0.2,-1.3,0,-0;12,2,0.3,0.7,-0,0;12,3,1.2,1,-0,-0.1;12,4,-1.3,-1.4,-0,0.1;12,5,0.6,-0,-0,-0;12,6,0.6,0.6,0.1,-0;12,7,0.5,-0.1,-0,-0;12,8,-0.1,0.8,0,0;12,9,-0.4,0.1,0,-0;12,10,-0.2,-1,-0.1,-0;12,11,-1.3,0.1,-0,0;12,12,-0.7,0.2,-0.1,-0.1";
+const WMM_EPOCH = 2025.0, WMM_END = 2030.0;
+const WMM_COEF = WMM_TXT.split(";").map(r => r.split(",").map(Number));
+// Magnetic declination in degrees (east positive) for lat/lon (deg) at a Date. World Magnetic Model 2025 (NOAA/NCEI and BGS, public domain), worked out on the device.
+function magDeclination(lat, lon, date){
+  const N = 12, a = 6371.2, A = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f);
+  const yr = date.getUTCFullYear() + (date - Date.UTC(date.getUTCFullYear(), 0, 1)) / (365.25 * 86400000);
+  const dt = Math.min(Math.max(yr, WMM_EPOCH), WMM_END + 1) - WMM_EPOCH;
+  const rad = Math.PI / 180, phi = lat * rad, lam = lon * rad;
+  const sp = Math.sin(phi), cp = Math.cos(phi), Rc = A / Math.sqrt(1 - e2 * sp * sp);
+  const p = Rc * cp, z = Rc * (1 - e2) * sp;
+  const r = Math.sqrt(p * p + z * z), phic = Math.asin(z / r);   // geocentric
+  const g = [], h = [];
+  for(let i = 0; i <= N; i++){ g.push(new Array(N + 1).fill(0)); h.push(new Array(N + 1).fill(0)); }
+  for(const c of WMM_COEF){ g[c[0]][c[1]] = c[2] + dt * c[4]; h[c[0]][c[1]] = c[3] + dt * c[5]; }
+  const st = Math.cos(phic), ct = Math.sin(phic);   // sin/cos of colatitude
+  const P = [], dP = [];
+  for(let n = 0; n <= N; n++){ P.push(new Array(N + 1).fill(0)); dP.push(new Array(N + 1).fill(0)); }
+  P[0][0] = 1;
+  for(let n = 1; n <= N; n++) for(let m = 0; m <= n; m++){
+    if(n === m){ P[n][m] = st * P[n - 1][m - 1]; dP[n][m] = st * dP[n - 1][m - 1] + ct * P[n - 1][m - 1]; }
+    else if(n === 1){ P[n][m] = ct * P[n - 1][m]; dP[n][m] = ct * dP[n - 1][m] - st * P[n - 1][m]; }
+    else {
+      const K = ((n - 1) * (n - 1) - m * m) / ((2 * n - 1) * (2 * n - 3));
+      P[n][m] = ct * P[n - 1][m] - K * (m <= n - 2 ? P[n - 2][m] : 0);
+      dP[n][m] = ct * dP[n - 1][m] - st * P[n - 1][m] - K * (m <= n - 2 ? dP[n - 2][m] : 0);
+    }
+  }
+  // Schmidt semi-normalisation
+  const S = [[1]];
+  for(let n = 1; n <= N; n++){ S.push([]); S[n][0] = S[n - 1][0] * (2 * n - 1) / n;
+    for(let m = 1; m <= n; m++) S[n][m] = S[n][m - 1] * Math.sqrt((n - m + 1) * (m === 1 ? 2 : 1) / (n + m)); }
+  let X = 0, Y = 0, Z = 0;
+  for(let n = 1; n <= N; n++){
+    const ar = Math.pow(a / r, n + 2);
+    for(let m = 0; m <= n; m++){
+      const k = S[n][m], cm = Math.cos(m * lam), sm = Math.sin(m * lam);
+      const gh = g[n][m] * cm + h[n][m] * sm;
+      X += ar * gh * dP[n][m] * k;
+      Y += ar * m * (g[n][m] * sm - h[n][m] * cm) * P[n][m] * k / st;
+      Z -= ar * (n + 1) * gh * P[n][m] * k;
+    }
+  }
+  const psi = phic - phi;   // geocentric to geodetic
+  return Math.atan2(Y, X * Math.cos(psi) - Z * Math.sin(psi)) / rad;
+}
+
+const ptBackdrop = $("pointBackdrop");
+const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, listening: false, timer: 0, night: false, state: "idle" };
+function ptTarget(){
+  const when = PT.at ? new Date(PT.at) : new Date();
+  const h = bodyHorizontal(PT.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, when, PT.lat, PT.lon);
+  return { alt: h.alt, az: h.az, when };
+}
+function ptSmooth(prev, next){ if(prev == null) return next; const d = ((next - prev + 540) % 360) - 180; return (prev + d * 0.35 + 360) % 360; }
+function ptOnOrient(e){
+  let hdg = null;
+  const a = e.alpha, b = e.beta, g = e.gamma;
+  if(typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) hdg = e.webkitCompassHeading;   // iPhone: magnetic heading
+  else if(e.absolute === true && a != null && b != null && g != null){
+    const r = Math.PI / 180, cA = Math.cos(a * r), sA = Math.sin(a * r), sB = Math.sin(b * r), cG = Math.cos(g * r), sG = Math.sin(g * r);
+    hdg = (Math.atan2(-cA * sG - sA * sB * cG, -sA * sG + cA * sB * cG) / r + 360) % 360;   // Android: back of the phone, from the rotation angles
+  }
+  if(hdg == null || b == null || g == null) return;
+  const r = Math.PI / 180;
+  const elev = Math.asin(Math.max(-1, Math.min(1, -Math.cos(b * r) * Math.cos(g * r)))) / r;   // how far the back of the phone points above the horizon
+  const decl = magDeclination(PT.lat, PT.lon, new Date());
+  PT.hdg = ptSmooth(PT.hdg, (hdg + decl + 360) % 360);
+  PT.elev = PT.elev == null ? elev : PT.elev + (elev - PT.elev) * 0.35;
+  PT.state = "live";
+  ptDraw();
+}
+function ptStart(){
+  if(PT.listening) return;
+  const D = window.DeviceOrientationEvent;
+  if(!D){ PT.state = "none"; ptDraw(); return; }
+  const go = () => {
+    PT.listening = true;
+    window.addEventListener("deviceorientationabsolute", ptOnOrient, true);
+    window.addEventListener("deviceorientation", ptOnOrient, true);
+    PT.state = "wait"; ptDraw();
+    clearTimeout(PT.timer); PT.timer = setTimeout(() => { if(PT.state === "wait"){ PT.state = "none"; ptDraw(); } }, 3000);
+  };
+  if(typeof D.requestPermission === "function"){
+    D.requestPermission().then(r => { if(r === "granted") go(); else { PT.state = "denied"; ptDraw(); } }).catch(() => { PT.state = "denied"; ptDraw(); });
+  } else go();
+}
+function ptStop(){
+  window.removeEventListener("deviceorientationabsolute", ptOnOrient, true);
+  window.removeEventListener("deviceorientation", ptOnOrient, true);
+  PT.listening = false; clearTimeout(PT.timer); PT.hdg = null; PT.elev = null; PT.state = "idle";
+}
+function ptDraw(){
+  if(!ptBackdrop.classList.contains("open")) return;
+  const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun";
+  const up = T.alt >= 0, azTxt = Math.round(T.az) + "° " + compassDir(T.az), altTxt = up ? Math.round(T.alt) + "° up" : Math.round(-T.alt) + "° below the horizon";
+  $("ptTL").textContent = nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now");
+  $("ptTV").textContent = azTxt + ", " + altTxt;
+  $("ptNow").hidden = !PT.planAt || !PT.at;
+  const line = $("ptLine"), arrow = $("ptArrow"), hit = $("ptHit");
+  let note = "";
+  if(PT.state === "live" && PT.hdg != null){
+    const dAz = angDiff(T.az, PT.hdg), dAlt = T.alt - PT.elev;
+    $("ptPV").textContent = Math.round(PT.hdg) + "° " + compassDir(PT.hdg) + ", " + (Math.round(PT.elev) === 0 ? "level" : PT.elev > 0 ? Math.round(PT.elev) + "° up" : Math.round(-PT.elev) + "° down");
+    const onAz = Math.abs(dAz) <= 3, onAlt = Math.abs(dAlt) <= 3;
+    const turn = onAz ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°";
+    const tilt = onAlt ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°";
+    const on = onAz && onAlt;
+    line.textContent = on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ");
+    line.classList.toggle("hit", on);
+    hit.style.opacity = on ? 1 : 0;
+    arrow.style.transform = "rotate(" + (onAz ? (dAlt > 0 ? 0 : 180) : dAz) + "deg)";
+    arrow.style.opacity = on ? 0.25 : 1;
+    if(!up) note = nm + " is below the horizon at this time, so aim the phone below the horizon line.";
+    else if(Math.abs(PT.elev) > 70) note = "Hold the phone upright, like taking a photo, for the compass to read properly.";
+  } else {
+    line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
+    $("ptPV").textContent = "no compass";
+    if(PT.state === "denied"){ line.textContent = "The compass is turned off for this page."; note = "To use it, close this window, then allow Motion & Orientation for the site in your browser settings (on an iPhone: Settings, Safari, Motion & Orientation Access), and try again. You can still use the bearing and height above."; }
+    else if(PT.state === "none"){ line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "This device has no compass that the page can read (most computers don't). Use the bearing above with a compass or a map."; }
+    else if(PT.state === "wait"){ line.textContent = "Waiting for the compass…"; note = "If nothing happens, move the phone in a figure of eight to wake it up."; }
+    else { line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "Tap Start compass to turn on live pointing."; }
+  }
+  if(PT.state === "live") note = (note ? note + " " : "") + "Phone compasses can be off by several degrees; move away from metal and magnets, and recalibrate by waving it in a figure of eight if it looks wrong. Hold the phone upright.";
+  $("ptNote").textContent = note;
+}
+function ptOpen(kind){
+  let loc = null, at = null;
+  if(kind === "plan" && state.plan){ loc = state.plan.loc; at = state.plan.curAt || null; PT.planAt = at; }
+  else { loc = state.loc; PT.planAt = null; }
+  if(!loc || typeof loc.lat !== "number") return;
+  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz; PT.at = at;
+  if(kind === "today") PT.body = "moon";   // the button on Today sits in the Moon card
+  $("ptSun").classList.toggle("on", PT.body === "sun"); $("ptMoon").classList.toggle("on", PT.body === "moon");
+  ptBackdrop.classList.toggle("night", PT.night);
+  ptBackdrop.classList.add("open");
+  ptDraw();
+  ptStart();   // inside the tap, which iPhones require before they share the compass
+  clearInterval(PT.tick); PT.tick = setInterval(ptDraw, 5000);   // keeps the Sun or Moon position moving when you stand still
+}
+function ptClose(){ ptBackdrop.classList.remove("open"); ptStop(); clearInterval(PT.tick); }
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pt-open"); if(b) ptOpen(b.dataset.pt); });
+$("ptSun").addEventListener("click", () => { PT.body = "sun"; $("ptSun").classList.add("on"); $("ptMoon").classList.remove("on"); ptDraw(); });
+$("ptMoon").addEventListener("click", () => { PT.body = "moon"; $("ptMoon").classList.add("on"); $("ptSun").classList.remove("on"); ptDraw(); });
+$("ptNight").addEventListener("click", () => { PT.night = !PT.night; ptBackdrop.classList.toggle("night", PT.night); $("ptNight").textContent = PT.night ? "Day mode" : "Night mode"; });
+$("ptNow").addEventListener("click", () => { PT.at = null; ptDraw(); });
+$("ptClose").addEventListener("click", ptClose);
+ptBackdrop.addEventListener("click", (e) => { if(e.target === ptBackdrop) ptClose(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && ptBackdrop.classList.contains("open")) ptClose(); });
 
 /* ---------- Golden hour, blue hour and twilight (2.5.17a, twilight rows 2.5.17b, best light and glow rows 2.5.17c): tap any of those rows in the day's light list ---------- */
 const LIGHT_HELP = {
