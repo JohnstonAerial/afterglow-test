@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32c -->
+<!-- Afterglow v2.5.32d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -810,7 +810,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32c</div>
+    <div class="test-ver">🧪 TEST · v2.5.32d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3385,7 +3385,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32c (test)";
+const RATE_VER = "2.5.32d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5918,13 +5918,16 @@ function ptDraw(){
     const onAz = Math.abs(dAz) <= 3, onAlt = Math.abs(dAlt) <= 3;
     const turn = onAz ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°";
     const tilt = onAlt ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°";
-    const on = onAz && onAlt;
-    line.textContent = on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ");
+    const below = !up && PT.mode === "top";   // the top edge cannot point below the horizon, so only the direction is useful
+    const on = below ? onAz : onAz && onAlt;
+    line.textContent = below
+      ? (onAz ? "You are facing where the " + nm + " is, but it is below the horizon" : nm + " is below the horizon: " + turn + " to face its direction")
+      : on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ");
     line.classList.toggle("hit", on);
     hit.style.opacity = on ? 1 : 0;
-    arrow.style.transform = "rotate(" + (onAz ? (dAlt > 0 ? 0 : 180) : dAz) + "deg)";
+    arrow.style.transform = "rotate(" + (onAz ? (below || dAlt > 0 ? 0 : 180) : dAz) + "deg)";
     arrow.style.opacity = on ? 0.25 : 1;
-    if(!up) note = nm + " is below the horizon at this time, so aim the phone below the horizon line.";
+    if(!up) note = PT.mode === "top" ? nm + " is below the horizon at this time. Pick a later or earlier time on Plan, or switch to Back camera to aim down at it." : nm + " is below the horizon at this time, so aim the phone below the horizon line.";
     else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Aim with top edge.";
   } else {
     line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
