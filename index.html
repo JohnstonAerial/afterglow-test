@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32e -->
+<!-- Afterglow v2.5.32f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -570,6 +570,32 @@
   .pt-note{ font-size:12px; color:var(--slate); line-height:1.4; margin:6px 0; }
   .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:8px; }
   .pt-actions button{ padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--sand); font:inherit; font-size:14px; cursor:pointer; }
+
+  /* 2.5.32f: Point your phone, viewer mode (camera) */
+  #arView{ position:fixed; inset:0; z-index:6000; background:#000; display:none; color:#fff; font-family:inherit; touch-action:none; }
+  #arView.open{ display:block; }
+  #arVid{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#05060f; }
+  #arCv{ position:absolute; inset:0; width:100%; height:100%; }
+  #arView button{ font:inherit; color:#fff; background:rgba(20,22,40,.62); border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:9px 14px; font-size:14px; cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  #arView button.on{ background:#F2B84B; color:#14172c; border-color:#F2B84B; font-weight:600; }
+  .ar-top{ position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:calc(env(safe-area-inset-top) + 10px) 12px 0; }
+  .ar-seg{ display:flex; gap:6px; }
+  #arX{ width:44px; height:44px; padding:0; font-size:20px; line-height:1; }
+  .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-family:Georgia,serif; font-size:19px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
+  .ar-line.hit{ color:#7fd99a; }
+  .ar-msg{ position:absolute; left:16px; right:16px; top:42%; text-align:center; font-size:14px; line-height:1.4; text-shadow:0 1px 6px #000; pointer-events:none; }
+  .ar-bottom{ position:absolute; left:0; right:0; bottom:0; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); }
+  .ar-adj{ background:rgba(20,22,40,.72); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:10px 14px; margin-bottom:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .ar-adj label{ display:flex; justify-content:space-between; font-size:13px; margin:4px 0 2px; }
+  .ar-adj input{ width:100%; margin:0 0 4px; }
+  .ar-adj .ar-fine{ font-size:11px; opacity:.75; line-height:1.35; margin-top:2px; }
+  .ar-row{ display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  #arTime{ flex:1 1 auto; text-align:center; background:rgba(20,22,40,.62); border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:9px 12px; font-size:14px; font-variant-numeric:tabular-nums; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  #arSlider{ width:100%; height:34px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; }
+  #arSlider::-webkit-slider-runnable-track{ height:14px; border-radius:8px; background:var(--artrack, #223); }
+  #arSlider::-moz-range-track{ height:14px; border-radius:8px; background:var(--artrack, #223); }
+  #arSlider::-webkit-slider-thumb{ -webkit-appearance:none; width:30px; height:30px; margin-top:-8px; border-radius:50%; background:#fff; border:2px solid #14172c; }
+  #arSlider::-moz-range-thumb{ width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid #14172c; }
   .modal-backdrop{ position:fixed; inset:0; background: rgba(10,11,22,0.7); display:none; align-items:center; justify-content:center; z-index: 5000; padding: 20px;}
   .modal-backdrop.open{ display:flex; }
   .modal{ background: var(--ink-2); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
@@ -810,7 +836,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32e</div>
+    <div class="test-ver">🧪 TEST · v2.5.32f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -892,9 +918,29 @@
   </div>
 </div>
 
+<div id="arView" role="dialog" aria-modal="true" aria-label="Viewer: camera with the Sun or Moon">
+  <video id="arVid" playsinline muted autoplay></video>
+  <canvas id="arCv"></canvas>
+  <div class="ar-top"><div class="ar-seg"><button type="button" id="arSun" class="on">Sun</button><button type="button" id="arMoon">Moon</button></div><button type="button" id="arX" aria-label="Close viewer">✕</button></div>
+  <div class="ar-line" id="arLine" aria-live="polite"></div>
+  <div class="ar-msg" id="arMsg"></div>
+  <div class="ar-bottom">
+    <div class="ar-adj" id="arAdj" hidden>
+      <label><span>Slide left or right to line it up</span><span id="arNudgeV">0°</span></label>
+      <input type="range" id="arNudge" min="-45" max="45" step="0.5" value="0" aria-label="Left or right correction">
+      <label><span>Field of view (long side of the picture)</span><span id="arFovV">65°</span></label>
+      <input type="range" id="arFov" min="45" max="90" step="1" value="65" aria-label="Field of view">
+      <div class="ar-fine">Aim at something you know, such as the real Moon or a landmark, and slide until the marker sits on it. Both settings are remembered on this phone.</div>
+    </div>
+    <div class="ar-row"><button type="button" id="arAdjB">Line up</button><div id="arTime"></div><button type="button" id="arNow">Now</button></div>
+    <input type="range" id="arSlider" min="0" max="1439" step="1" aria-label="Time of day">
+  </div>
+</div>
+
 <div class="modal-backdrop" id="pointBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pointTitle">
     <h3 id="pointTitle">Point your phone</h3>
+    <div class="pt-seg" role="group" aria-label="Mode"><button type="button" id="ptModeP" class="on">Pointer</button><button type="button" id="ptModeV">Viewer (camera)</button></div>
     <div class="pt-seg" role="group" aria-label="What to find"><button type="button" id="ptSun" class="on">Sun</button><button type="button" id="ptMoon">Moon</button></div>
     <div class="pt-seg" role="group" aria-label="Aim with"><button type="button" id="ptTop" class="on">Aim with top edge</button><button type="button" id="ptBack">Back camera</button></div>
     <div class="pt-dial"><svg viewBox="0 0 220 220" aria-hidden="true">
@@ -3385,7 +3431,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32e (test)";
+const RATE_VER = "2.5.32f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5853,7 +5899,8 @@ function magDeclination(lat, lon, date){
 }
 
 const ptBackdrop = $("pointBackdrop");
-const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, mode: "top", listening: false, timer: 0, night: false, state: "idle" };
+
+const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, mode: "top", decl: null, listening: false, timer: 0, night: false, state: "idle" };
 function ptTarget(){
   const when = PT.at ? new Date(PT.at) : new Date();
   const h = bodyHorizontal(PT.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, when, PT.lat, PT.lon);
@@ -5862,6 +5909,10 @@ function ptTarget(){
 function ptSmooth(prev, next){ if(prev == null) return next; const d = ((next - prev + 540) % 360) - 180; return (prev + d * 0.35 + 360) % 360; }
 function ptOnOrient(e){
   let hdg = null;
+  if(typeof AR !== "undefined" && e.alpha != null && e.beta != null && e.gamma != null){   // viewer mode: keep the raw angles, from the events that point to north
+    const wch = (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) ? e.webkitCompassHeading : null;
+    if(wch != null || e.absolute === true){ AR.raw = { a: e.alpha, b: e.beta, g: e.gamma }; AR.rawAbs = wch == null; AR.wch = wch; if(AR.open){ if(PT.decl == null) PT.decl = magDeclination(PT.lat, PT.lon, new Date()); arUpdateYaw(); } }
+  }
   const a = e.alpha, b = e.beta, g = e.gamma;
   const r = Math.PI / 180;
   if(typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) hdg = e.webkitCompassHeading;   // iPhone: magnetic heading
@@ -5945,7 +5996,7 @@ function ptOpen(kind){
   if(kind === "plan" && state.plan){ loc = state.plan.loc; at = state.plan.curAt || null; PT.planAt = at; }
   else { loc = state.loc; PT.planAt = null; }
   if(!loc || typeof loc.lat !== "number") return;
-  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz; PT.at = at;
+  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz; PT.at = at; PT.decl = null;
   if(kind === "today") PT.body = "moon";   // the button on Today sits in the Moon card
   $("ptSun").classList.toggle("on", PT.body === "sun"); $("ptMoon").classList.toggle("on", PT.body === "moon");
   ptBackdrop.classList.toggle("night", PT.night);
@@ -5954,7 +6005,7 @@ function ptOpen(kind){
   ptStart();   // inside the tap, which iPhones require before they share the compass
   clearInterval(PT.tick); PT.tick = setInterval(ptDraw, 5000);   // keeps the Sun or Moon position moving when you stand still
 }
-function ptClose(){ ptBackdrop.classList.remove("open"); ptStop(); clearInterval(PT.tick); }
+function ptClose(){ if(typeof AR !== "undefined" && AR.open) arClose(); ptBackdrop.classList.remove("open"); ptStop(); clearInterval(PT.tick); AR.raw = null; AR.yawOff = null; AR.wch = null; }
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pt-open"); if(b) ptOpen(b.dataset.pt); });
 function ptMode(m){ PT.mode = m; PT.hdg = null; PT.elev = null; $("ptTop").classList.toggle("on", m === "top"); $("ptBack").classList.toggle("on", m === "back"); if(PT.state === "live") PT.state = "wait"; ptDraw(); }
 $("ptTop").addEventListener("click", () => ptMode("top"));
@@ -5966,6 +6017,185 @@ $("ptNow").addEventListener("click", () => { PT.at = null; ptDraw(); });
 $("ptClose").addEventListener("click", ptClose);
 ptBackdrop.addEventListener("click", (e) => { if(e.target === ptBackdrop) ptClose(); });
 document.addEventListener("keydown", (e) => { if(e.key === "Escape" && ptBackdrop.classList.contains("open")) ptClose(); });
+
+
+/* ---------- Viewer mode (2.5.32f): the camera picture with the Sun or Moon, and the day's path, drawn over it ----------
+   The camera picture is shown on the screen only. It is never recorded, saved or sent anywhere. */
+const AR = { open: false, stream: null, raf: 0, body: "sun", basis: null, camErr: "", nudge: 0, fov: 65, path: null, pathKey: "", raw: null, rawAbs: false, wch: null, yawOff: null, last: null, size: [0, 0] };
+try{ const n = parseFloat(localStorage.getItem("ag_ar_nudge")), f = parseFloat(localStorage.getItem("ag_ar_fov")); if(isFinite(n)) AR.nudge = Math.max(-45, Math.min(45, n)); if(isFinite(f)) AR.fov = Math.max(45, Math.min(90, f)); }catch(e){}
+const arEl = $("arView"), arCv = $("arCv"), arVid = $("arVid");
+function arMod(a){ return ((a % 360) + 360) % 360; }
+// the phone's rotation as three world vectors (x east, y north, z up): its right, its top and its back-camera direction, adjusted for how the screen is turned
+function arBasis(a, b, g, yaw, scr){
+  const aa = (a - yaw) * D2R, bb = b * D2R, gg = g * D2R;
+  const cA = Math.cos(aa), sA = Math.sin(aa), cB = Math.cos(bb), sB = Math.sin(bb), cG = Math.cos(gg), sG = Math.sin(gg);
+  const X = [cA * cG - sA * sB * sG, sA * cG + cA * sB * sG, -cB * sG];   // device right
+  const Y = [-sA * cB, cA * cB, sB];                                       // device top
+  const Z = [cA * sG + sA * sB * cG, sA * sG - cA * sB * cG, cB * cG];    // out of the screen
+  const th = scr * D2R, c = Math.cos(th), sn = Math.sin(th);
+  return { right: X.map((v, i) => c * v - sn * Y[i]), up: Y.map((v, i) => c * v + sn * X[i]), fwd: Z.map(v => -v) };
+}
+function arDir(az, alt){ const ca = Math.cos(alt * D2R); return [ca * Math.sin(az * D2R), ca * Math.cos(az * D2R), Math.sin(alt * D2R)]; }
+const arDot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+function arProject(az, alt, B, W, H, f){
+  const d = arDir(az, alt), z = arDot(d, B.fwd), x = arDot(d, B.right), y = arDot(d, B.up);
+  return { x: W / 2 + f * x / (z > 0.02 ? z : 1), y: H / 2 - f * y / (z > 0.02 ? z : 1), z, vx: x, vy: y };
+}
+function arDayStart(date){
+  const o = planZoneOk(PT.tz) ? { timeZone: PT.tz } : {};
+  const [y, m, d] = date.toLocaleDateString("en-CA", o).split("-").map(Number);
+  return zonedMidnight(y, m, d, PT.tz);
+}
+function arWhen(){ return PT.at ? new Date(PT.at) : new Date(); }
+function arBodyObj(){ return AR.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun; }
+function arBuildPath(){
+  const when = arWhen(), d0 = arDayStart(when), key = [AR.body, d0.getTime(), PT.lat.toFixed(3), PT.lon.toFixed(3)].join("|");
+  if(AR.pathKey === key) return;
+  AR.pathKey = key;
+  const pts = [], hrs = [];
+  for(let m = 0; m <= 1440; m += 10){
+    const t = new Date(d0.getTime() + m * 60000), h = bodyHorizontal(arBodyObj(), t, PT.lat, PT.lon);
+    pts.push({ az: h.az, alt: h.alt, t });
+    if(m % 60 === 0 && h.alt > -1 && m < 1440) hrs.push({ az: h.az, alt: h.alt, t });
+  }
+  AR.path = { pts, hrs, d0 };
+  // the time bar's colours: the Sun's height through the day
+  const stops = [];
+  for(let m = 0; m <= 1440; m += 30){
+    const t = new Date(d0.getTime() + m * 60000), a = bodyHorizontal(Astronomy.Body.Sun, t, PT.lat, PT.lon).alt;
+    const col = a < -12 ? "#0b1030" : a < -6 ? "#3a2f6b" : a < -2 ? "#c2603f" : a < 2 ? "#f2a65a" : a < 8 ? "#e8d27a" : "#7fb6ee";
+    stops.push(col + " " + (m / 14.4).toFixed(1) + "%");
+  }
+  arEl.style.setProperty("--artrack", "linear-gradient(90deg," + stops.join(",") + ")");
+}
+function arHourLabel(t){ try{ return new Intl.DateTimeFormat("en-US", Object.assign({ hour: "numeric" }, planZoneOk(PT.tz) ? { timeZone: PT.tz } : {})).format(t).replace(" ", "").toLowerCase(); }catch(e){ return ""; } }
+function arSizeCanvas(){
+  const r = window.devicePixelRatio || 1, W = arEl.clientWidth, H = arEl.clientHeight;
+  if(arCv.width !== Math.round(W * r) || arCv.height !== Math.round(H * r)){ arCv.width = Math.round(W * r); arCv.height = Math.round(H * r); }
+  AR.size = [W, H, r];
+}
+function arUpdateYaw(){
+  if(!AR.raw) return;
+  if(AR.rawAbs){ AR.yawOff = PT.decl; return; }          // Android: the angles already point to magnetic north
+  if(AR.wch == null) return;                              // iPhone: the angles start anywhere, so match them to the compass heading
+  const B0 = arBasis(AR.raw.a, AR.raw.b, AR.raw.g, 0, 0), elev = Math.asin(Math.max(-1, Math.min(1, B0.fwd[2]))) / D2R;
+  if(Math.abs(elev) > 50) return;                         // too steep for the compass heading to describe the camera direction
+  const hRaw = arMod(Math.atan2(B0.fwd[0], B0.fwd[1]) / D2R), target = arMod(AR.wch + PT.decl - hRaw);
+  if(AR.yawOff == null) AR.yawOff = target; else { const d = ((target - AR.yawOff + 540) % 360) - 180; AR.yawOff = arMod(AR.yawOff + d * 0.2); }
+}
+function arFrame(){
+  if(!AR.open) return;
+  AR.raf = requestAnimationFrame(arFrame);
+  arSizeCanvas();
+  const [W, H, r] = AR.size, ctx = arCv.getContext("2d");
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
+  arBuildPath();
+  // time
+  const when = arWhen(), mins = Math.max(0, Math.min(1439, Math.round((when - AR.path.d0) / 60000)));
+  if(!PT.at){ if(document.activeElement !== $("arSlider")) $("arSlider").value = mins; }
+  $("arTime").textContent = fmtZ(when, PT.tz);
+  $("arNow").classList.toggle("on", !PT.at);
+  if(!AR.raw || AR.yawOff == null){
+    $("arLine").textContent = ""; $("arLine").classList.remove("hit");
+    $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "), so the sky is drawn on a dark screen. Allow the camera for this site in your browser settings to see the live picture." + (AR.sensorMsg ? " " + AR.sensorMsg : "") : (AR.sensorMsg || (PT.state === "none" ? "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Use the Pointer screen for the bearing and height." : "Waiting for the compass… move the phone in a figure of eight if nothing happens."));
+    return;
+  }
+  $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "). The sky is drawn on a dark screen." : "";
+  const scr = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
+  const Bt = arBasis(AR.raw.a, AR.raw.b, AR.raw.g, AR.yawOff - AR.nudge, scr);
+  if(!AR.basis) AR.basis = Bt; else for(const k of ["right", "up", "fwd"]) AR.basis[k] = AR.basis[k].map((v, i) => v + (Bt[k][i] - v) * 0.4);
+  const B = AR.basis;
+  const vw = arVid.videoWidth || 0, vh = arVid.videoHeight || 0, have = vw > 0 && vh > 0 && !AR.camErr;
+  const longPx = have ? Math.max(vw, vh) : Math.max(W, H), scale = have ? Math.max(W / vw, H / vh) : 1;
+  const f = (longPx / 2) / Math.tan(AR.fov * D2R / 2) * scale;
+  // camera direction
+  const camAz = arMod(Math.atan2(B.fwd[0], B.fwd[1]) / D2R), camAlt = Math.asin(Math.max(-1, Math.min(1, B.fwd[2]))) / D2R;
+  // horizon and compass letters
+  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.beginPath();
+  let pen = false;
+  for(let az = 0; az <= 360; az += 3){ const q = arProject(az, 0, B, W, H, f); if(q.z > 0.1){ if(pen) ctx.lineTo(q.x, q.y); else { ctx.moveTo(q.x, q.y); pen = true; } } else pen = false; }
+  ctx.stroke();
+  ctx.font = "600 15px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+  const L = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  for(let i = 0; i < 8; i++){ const q = arProject(i * 45, 0, B, W, H, f); if(q.z > 0.1 && q.x > -30 && q.x < W + 30){ ctx.fillText(L[i], q.x, q.y - 10); ctx.fillRect(q.x - 1, q.y - 6, 2, 12); } }
+  for(let az = 0; az < 360; az += 10){ if(az % 45 === 0) continue; const q = arProject(az, 0, B, W, H, f); if(q.z > 0.1 && q.x > 0 && q.x < W) ctx.fillRect(q.x - 0.5, q.y - 4, 1, 8); }
+  ctx.shadowBlur = 0;
+  // path of the day
+  const warm = AR.body === "sun" ? "#F2B84B" : "#bcd0ff";
+  ctx.setLineDash([7, 6]); ctx.lineWidth = 3; ctx.strokeStyle = warm; ctx.globalAlpha = .9; ctx.beginPath(); pen = false;
+  for(const pt of AR.path.pts){ if(pt.alt < -2){ pen = false; continue; } const q = arProject(pt.az, pt.alt, B, W, H, f); if(q.z > 0.1 && Math.abs(q.x - W / 2) < W * 3 && Math.abs(q.y - H / 2) < H * 3){ if(pen) ctx.lineTo(q.x, q.y); else { ctx.moveTo(q.x, q.y); pen = true; } } else pen = false; }
+  ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
+  for(const h of AR.path.hrs){ const q = arProject(h.az, h.alt, B, W, H, f); if(q.z > 0.1 && q.x > 4 && q.x < W - 30 && q.y > 4 && q.y < H - 4){ ctx.fillStyle = warm; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.3); ctx.fill(); ctx.fillStyle = "#fff"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4; ctx.fillText(arHourLabel(h.t), q.x + 7, q.y + 4); ctx.shadowBlur = 0; } }
+  // the marker for the chosen time
+  const T = bodyHorizontal(arBodyObj(), when, PT.lat, PT.lon), q = arProject(T.az, T.alt, B, W, H, f);
+  const inView = q.z > 0.1 && q.x > 0 && q.x < W && q.y > 0 && q.y < H;
+  AR.last = { x: q.x, y: q.y, inView, camAz, camAlt, az: T.az, alt: T.alt };
+  const nm = AR.body === "moon" ? "Moon" : "Sun";
+  if(inView){
+    const g = ctx.createRadialGradient(q.x, q.y, 4, q.x, q.y, 46); g.addColorStop(0, AR.body === "sun" ? "rgba(255,214,120,.95)" : "rgba(220,232,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, 46, 0, 6.3); ctx.fill();
+    ctx.fillStyle = AR.body === "sun" ? "#ffe08a" : "#eef3ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, 6.3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+    ctx.fillText(nm + " · " + Math.round(T.az) + "° · " + Math.round(T.alt) + "°", q.x, q.y - 24); ctx.shadowBlur = 0;
+  } else {
+    // an arrow at the edge of the screen toward it
+    let vx = q.z > 0.02 ? q.vx / q.z : -q.vx, vy = q.z > 0.02 ? q.vy / q.z : -q.vy; if(Math.abs(vx) + Math.abs(vy) < 1e-6){ vx = 0; vy = 1; }
+    const ang = Math.atan2(-vy, vx), cx = W / 2, cy = H / 2, k = Math.min((W / 2 - 38) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - 130) / Math.abs(Math.sin(ang) || 1e-6));
+    const ex = cx + Math.cos(ang) * k, ey = cy + Math.sin(ang) * k;
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.fillStyle = warm; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -14); ctx.lineTo(-4, 0); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+    ctx.fillText(nm, Math.max(24, Math.min(W - 24, ex - Math.cos(ang) * 30)), Math.max(150, Math.min(H - 150, ey - Math.sin(ang) * 30))); ctx.shadowBlur = 0;
+  }
+  // crosshair and readout
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(W / 2, H / 2, 14, 0, 6.3); ctx.moveTo(W / 2 - 22, H / 2); ctx.lineTo(W / 2 - 8, H / 2); ctx.moveTo(W / 2 + 8, H / 2); ctx.lineTo(W / 2 + 22, H / 2); ctx.moveTo(W / 2, H / 2 - 22); ctx.lineTo(W / 2, H / 2 - 8); ctx.moveTo(W / 2, H / 2 + 8); ctx.lineTo(W / 2, H / 2 + 22); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "600 15px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+  ctx.fillText(Math.round(camAz) + "°", W / 2 + 26, H / 2 + 5); ctx.textAlign = "center"; ctx.fillText((camAlt < 0 ? "-" : "") + Math.abs(Math.round(camAlt)) + "°", W / 2, H / 2 + 44); ctx.shadowBlur = 0;
+  // the plain line
+  const dAz = angDiff(T.az, camAz), dAlt = T.alt - camAlt, onAz = Math.abs(dAz) <= 2, onAlt = Math.abs(dAlt) <= 2, line = $("arLine");
+  const turn = onAz ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°", tilt = onAlt ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°";
+  const on = onAz && onAlt;
+  line.textContent = on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ") + (T.alt < 0 ? " (below the horizon)" : "");
+  line.classList.toggle("hit", on);
+}
+function arOpen(){
+  if(!window.Astronomy) return;
+  AR.body = PT.body; AR.basis = null; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
+  PT.decl = magDeclination(PT.lat, PT.lon, new Date());
+  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon");
+  $("arNudge").value = AR.nudge; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°";
+  $("arFov").value = AR.fov; $("arFovV").textContent = AR.fov + "°"; $("arAdj").hidden = true; $("arAdjB").classList.remove("on");
+  arEl.classList.add("open"); AR.open = true;
+  const D = window.DeviceOrientationEvent;
+  if(!D) AR.sensorMsg = "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Use the Pointer screen for the bearing and height.";
+  else if(!PT.listening) ptStart();
+  if(PT.state === "denied") AR.sensorMsg = "The compass is turned off for this page. Allow Motion & Orientation for the site in your browser settings, then try again.";
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      .then(st => { if(!AR.open){ st.getTracks().forEach(t => t.stop()); return; } AR.stream = st; arVid.srcObject = st; const pr = arVid.play(); if(pr && pr.catch) pr.catch(() => {}); })
+      .catch(e => { AR.camErr = (e && e.name === "NotAllowedError") ? "camera not allowed" : "camera not available"; });
+  } else AR.camErr = "camera not available";
+  cancelAnimationFrame(AR.raf); AR.raf = requestAnimationFrame(arFrame);
+}
+function arClose(){
+  AR.open = false; cancelAnimationFrame(AR.raf);
+  if(AR.stream){ AR.stream.getTracks().forEach(t => t.stop()); AR.stream = null; }
+  arVid.srcObject = null; arEl.classList.remove("open");
+  $("ptModeP").classList.add("on"); $("ptModeV").classList.remove("on");
+}
+$("ptModeV").addEventListener("click", () => { $("ptModeV").classList.add("on"); $("ptModeP").classList.remove("on"); arOpen(); });
+$("ptModeP").addEventListener("click", () => { if(AR.open) arClose(); });
+$("arX").addEventListener("click", arClose);
+$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
+$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
+$("arNow").addEventListener("click", () => { PT.at = null; });
+$("arAdjB").addEventListener("click", () => { const a = $("arAdj"); a.hidden = !a.hidden; $("arAdjB").classList.toggle("on", !a.hidden); });
+$("arSlider").addEventListener("input", (e) => { if(AR.path) PT.at = AR.path.d0.getTime() + (+e.target.value) * 60000; });
+$("arNudge").addEventListener("input", (e) => { AR.nudge = +e.target.value; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°"; try{ localStorage.setItem("ag_ar_nudge", String(AR.nudge)); }catch(x){} });
+$("arFov").addEventListener("input", (e) => { AR.fov = +e.target.value; $("arFovV").textContent = AR.fov + "°"; try{ localStorage.setItem("ag_ar_fov", String(AR.fov)); }catch(x){} });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && AR.open) arClose(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden && AR.open) arClose(); });   // give the camera back when you leave the page
 
 /* ---------- Golden hour, blue hour and twilight (2.5.17a, twilight rows 2.5.17b, best light and glow rows 2.5.17c): tap any of those rows in the day's light list ---------- */
 const LIGHT_HELP = {
