@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32h -->
+<!-- Afterglow v2.5.32i -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -548,6 +548,7 @@
   .pt-open{ display:block; width:100%; margin-top:10px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background: var(--card); color: var(--gold); font: inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
   #pointBackdrop .modal{ max-width:420px; text-align:center; padding:12px 14px; max-height:calc(100dvh - 24px); overflow-y:auto; }
   #pointBackdrop .modal h3{ margin:0 0 6px; font-size:18px; }
+  #pointBackdrop.night .pt-actions{ background:#0b0000; }
   #pointBackdrop.night .modal{ background:#0b0000; border-color:#4a0f0f; color:#ff5a4d; }
   #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
   #pointBackdrop.night .modal button{ background:#190000 !important; }
@@ -557,9 +558,9 @@
   #pointBackdrop.night #ptArrow path{ fill:#ff5a4d; }
   .pt-seg{ display:flex; gap:6px; justify-content:center; margin:0 0 6px; }
   .pt-seg button{ flex:1 1 0; padding:6px 6px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--slate); font:inherit; font-size:13px; cursor:pointer; }
-  .pt-seg button{ white-space:nowrap; line-height:1.15; min-height:34px; }
+  .pt-seg button{ white-space:nowrap; line-height:1.15; min-height:34px; overflow:hidden; text-overflow:ellipsis; }
   .pt-seg button.on{ color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600; }
-  .pt-dial{ position:relative; width:min(150px, 21vh); aspect-ratio:1; margin:2px auto 0; }
+  .pt-dial{ position:relative; width:min(150px, 17vh); aspect-ratio:1; margin:2px auto 0; }
   .pt-dial svg{ width:100%; height:100%; display:block; }
   .pt-line{ font-family:Georgia,serif; font-size:17px; line-height:1.2; margin:4px 0 2px; min-height:41px; }
   .pt-line.hit{ color:#7fd99a; }
@@ -568,7 +569,8 @@
   .pt-read .label{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); }
   .pt-read .v{ font-size:14px; font-weight:600; margin-top:1px; line-height:1.2; }
   .pt-note{ font-size:11px; color:var(--slate); line-height:1.35; margin:4px 0; }
-  .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:6px; }
+  .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:6px; position:sticky; bottom:0; padding:8px 0 2px; background:inherit; z-index:2; }
+  .pt-actions button{ flex:1 1 auto; }
   .pt-actions button{ padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--sand); font:inherit; font-size:14px; cursor:pointer; }
 
   /* 2.5.32f: Point your phone, viewer mode (camera) */
@@ -836,7 +838,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32h</div>
+    <div class="test-ver">🧪 TEST · v2.5.32i</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3432,7 +3434,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32h (test)";
+const RATE_VER = "2.5.32i (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5958,7 +5960,7 @@ function ptStop(){
 function ptDraw(){
   if(!ptBackdrop.classList.contains("open")) return;
   const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun";
-  const up = T.alt >= 0, azTxt = Math.round(T.az) + "° " + compassDir(T.az), altTxt = up ? Math.round(T.alt) + "° up" : Math.round(-T.alt) + "° below the horizon";
+  const up = T.alt >= 0, azTxt = Math.round(T.az) + "° " + compassDir(T.az), altTxt = up ? Math.round(T.alt) + "° up" : Math.round(-T.alt) + "° below horizon";
   $("ptTL").textContent = nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now");
   $("ptTV").textContent = azTxt + ", " + altTxt;
   $("ptNow").hidden = !PT.planAt || !PT.at;
@@ -5979,7 +5981,7 @@ function ptDraw(){
     hit.style.opacity = on ? 1 : 0;
     arrow.style.transform = "rotate(" + (onAz ? (below || dAlt > 0 ? 0 : 180) : dAz) + "deg)";
     arrow.style.opacity = on ? 0.25 : 1;
-    if(!up) note = PT.mode === "top" ? nm + " is below the horizon at this time. Pick a later or earlier time on Plan, or switch to Back camera to aim down at it." : nm + " is below the horizon at this time, so aim the phone below the horizon line.";
+    if(!up) note = PT.mode === "top" ? nm + " is below the horizon now. Pick another time on Plan, or use Back camera to aim down." : nm + " is below the horizon now, so aim below the horizon line.";
     else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Aim with top edge.";
   } else {
     line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
@@ -5989,7 +5991,7 @@ function ptDraw(){
     else if(PT.state === "wait"){ line.textContent = "Waiting for the compass…"; note = "If nothing happens, move the phone in a figure of eight to wake it up."; }
     else { line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "Tap Start compass to turn on live pointing."; }
   }
-  if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo, and aim the back of it. " : "Hold the phone like a compass with the screen facing you, and tilt it up from flat until the top edge points at it. ") + "Phone compasses can be off by several degrees; move away from metal and magnets, and wave it in a figure of eight if it looks wrong.";
+  if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo and aim the back of it. " : "Hold it like a compass, screen facing you, and tilt up until the top edge points at it. ") + "Compasses can be off a few degrees; keep away from metal and wave the phone in a figure of eight if it looks wrong.";
   $("ptNote").textContent = note;
 }
 function ptOpen(kind){
