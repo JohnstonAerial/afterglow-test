@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32a -->
+<!-- Afterglow v2.5.32b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -552,7 +552,8 @@
   #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
   #pointBackdrop.night .modal button{ background:#190000 !important; }
   #pointBackdrop.night .pt-read > div{ background:transparent !important; }
-  #pointBackdrop.night .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
+  #pointBackdrop.night .pt-seg button{ white-space:normal; line-height:1.15; }
+  .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
   #pointBackdrop.night #ptHit{ stroke:#ff5a4d; }
   #pointBackdrop.night #ptArrow path{ fill:#ff5a4d; }
   .pt-seg{ display:flex; gap:8px; justify-content:center; margin:2px 0 10px; }
@@ -809,7 +810,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32a</div>
+    <div class="test-ver">🧪 TEST · v2.5.32b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -895,6 +896,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pointTitle">
     <h3 id="pointTitle">Point your phone</h3>
     <div class="pt-seg" role="group" aria-label="What to find"><button type="button" id="ptSun" class="on">Sun</button><button type="button" id="ptMoon">Moon</button></div>
+    <div class="pt-seg" role="group" aria-label="Aim with"><button type="button" id="ptTop" class="on">Aim with top edge</button><button type="button" id="ptBack">Back camera</button></div>
     <div class="pt-dial"><svg viewBox="0 0 220 220" aria-hidden="true">
       <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
       <text x="110" y="22" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".6">N</text>
@@ -3383,7 +3385,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32a (test)";
+const RATE_VER = "2.5.32b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5851,7 +5853,7 @@ function magDeclination(lat, lon, date){
 }
 
 const ptBackdrop = $("pointBackdrop");
-const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, listening: false, timer: 0, night: false, state: "idle" };
+const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, mode: "top", listening: false, timer: 0, night: false, state: "idle" };
 function ptTarget(){
   const when = PT.at ? new Date(PT.at) : new Date();
   const h = bodyHorizontal(PT.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, when, PT.lat, PT.lon);
@@ -5861,14 +5863,20 @@ function ptSmooth(prev, next){ if(prev == null) return next; const d = ((next - 
 function ptOnOrient(e){
   let hdg = null;
   const a = e.alpha, b = e.beta, g = e.gamma;
+  const r = Math.PI / 180;
   if(typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) hdg = e.webkitCompassHeading;   // iPhone: magnetic heading
   else if(e.absolute === true && a != null && b != null && g != null){
-    const r = Math.PI / 180, cA = Math.cos(a * r), sA = Math.sin(a * r), sB = Math.sin(b * r), cG = Math.cos(g * r), sG = Math.sin(g * r);
-    hdg = (Math.atan2(-cA * sG - sA * sB * cG, -sA * sG + cA * sB * cG) / r + 360) % 360;   // Android: back of the phone, from the rotation angles
+    const cA = Math.cos(a * r), sA = Math.sin(a * r), cB = Math.cos(b * r), sB = Math.sin(b * r), cG = Math.cos(g * r), sG = Math.sin(g * r);
+    hdg = PT.mode === "back"
+      ? Math.atan2(-cA * sG - sA * sB * cG, -sA * sG + cA * sB * cG) / r   // Android: the back of the phone, from the rotation angles
+      : Math.atan2(-sA * cB, cA * cB) / r;                                  // Android: the top edge of the phone
+    hdg = (hdg + 360) % 360;
   }
   if(hdg == null || b == null || g == null) return;
-  const r = Math.PI / 180;
-  const elev = Math.asin(Math.max(-1, Math.min(1, -Math.cos(b * r) * Math.cos(g * r)))) / r;   // how far the back of the phone points above the horizon
+  // how far the chosen part of the phone points above the horizon: the back camera (upright = level), or the top edge (flat = level, tilted up from flat = up)
+  const elev = PT.mode === "back"
+    ? Math.asin(Math.max(-1, Math.min(1, -Math.cos(b * r) * Math.cos(g * r)))) / r
+    : Math.asin(Math.max(-1, Math.min(1, Math.sin(b * r)))) / r;
   const decl = magDeclination(PT.lat, PT.lon, new Date());
   PT.hdg = ptSmooth(PT.hdg, (hdg + decl + 360) % 360);
   PT.elev = PT.elev == null ? elev : PT.elev + (elev - PT.elev) * 0.35;
@@ -5917,7 +5925,7 @@ function ptDraw(){
     arrow.style.transform = "rotate(" + (onAz ? (dAlt > 0 ? 0 : 180) : dAz) + "deg)";
     arrow.style.opacity = on ? 0.25 : 1;
     if(!up) note = nm + " is below the horizon at this time, so aim the phone below the horizon line.";
-    else if(Math.abs(PT.elev) > 70) note = "Hold the phone upright, like taking a photo, for the compass to read properly.";
+    else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Aim with top edge.";
   } else {
     line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
     $("ptPV").textContent = "no compass";
@@ -5926,7 +5934,7 @@ function ptDraw(){
     else if(PT.state === "wait"){ line.textContent = "Waiting for the compass…"; note = "If nothing happens, move the phone in a figure of eight to wake it up."; }
     else { line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "Tap Start compass to turn on live pointing."; }
   }
-  if(PT.state === "live") note = (note ? note + " " : "") + "Phone compasses can be off by several degrees; move away from metal and magnets, and recalibrate by waving it in a figure of eight if it looks wrong. Hold the phone upright.";
+  if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo, and aim the back of it. " : "Hold the phone like a compass with the screen facing you, and tilt it up from flat until the top edge points at it. ") + "Phone compasses can be off by several degrees; move away from metal and magnets, and wave it in a figure of eight if it looks wrong.";
   $("ptNote").textContent = note;
 }
 function ptOpen(kind){
@@ -5945,6 +5953,9 @@ function ptOpen(kind){
 }
 function ptClose(){ ptBackdrop.classList.remove("open"); ptStop(); clearInterval(PT.tick); }
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pt-open"); if(b) ptOpen(b.dataset.pt); });
+function ptMode(m){ PT.mode = m; PT.hdg = null; PT.elev = null; $("ptTop").classList.toggle("on", m === "top"); $("ptBack").classList.toggle("on", m === "back"); if(PT.state === "live") PT.state = "wait"; ptDraw(); }
+$("ptTop").addEventListener("click", () => ptMode("top"));
+$("ptBack").addEventListener("click", () => ptMode("back"));
 $("ptSun").addEventListener("click", () => { PT.body = "sun"; $("ptSun").classList.add("on"); $("ptMoon").classList.remove("on"); ptDraw(); });
 $("ptMoon").addEventListener("click", () => { PT.body = "moon"; $("ptMoon").classList.add("on"); $("ptSun").classList.remove("on"); ptDraw(); });
 $("ptNight").addEventListener("click", () => { PT.night = !PT.night; ptBackdrop.classList.toggle("night", PT.night); $("ptNight").textContent = PT.night ? "Day mode" : "Night mode"; });
