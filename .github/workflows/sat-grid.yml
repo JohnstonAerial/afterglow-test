@@ -40,3 +40,6 @@ jobs:
           git add latest.json
           git commit -q -m "Satellite cloud grid $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" sat-data
+      - name: Archive the scan (history for matching ratings and webcam rows; log only)
+        continue-on-error: true
+        run: bash .github/sat/archive_scan.sh out/latest.json "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" sat-archive 14
