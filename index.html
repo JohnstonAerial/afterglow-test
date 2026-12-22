@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32i -->
+<!-- Afterglow v2.5.32j -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -838,7 +838,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32i</div>
+    <div class="test-ver">🧪 TEST · v2.5.32j</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3434,7 +3434,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32i (test)";
+const RATE_VER = "2.5.32j (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6150,7 +6150,7 @@ function arFrame(){
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, 46, 0, 6.3); ctx.fill();
     ctx.fillStyle = AR.body === "sun" ? "#ffe08a" : "#eef3ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, 6.3); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
-    ctx.fillText(nm + " · " + Math.round(T.az) + "° · " + Math.round(T.alt) + "°", q.x, q.y - 24); ctx.shadowBlur = 0;
+    ctx.fillText(nm + " · " + Math.round(T.az) + "° · " + Math.round(T.alt) + "°", q.x, q.y - 58); ctx.shadowBlur = 0;
   } else {
     // an arrow at the edge of the screen toward it
     let vx = q.z > 0.02 ? q.vx / q.z : -q.vx, vy = q.z > 0.02 ? q.vy / q.z : -q.vy; if(Math.abs(vx) + Math.abs(vy) < 1e-6){ vx = 0; vy = 1; }
@@ -6166,10 +6166,14 @@ function arFrame(){
   ctx.fillStyle = "#fff"; ctx.font = "600 15px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
   ctx.fillText(Math.round(camAz) + "°", W / 2 + 26, H / 2 + 5); ctx.textAlign = "center"; ctx.fillText((camAlt < 0 ? "-" : "") + Math.abs(Math.round(camAlt)) + "°", W / 2, H / 2 + 44); ctx.shadowBlur = 0;
   // the plain line
-  const dAz = angDiff(T.az, camAz), dAlt = T.alt - camAlt, onAz = Math.abs(dAz) <= 2, onAlt = Math.abs(dAlt) <= 2, line = $("arLine");
-  const turn = onAz ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°", tilt = onAlt ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°";
-  const on = onAz && onAlt;
-  line.textContent = on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ") + (T.alt < 0 ? " (below the horizon)" : "");
+  // how far off, measured on the screen (so straight overhead a big compass difference is correctly a small one)
+  const dm = arDir(T.az, T.alt), df = arDot(Bt.fwd, dm), dxs = Math.atan2(arDot(Bt.right, dm), df) * R2D, dys = Math.atan2(arDot(Bt.up, dm), df) * R2D, line = $("arLine");
+  const ahead = df > 0.05, onX = Math.abs(dxs) <= 2, onY = Math.abs(dys) <= 2, on = ahead && onX && onY;
+  let msg;
+  if(on) msg = "You are pointing at the " + nm;
+  else if(ahead && Math.hypot(dxs, dys) < 40) msg = nm + ": " + [onX ? "" : "move " + (dxs > 0 ? "right " : "left ") + Math.round(Math.abs(dxs)) + "°", onY ? "" : (dys > 0 ? "up " : "down ") + Math.round(Math.abs(dys)) + "°"].filter(Boolean).join(", ");
+  else { const dAz = angDiff(T.az, camAz), dAlt = T.alt - camAlt; msg = nm + ": " + [Math.abs(dAz) <= 2 ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°", Math.abs(dAlt) <= 2 ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°"].filter(Boolean).join(", "); }
+  line.textContent = msg + (T.alt < 0 && !on ? " (below the horizon)" : "");
   line.classList.toggle("hit", on);
 }
 function arOpen(){
