@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32g -->
+<!-- Afterglow v2.5.32h -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -546,8 +546,8 @@
 
   /* 2.5.32a: Point your phone */
   .pt-open{ display:block; width:100%; margin-top:10px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background: var(--card); color: var(--gold); font: inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
-  #pointBackdrop .modal{ max-width:420px; text-align:center; padding:16px 18px; }
-  #pointBackdrop .modal h3{ margin:0 0 8px; }
+  #pointBackdrop .modal{ max-width:420px; text-align:center; padding:12px 14px; max-height:calc(100dvh - 24px); overflow-y:auto; }
+  #pointBackdrop .modal h3{ margin:0 0 6px; font-size:18px; }
   #pointBackdrop.night .modal{ background:#0b0000; border-color:#4a0f0f; color:#ff5a4d; }
   #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
   #pointBackdrop.night .modal button{ background:#190000 !important; }
@@ -555,21 +555,21 @@
   #pointBackdrop.night .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
   #pointBackdrop.night #ptHit{ stroke:#ff5a4d; }
   #pointBackdrop.night #ptArrow path{ fill:#ff5a4d; }
-  .pt-seg{ display:flex; gap:8px; justify-content:center; margin:2px 0 10px; }
-  .pt-seg button{ flex:1 1 0; padding:9px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--slate); font:inherit; font-size:14px; cursor:pointer; }
-  .pt-seg button{ white-space:normal; line-height:1.15; }
+  .pt-seg{ display:flex; gap:6px; justify-content:center; margin:0 0 6px; }
+  .pt-seg button{ flex:1 1 0; padding:6px 6px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--slate); font:inherit; font-size:13px; cursor:pointer; }
+  .pt-seg button{ white-space:nowrap; line-height:1.15; min-height:34px; }
   .pt-seg button.on{ color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600; }
-  .pt-dial{ position:relative; width:min(220px, 34vh); aspect-ratio:1; margin:4px auto 2px; }
+  .pt-dial{ position:relative; width:min(150px, 21vh); aspect-ratio:1; margin:2px auto 0; }
   .pt-dial svg{ width:100%; height:100%; display:block; }
-  .pt-line{ font-family:Georgia,serif; font-size:20px; line-height:1.25; margin:4px 0 2px; min-height:50px; }
+  .pt-line{ font-family:Georgia,serif; font-size:17px; line-height:1.2; margin:4px 0 2px; min-height:41px; }
   .pt-line.hit{ color:#7fd99a; }
-  .pt-read{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; text-align:left; }
-  .pt-read > div{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--card); min-width:0; }
-  .pt-read .label{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); }
-  .pt-read .v{ font-size:16px; font-weight:600; margin-top:2px; }
-  .pt-note{ font-size:12px; color:var(--slate); line-height:1.4; margin:6px 0; }
-  .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:8px; }
-  .pt-actions button{ padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--sand); font:inherit; font-size:14px; cursor:pointer; }
+  .pt-read{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; text-align:left; }
+  .pt-read > div{ border:1px solid var(--line); border-radius:10px; padding:5px 9px; background:var(--card); min-width:0; }
+  .pt-read .label{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); }
+  .pt-read .v{ font-size:14px; font-weight:600; margin-top:1px; line-height:1.2; }
+  .pt-note{ font-size:11px; color:var(--slate); line-height:1.35; margin:4px 0; }
+  .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:6px; }
+  .pt-actions button{ padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--sand); font:inherit; font-size:14px; cursor:pointer; }
 
   /* 2.5.32f: Point your phone, viewer mode (camera) */
   #arView{ position:fixed; inset:0; z-index:6000; background:#000; display:none; color:#fff; font-family:inherit; touch-action:none; }
@@ -836,7 +836,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32g</div>
+    <div class="test-ver">🧪 TEST · v2.5.32h</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3432,7 +3432,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32g (test)";
+const RATE_VER = "2.5.32h (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
