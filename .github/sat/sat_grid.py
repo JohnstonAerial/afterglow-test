@@ -30,7 +30,7 @@ def newest_key():
             root = ET.fromstring(r.read())
         keys = sorted(e.text for e in root.iter(NS + "Key") if e.text.endswith(".nc"))
         if keys:
-            return keys[-1]
+            return keys[-3:][::-1]   # newest first, with the two before it as fallbacks
     raise SystemExit("no CCL file in the last 4 hours")
 
 def pixel_latlon(ds):
@@ -59,8 +59,16 @@ def layer(ds, name):
     return np.ma.filled(v.astype("f8"), np.nan)
 
 def main(out):
-    key = newest_key()
-    raw = urllib.request.urlopen(f"{BUCKET}/{key}", timeout=120).read()
+    raw = key = None
+    # 22 Dec: a listed file can answer 404 for a minute or two after it appears (run 4128 failed that way). Try the newest twice, then the ones before it.
+    for k in newest_key():
+        for attempt in range(2):
+            try:
+                raw = urllib.request.urlopen(f"{BUCKET}/{k}", timeout=120).read(); key = k; break
+            except Exception as e:
+                print("fetch failed", k, str(e)[:60], flush=True); time.sleep(5)
+        if raw: break
+    if not raw: raise SystemExit("could not download any recent CCL file")
     ds = netCDF4.Dataset("ccl", memory=raw)
     lat, lon = pixel_latlon(ds)
     cf = {k: layer(ds, k) for k in ("CF1", "CF2", "CF3", "CF4", "CF5")}
