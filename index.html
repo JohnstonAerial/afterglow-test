@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32b -->
+<!-- Afterglow v2.5.32c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -552,12 +552,12 @@
   #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
   #pointBackdrop.night .modal button{ background:#190000 !important; }
   #pointBackdrop.night .pt-read > div{ background:transparent !important; }
-  #pointBackdrop.night .pt-seg button{ white-space:normal; line-height:1.15; }
-  .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
+  #pointBackdrop.night .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; }
   #pointBackdrop.night #ptHit{ stroke:#ff5a4d; }
   #pointBackdrop.night #ptArrow path{ fill:#ff5a4d; }
   .pt-seg{ display:flex; gap:8px; justify-content:center; margin:2px 0 10px; }
   .pt-seg button{ flex:1 1 0; padding:9px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--slate); font:inherit; font-size:14px; cursor:pointer; }
+  .pt-seg button{ white-space:normal; line-height:1.15; }
   .pt-seg button.on{ color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600; }
   .pt-dial{ position:relative; width:min(220px, 34vh); aspect-ratio:1; margin:4px auto 2px; }
   .pt-dial svg{ width:100%; height:100%; display:block; }
@@ -810,7 +810,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32b</div>
+    <div class="test-ver">🧪 TEST · v2.5.32c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3385,7 +3385,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32b (test)";
+const RATE_VER = "2.5.32c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
