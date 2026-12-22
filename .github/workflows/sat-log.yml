@@ -1,0 +1,65 @@
+name: Satellite log by distance
+
+# Once a day (about 4 AM Eastern): for every webcam and for home, read the archived satellite scans nearest each sunrise or
+# sunset of the day that just ended (event -30, 0 and +30 minutes) and keep the high cloud and low/mid cloud at 0 to 240 km
+# along the sun's line. One small file per day on the sat-log branch: log/YYYY-MM-DD.json (about 10 to 40 KB). Log only: no
+# score or app reads it. The 14-day scan archive (sat-archive branch) is what it reads, so a missed day can be re-run by hand
+# (Run workflow, give the local date) for up to 14 days.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Local date of the events, YYYY-MM-DD (blank = the day that just ended)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sat-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/sat
+      - name: Work out the day and get just those scans from the archive
+        env:
+          IN_DATE: ${{ github.event.inputs.date }}
+        run: |
+          DAY="${IN_DATE:-$(date -u -d '12 hours ago' +%F)}"
+          NEXT="$(date -u -d "$DAY + 1 day" +%F)"
+          echo "DAY=$DAY" >> "$GITHUB_ENV"
+          git clone -q --filter=blob:none --no-checkout --depth=1 --branch sat-archive \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" arch
+          cd arch
+          git sparse-checkout set "$DAY" "$NEXT"
+          git checkout -q
+          echo "scans on disk: $(ls "$DAY" 2>/dev/null | wc -l) for $DAY, $(ls "$NEXT" 2>/dev/null | wc -l) for $NEXT"
+      - name: Build the day's log
+        run: |
+          mkdir -p out
+          python3 -I .github/sat/satlog.py day --date "$DAY" --archive arch --out "out/$DAY.json"
+      - name: Publish to sat-log (normal commits; the file is tiny)
+        run: |
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" sat-log >/dev/null 2>&1; then
+            git clone -q --depth=1 --branch sat-log "$URL" logrepo
+          else
+            git init -q -b sat-log logrepo
+          fi
+          cd logrepo
+          mkdir -p log
+          cp "../out/$DAY.json" "log/$DAY.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add log
+          if git diff --cached --quiet; then echo "nothing new for $DAY"; exit 0; fi
+          git commit -q -m "Satellite log $DAY"
+          git push -q "$URL" sat-log
