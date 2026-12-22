@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32d -->
+<!-- Afterglow v2.5.32e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -810,7 +810,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32d</div>
+    <div class="test-ver">🧪 TEST · v2.5.32e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3385,7 +3385,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32d (test)";
+const RATE_VER = "2.5.32e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4758,10 +4758,10 @@ function planInfoCard(){
   const rise = sunI("#F2B84B", "M12 9 L12 3 M9.6 5.4 L12 3 L14.4 5.4"), set = sunI("#FF6B35", "M12 3 L12 9 M9.6 6.6 L12 9 L14.4 6.6");
   return `<div class="map-info-card" id="planInfoCard" role="dialog" aria-label="How the map works" hidden><button type="button" class="map-info-x" id="planInfoX" aria-label="Close">✕</button><div class="mi-t">Using the map</div>`
     + (trackpad
-      ? `<div class="mi-r">${ic(twist)}<span><b>Move</b> the map by clicking and dragging. <b>Twist</b> two fingers on the trackpad to turn it, or use the buttons. <b>Pinch</b> to zoom. A two-finger swipe up or down scrolls the page on the small map and zooms the map in full screen.</span></div>`
+      ? `<div class="mi-r">${ic(twist)}<span><b>Move</b> the map by clicking and dragging. <b>Twist</b> two fingers on the trackpad to rotate it, or use the buttons. <b>Pinch</b> to zoom. A two-finger swipe up or down scrolls the page on the small map and zooms the map in full screen.</span></div>`
       : touchy
-      ? `<div class="mi-r">${ic(twist)}<span><b>Twist</b> two fingers to turn the map. <b>Pinch</b> to zoom.</span></div>`
-      : `<div class="mi-r">${ic(twist)}<span><b>Move</b> the map by clicking and dragging. <b>Turn</b> it with the buttons on the right (a twist only works on touch screens and in Safari). <b>Zoom</b> with + and −, or pinch, or scroll in full screen (hold Ctrl or ⌘ and scroll on the small map).</span></div>`)
+      ? `<div class="mi-r">${ic(twist)}<span><b>Twist</b> two fingers to rotate the map. <b>Pinch</b> to zoom.</span></div>`
+      : `<div class="mi-r">${ic(twist)}<span><b>Move</b> the map by clicking and dragging. <b>Rotate</b> it with the buttons on the right (a twist only works on touch screens and in Safari). <b>Zoom</b> with + and −, or pinch, or scroll in full screen (hold Ctrl or ⌘ and scroll on the small map).</span></div>`)
     + `<div class="mi-r">${ic(needle)}<span><b>North up</b>: north at the top.</span></div>`
     + `<div class="mi-r">${ic(rise)}<span><b>Sunrise up</b>: sunrise direction at the top.</span></div>`
     + `<div class="mi-r">${ic(set)}<span><b>Sunset up</b>: sunset direction at the top.</span></div>`
@@ -4969,7 +4969,7 @@ function renderPlan(app, tabsHtml){
         const touchy = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         if(touchy && sunMapInstance.setBearing && !localStorage.getItem("ag_maprot_hint") && mapEl.parentElement){
           localStorage.setItem("ag_maprot_hint", "1");
-          const hh = document.createElement("div"); hh.className = "map-hint show"; hh.textContent = "Twist two fingers to turn the map · tap i for help";
+          const hh = document.createElement("div"); hh.className = "map-hint show"; hh.textContent = "Twist two fingers to rotate the map · tap i for help";
           mapEl.parentElement.appendChild(hh); setTimeout(() => { hh.classList.remove("show"); setTimeout(() => hh.remove(), 400); }, 5000);
         }
       }catch(e){}
