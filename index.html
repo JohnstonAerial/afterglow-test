@@ -1,4 +1,4 @@
-<!-- Afterglow v2.5.32f -->
+<!-- Afterglow v2.5.32g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -836,7 +836,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.5.32f</div>
+    <div class="test-ver">🧪 TEST · v2.5.32g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -926,11 +926,12 @@
   <div class="ar-msg" id="arMsg"></div>
   <div class="ar-bottom">
     <div class="ar-adj" id="arAdj" hidden>
-      <label><span>Slide left or right to line it up</span><span id="arNudgeV">0°</span></label>
+      <label><span>Fine left or right</span><span id="arNudgeV">0°</span></label>
       <input type="range" id="arNudge" min="-45" max="45" step="0.5" value="0" aria-label="Left or right correction">
       <label><span>Field of view (long side of the picture)</span><span id="arFovV">65°</span></label>
       <input type="range" id="arFov" min="45" max="90" step="1" value="65" aria-label="Field of view">
-      <div class="ar-fine">Aim at something you know, such as the real Moon or a landmark, and slide until the marker sits on it. Both settings are remembered on this phone.</div>
+      <div class="ar-row" style="margin:6px 0 4px"><button type="button" id="arSet">The real <span id="arSetNm">Sun</span> is in the crosshair: set</button><button type="button" id="arReset">Reset</button></div>
+      <div class="ar-fine"><b>Best way:</b> point the crosshair at the real Moon (or a landmark you know), then tap the first button. The marker is moved onto it and stays lined up. Fine-tune with the sliders if needed; the sliders are remembered on this phone, the set button is for this visit only. Low in the sky works best; straight overhead the compass is very sensitive.</div>
     </div>
     <div class="ar-row"><button type="button" id="arAdjB">Line up</button><div id="arTime"></div><button type="button" id="arNow">Now</button></div>
     <input type="range" id="arSlider" min="0" max="1439" step="1" aria-label="Time of day">
@@ -3431,7 +3432,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.5.32f (test)";
+const RATE_VER = "2.5.32g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6021,7 +6022,7 @@ document.addEventListener("keydown", (e) => { if(e.key === "Escape" && ptBackdro
 
 /* ---------- Viewer mode (2.5.32f): the camera picture with the Sun or Moon, and the day's path, drawn over it ----------
    The camera picture is shown on the screen only. It is never recorded, saved or sent anywhere. */
-const AR = { open: false, stream: null, raf: 0, body: "sun", basis: null, camErr: "", nudge: 0, fov: 65, path: null, pathKey: "", raw: null, rawAbs: false, wch: null, yawOff: null, last: null, size: [0, 0] };
+const AR = { corr: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], open: false, stream: null, raf: 0, body: "sun", basis: null, camErr: "", nudge: 0, fov: 65, path: null, pathKey: "", raw: null, rawAbs: false, wch: null, yawOff: null, last: null, size: [0, 0] };
 try{ const n = parseFloat(localStorage.getItem("ag_ar_nudge")), f = parseFloat(localStorage.getItem("ag_ar_fov")); if(isFinite(n)) AR.nudge = Math.max(-45, Math.min(45, n)); if(isFinite(f)) AR.fov = Math.max(45, Math.min(90, f)); }catch(e){}
 const arEl = $("arView"), arCv = $("arCv"), arVid = $("arVid");
 function arMod(a){ return ((a % 360) + 360) % 360; }
@@ -6037,6 +6038,16 @@ function arBasis(a, b, g, yaw, scr){
 }
 function arDir(az, alt){ const ca = Math.cos(alt * D2R); return [ca * Math.sin(az * D2R), ca * Math.cos(az * D2R), Math.sin(alt * D2R)]; }
 const arDot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+const arMul = (M, v) => [arDot(M[0], v), arDot(M[1], v), arDot(M[2], v)];
+const arMM = (A, B) => A.map(row => [0, 1, 2].map(j => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+// the smallest turn that takes direction a onto direction b (both unit vectors)
+function arTurn(a, b){
+  const v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], c = arDot(a, b);
+  if(c < -0.999) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const k = 1 / (1 + c), K = [[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]];
+  const K2 = arMM(K, K);
+  return [0, 1, 2].map(i => [0, 1, 2].map(j => (i === j ? 1 : 0) + K[i][j] + K2[i][j] * k));
+}
 function arProject(az, alt, B, W, H, f){
   const d = arDir(az, alt), z = arDot(d, B.fwd), x = arDot(d, B.right), y = arDot(d, B.up);
   return { x: W / 2 + f * x / (z > 0.02 ? z : 1), y: H / 2 - f * y / (z > 0.02 ? z : 1), z, vx: x, vy: y };
@@ -6079,7 +6090,7 @@ function arUpdateYaw(){
   if(AR.rawAbs){ AR.yawOff = PT.decl; return; }          // Android: the angles already point to magnetic north
   if(AR.wch == null) return;                              // iPhone: the angles start anywhere, so match them to the compass heading
   const B0 = arBasis(AR.raw.a, AR.raw.b, AR.raw.g, 0, 0), elev = Math.asin(Math.max(-1, Math.min(1, B0.fwd[2]))) / D2R;
-  if(Math.abs(elev) > 50) return;                         // too steep for the compass heading to describe the camera direction
+  if(Math.abs(elev) > 20) return;                         // the compass heading only describes the camera direction when the phone is held upright, facing the horizon
   const hRaw = arMod(Math.atan2(B0.fwd[0], B0.fwd[1]) / D2R), target = arMod(AR.wch + PT.decl - hRaw);
   if(AR.yawOff == null) AR.yawOff = target; else { const d = ((target - AR.yawOff + 540) % 360) - 180; AR.yawOff = arMod(AR.yawOff + d * 0.2); }
 }
@@ -6097,12 +6108,12 @@ function arFrame(){
   $("arNow").classList.toggle("on", !PT.at);
   if(!AR.raw || AR.yawOff == null){
     $("arLine").textContent = ""; $("arLine").classList.remove("hit");
-    $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "), so the sky is drawn on a dark screen. Allow the camera for this site in your browser settings to see the live picture." + (AR.sensorMsg ? " " + AR.sensorMsg : "") : (AR.sensorMsg || (PT.state === "none" ? "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Use the Pointer screen for the bearing and height." : "Waiting for the compass… move the phone in a figure of eight if nothing happens."));
+    $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "), so the sky is drawn on a dark screen. Allow the camera for this site in your browser settings to see the live picture." + (AR.sensorMsg ? " " + AR.sensorMsg : "") : (AR.sensorMsg || (PT.state === "none" ? "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Use the Pointer screen for the bearing and height." : (AR.raw && AR.wch != null ? "To set the compass, hold the phone upright for a moment, facing the horizon, as if taking a photo straight ahead." : "Waiting for the compass… move the phone in a figure of eight if nothing happens.")));
     return;
   }
   $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "). The sky is drawn on a dark screen." : "";
   const scr = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
-  const Bt = arBasis(AR.raw.a, AR.raw.b, AR.raw.g, AR.yawOff - AR.nudge, scr);
+  const B0 = arBasis(AR.raw.a, AR.raw.b, AR.raw.g, AR.yawOff - AR.nudge, scr), Bt = { right: arMul(AR.corr, B0.right), up: arMul(AR.corr, B0.up), fwd: arMul(AR.corr, B0.fwd) };
   if(!AR.basis) AR.basis = Bt; else for(const k of ["right", "up", "fwd"]) AR.basis[k] = AR.basis[k].map((v, i) => v + (Bt[k][i] - v) * 0.4);
   const B = AR.basis;
   const vw = arVid.videoWidth || 0, vh = arVid.videoHeight || 0, have = vw > 0 && vh > 0 && !AR.camErr;
@@ -6161,9 +6172,9 @@ function arFrame(){
 }
 function arOpen(){
   if(!window.Astronomy) return;
-  AR.body = PT.body; AR.basis = null; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
+  AR.body = PT.body; AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
   PT.decl = magDeclination(PT.lat, PT.lon, new Date());
-  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon");
+  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon"); $("arSetNm").textContent = AR.body === "moon" ? "Moon" : "Sun";
   $("arNudge").value = AR.nudge; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°";
   $("arFov").value = AR.fov; $("arFovV").textContent = AR.fov + "°"; $("arAdj").hidden = true; $("arAdjB").classList.remove("on");
   arEl.classList.add("open"); AR.open = true;
@@ -6187,9 +6198,15 @@ function arClose(){
 $("ptModeV").addEventListener("click", () => { $("ptModeV").classList.add("on"); $("ptModeP").classList.remove("on"); arOpen(); });
 $("ptModeP").addEventListener("click", () => { if(AR.open) arClose(); });
 $("arX").addEventListener("click", arClose);
-$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
-$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
+$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSetNm").textContent = "Sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
+$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arSetNm").textContent = "Moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
 $("arNow").addEventListener("click", () => { PT.at = null; });
+$("arSet").addEventListener("click", () => {
+  if(!AR.last || !AR.basis) return;
+  const dm = arDir(AR.last.az, AR.last.alt), Q = arTurn(AR.basis.fwd, dm);
+  AR.corr = arMM(Q, AR.corr); AR.basis = null;
+});
+$("arReset").addEventListener("click", () => { AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.basis = null; AR.nudge = 0; $("arNudge").value = 0; $("arNudgeV").textContent = "0°"; try{ localStorage.setItem("ag_ar_nudge", "0"); }catch(x){} });
 $("arAdjB").addEventListener("click", () => { const a = $("arAdj"); a.hidden = !a.hidden; $("arAdjB").classList.toggle("on", !a.hidden); });
 $("arSlider").addEventListener("input", (e) => { if(AR.path) PT.at = AR.path.d0.getTime() + (+e.target.value) * 60000; });
 $("arNudge").addEventListener("input", (e) => { AR.nudge = +e.target.value; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°"; try{ localStorage.setItem("ag_ar_nudge", String(AR.nudge)); }catch(x){} });
