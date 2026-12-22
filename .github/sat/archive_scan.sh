@@ -13,7 +13,7 @@
 # Usage: archive_scan.sh SCAN.json REMOTE_URL [BRANCH=sat-archive] [KEEP_DAYS=14]
 # Test hook: ARCH_NOW="2026-12-22T00:03:00Z" pretends that is the current time.
 set -euo pipefail
-SRC=$1; REMOTE=$2; BRANCH=${3:-sat-archive}; KEEP=${4:-14}
+SRC=$(readlink -f "$1"); REMOTE=$2; BRANCH=${3:-sat-archive}; KEEP=${4:-14}
 NOW=${ARCH_NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 
 scan=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["scan"])' "$SRC")   # e.g. 2026-12-22T12:22:35Z
