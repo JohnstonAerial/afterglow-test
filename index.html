@@ -1,4 +1,4 @@
-<!-- Afterglow v2.6.1a -->
+<!-- Afterglow v2.6.2a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -585,6 +585,11 @@
   #arX{ width:44px; height:44px; padding:0; font-size:20px; line-height:1; }
   .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-family:Georgia,serif; font-size:19px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
   .ar-line.hit{ color:#7fd99a; }
+  .ar-down{ position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 62px); width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center; padding:12px 18px; border-radius:16px; background:rgba(20,22,40,.78); border:1px solid rgba(255,255,255,.25); }   /* 2.6.2a: the Sun or Moon is not up */
+  .ar-down b{ display:block; font-family:Georgia,serif; font-weight:600; font-size:19px; line-height:1.25; }
+  .ar-down span{ display:block; margin-top:3px; font-size:15px; line-height:1.35; }
+  #arView .ar-down button{ margin-top:10px; background:#F2B84B; color:#14172c; border-color:#F2B84B; font-weight:600; min-height:44px; }
+  .ar-down[hidden], .ar-down button[hidden]{ display:none; }
   .ar-msg{ position:absolute; left:16px; right:16px; top:42%; text-align:center; font-size:14px; line-height:1.4; text-shadow:0 1px 6px #000; pointer-events:none; }
   .ar-bottom{ position:absolute; left:0; right:0; bottom:0; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); }
   .ar-adj{ background:rgba(20,22,40,.6); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:8px 12px; margin-bottom:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
@@ -840,7 +845,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.6.1a</div>
+    <div class="test-ver">🧪 TEST · v2.6.2a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -927,6 +932,7 @@
   <canvas id="arCv"></canvas>
   <div class="ar-top"><div class="ar-seg"><button type="button" id="arSun" class="on">Sun</button><button type="button" id="arMoon">Moon</button></div><button type="button" id="arX" aria-label="Close viewer">✕</button></div>
   <div class="ar-line" id="arLine" aria-live="polite"></div>
+  <div class="ar-down" id="arDown" role="status" hidden><b id="arDownH"></b><span id="arDownT"></span><button type="button" id="arDownGo" hidden></button></div>
   <div class="ar-msg" id="arMsg"></div>
   <div class="ar-bottom">
     <div class="ar-adj" id="arAdj" hidden>
@@ -3436,7 +3442,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.6.1a (test)";
+const RATE_VER = "2.6.2a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5959,6 +5965,27 @@ function ptStop(){
   window.removeEventListener("deviceorientation", ptOnOrient, true);
   PT.listening = false; clearTimeout(PT.timer); PT.hdg = null; PT.elev = null; PT.state = "idle";
 }
+// 2.6.2a: when the Sun or Moon is not up at this time, say when and where it rises. null while it is up. at = a time later the same day to jump to (the time bar covers one day), else null.
+const PT_DOWN = { key: "", v: null };
+function ptDown(which, when, alt){
+  if(alt >= 0 || !window.Astronomy) return null;
+  const min = Math.floor(when.getTime() / 60000), key = [which, min, PT.lat, PT.lon, PT.tz].join("|");
+  if(PT_DOWN.key === key) return PT_DOWN.v;
+  let v = null;
+  try{
+    const body = which === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, nm = which === "moon" ? "Moon" : "Sun", obs = new Astronomy.Observer(PT.lat, PT.lon, 0), from = new Date(when.getTime() + 60000);   // a minute ahead, so the clock minute of the rise already counts as up
+    const r = Astronomy.SearchRiseSet(body, obs, +1, from, 3), s = Astronomy.SearchRiseSet(body, obs, -1, from, 3);
+    if(!r) v = s ? null : { head: "The " + nm + " is below the horizon.", text: "It doesn\u2019t rise in the next few days here.", at: null };
+    else if(!s || r.date < s.date){   // the next thing it does is rise, so it is down (just at the horizon the height can read a hair under 0 while it is up)
+      const at = new Date(Math.floor(r.date.getTime() / 60000) * 60000), az = bodyHorizontal(body, at, PT.lat, PT.lon).az, dir = Math.round(az) + "\u00b0 " + compassDir(az);
+      const d0 = arDayStart(when), days = Math.round((arDayStart(at) - d0) / 86400000), today = arDayStart(new Date()).getTime() === d0.getTime();
+      const day = days === 0 ? "" : days === 1 ? (today ? "tomorrow " : "the next day ") : "in " + days + " days ";
+      v = { head: "The " + nm + (days === 0 ? " isn\u2019t up yet." : " has set."), text: "It rises " + (days === 0 ? "" : "again ") + day + "at " + fmtZ(r.date, PT.tz) + ", " + dir + ".", at: days === 0 ? at.getTime() : null };
+    }
+  }catch(e){ v = null; }
+  PT_DOWN.key = key; PT_DOWN.v = v;
+  return v;
+}
 function ptDraw(){
   if(!ptBackdrop.classList.contains("open")) return;
   const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun";
@@ -5994,6 +6021,12 @@ function ptDraw(){
     else { line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "Tap Start compass to turn on live pointing."; }
   }
   if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo and aim the back of it. " : "Hold it like a compass, screen facing you, and tilt up until the top edge points at it. ") + "Compasses can be off a few degrees; keep away from metal and wave the phone in a figure of eight if it looks wrong.";
+  // 2.6.2a: not up yet, or already set: say so, with the next rise
+  const dn = ptDown(PT.body, T.when, T.alt);
+  if(dn && PT.state !== "denied" && PT.state !== "wait"){
+    line.textContent = dn.head + " " + dn.text; line.classList.remove("hit"); hit.style.opacity = 0;
+    if(PT.state === "live"){ arrow.style.opacity = 1; note = "The arrow shows where the " + nm + " is now, below the horizon. " + note.replace(/^(Sun|Moon) is below the horizon now[^.]*\.( Pick another time[^.]*\.)? ?/, "").replace(", and tilt up until the top edge points at it", ""); }
+  }
   $("ptNote").textContent = note;
 }
 function ptOpen(kind){
@@ -6111,7 +6144,7 @@ function arFrame(){
   $("arTime").textContent = fmtZ(when, PT.tz);
   $("arNow").classList.toggle("on", !PT.at);
   if(!AR.raw || AR.yawOff == null){
-    $("arLine").textContent = ""; $("arLine").classList.remove("hit");
+    $("arLine").textContent = ""; $("arLine").classList.remove("hit"); $("arDown").hidden = true;
     $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "), so the sky is drawn on a dark screen. Allow the camera for this site in your browser settings to see the live picture." + (AR.sensorMsg ? " " + AR.sensorMsg : "") : (AR.sensorMsg || (PT.state === "none" ? "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Use the Pointer screen for the bearing and height." : (AR.raw && AR.wch != null ? "To set the compass, hold the phone upright for a moment, facing the horizon, as if taking a photo straight ahead." : "Waiting for the compass… move the phone in a figure of eight if nothing happens.")));
     return;
   }
@@ -6175,8 +6208,15 @@ function arFrame(){
   if(on) msg = "You are pointing at the " + nm;
   else if(ahead && Math.hypot(dxs, dys) < 40) msg = nm + ": " + [onX ? "" : "move " + (dxs > 0 ? "right " : "left ") + Math.round(Math.abs(dxs)) + "°", onY ? "" : (dys > 0 ? "up " : "down ") + Math.round(Math.abs(dys)) + "°"].filter(Boolean).join(", ");
   else { const dAz = angDiff(T.az, camAz), dAlt = T.alt - camAlt; msg = nm + ": " + [Math.abs(dAz) <= 2 ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°", Math.abs(dAlt) <= 2 ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°"].filter(Boolean).join(", "); }
-  line.textContent = msg + (T.alt < 0 && !on ? " (below the horizon)" : "");
-  line.classList.toggle("hit", on);
+  // 2.6.2a: not up yet, or already set: a clear message in place of the directions (the arrow stays)
+  const dn = ptDown(AR.body, when, T.alt), box = $("arDown");
+  box.hidden = !dn;
+  if(dn && AR.downShown !== dn){
+    AR.downShown = dn; $("arDownH").textContent = dn.head; $("arDownT").textContent = dn.text;
+    $("arDownGo").hidden = !dn.at; $("arDownGo").textContent = "Show me at " + (AR.body === "moon" ? "moonrise" : "sunrise");
+  }
+  line.textContent = dn ? "" : msg;
+  line.classList.toggle("hit", on && !dn);
 }
 function arOpen(){
   if(!window.Astronomy) return;
@@ -6209,6 +6249,7 @@ $("arX").addEventListener("click", arClose);
 $("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSetNm2").textContent = "Sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
 $("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arSetNm2").textContent = "Moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
 $("arNow").addEventListener("click", () => { PT.at = null; });
+$("arDownGo").addEventListener("click", () => { const d = AR.downShown; if(!d || !d.at || !AR.path) return; PT.at = d.at; $("arSlider").value = Math.max(0, Math.min(1439, Math.round((d.at - AR.path.d0) / 60000))); });
 $("arSet").addEventListener("click", () => {
   if(!AR.last || !AR.basis) return;
   const dm = arDir(AR.last.az, AR.last.alt), Q = arTurn(AR.basis.fwd, dm);
