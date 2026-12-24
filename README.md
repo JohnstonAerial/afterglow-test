@@ -24,10 +24,16 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
-**2.5.32 (testing)**
-- **Point your phone.** A new screen that turns your phone into a compass for the Sun or Moon. Tap **Point your phone** in the Moon card on Today, or under **View from your spot** on Plan, pick **Sun** or **Moon**, and hold the phone like a compass, screen facing you, tilting it up from flat until the top edge points at the Sun or Moon (or switch to **Back camera** and hold it upright like taking a photo). An arrow and a plain line tell you what to do, such as "Moon: turn right 20°, tilt up 15°", and it says "You are pointing at the Moon" when you are within 3°. The bearing and height of the Sun or Moon are shown beside your phone's own heading and tilt. From Plan it uses the time on the time bar (with a **Use now** button); from Today it is live. A **Night mode** turns the screen red so it does not spoil your eyes in the dark. On an iPhone you are asked once to allow Motion & Orientation; if you say no, or the device has no compass (most computers), the screen still shows the bearing and height to use with a compass or map. The compass is read on the device and nothing is sent anywhere. Phone compasses can be off by several degrees. Scoring unchanged.
-- **Point your phone, viewer mode.** A **Pointer / Viewer (camera)** switch on the Point your phone screen. Viewer fills the screen with the live camera picture and draws over it: the horizon with compass letters, the Sun or Moon (switch at the top left), its path across the sky for the day with an hourly dot and label, and a crosshair with your bearing and tilt. If the Sun or Moon is off the screen, an arrow at the edge points to it. A time bar at the bottom moves the Sun or Moon to any time that day (tap **Now** to go back to the present). **Line up** has a **set** button (put the real Sun or Moon in the crosshair and tap it, and the marker is moved onto it in every direction, for that visit), plus a fine left/right slider and a field-of-view slider that are remembered on that phone. On an iPhone the compass is only trusted while the phone is held upright facing the horizon, because straight up the compass heading is unreliable. The camera picture is shown on the screen only. It is never recorded, saved or sent anywhere, and the camera is switched off when you close the viewer or leave the page. If the camera is refused, the sky is drawn on a dark screen. Phone compasses can be off by several degrees. Scoring unchanged.
-- The Plan map help and hint now say **rotate** instead of **turn** (same gestures and buttons).
+**2.6.1 (testing)**
+- **Change location on a phone.** In the Home Screen app, with the keyboard open, **My location** could sit under the clock and battery where you could not tap it. The window now stays below them. Scoring unchanged.
+
+**2.6.0**
+- **Point your phone.** Find the Sun or Moon, live or through your camera. Open it from the Moon card on Today, or under **View from your spot** on Plan.
+- **Pointer:** turn and tilt directions to the Sun or Moon, with a red **Night mode**.
+- **Camera view:** the horizon and the day's path drawn over your camera, with a time bar.
+- **Line up:** put the real Sun or Moon in the crosshair and tap **set**.
+- **Private:** the camera picture is never recorded, saved or sent.
+- The Plan map help now says **rotate** instead of **turn**. Phone compasses can be off by several degrees. Scoring unchanged.
 
 **2.5.30**
 - **Plan map: longer lines, a compass ring, and labels that no longer pile up.** The sunrise, sunset, moonrise and moonset lines now run out to the edge of the map and redraw as you zoom or move it, so you can follow a direction all the way out. Each label sits where its line leaves the map, kept clear of the map buttons. A compass ring (N, NE, E and so on, with tick marks) surrounds your spot, and the live Sun and Moon dot from the time slider rides on the ring. The subject line and all the numbers are unchanged. Scoring unchanged.
