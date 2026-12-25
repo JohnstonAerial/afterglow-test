@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0b -->
+<!-- Afterglow v2.8.0c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -905,6 +905,11 @@ timesApply();
   .sb-one .sb-bar i{ background:var(--gold); }
   .sb-line{ padding:10px 0; border-top:1px solid var(--line); }
   .sb-line:first-child{ border-top:0; }
+  .sb-h{ font-size:14px; font-weight:600; color:var(--sand); margin-top:12px; }
+  .sb-h.sb-far{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 12px; border-top:1px solid var(--line); margin-top:6px; padding-top:14px; }
+  .sb-far small{ font-size:13px; font-weight:400; color:var(--slate); }
+  .sb-line.sb-nl{ border-top:0; padding:6px 0 2px; }
+  .sb-note{ font-size:12px; line-height:1.45; color:var(--slate); margin-bottom:10px; }
   .sb-more{ margin-top:8px; border-top:1px solid var(--line); padding-top:4px; }
   .sb-more .hero-btn{ display:flex; width:100%; justify-content:space-between; color:var(--slate); }
   .sb-more .why{ border-top:0; margin:0; padding:0 0 10px; }
@@ -917,7 +922,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0b</div>
+    <div class="test-ver">🧪 TEST · v2.8.0c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2417,7 +2422,7 @@ function scoreWindow(hourly, evtIso, mode, beam, obs){
      && base.score <= BOOST_SCORE_MAX && base.low < BOOST_LM_MAX && base.mid < BOOST_LM_MAX){
     sc.score = Math.min(98, base.score + AG_CIRRUS_BOOST); sc.cirrusBoost = true;
   }
-  sc.fc = { score: base.score, scoreX: base.scoreX, low: base.low, mid: base.mid, high: base.high, beamLow: base.beamLow, beamMid: base.beamMid };
+  sc.fc = { score: base.score, scoreX: base.scoreX, low: base.low, mid: base.mid, high: base.high, beamLow: base.beamLow, beamMid: base.beamMid, beamLowEff: base.beamLowEff, beam: base.beam };   // 2.8.0c: beam (share of light let through) kept with the forecast numbers, for the wording only
   sc.live = obs;
   if(thin) sc.thinCirrus = true;
   return sc;
@@ -3543,7 +3548,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0b (test)";
+const RATE_VER = "2.8.0c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3920,14 +3925,14 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   <div id="rcSlot"></div><div id="rateSlot"></div>`;
 
   // 2.5.1t: Sky breakdown as "how much is this helping the color" bars, with a one-line verdict on top.
-  const skySummary = skyMeters(sF, s);
+  const skySummary = skyMeters(sF, s, mode);
   // 2.5.7g: the sketch fades its glow as the sun is blocked, and goes to a night sky once the event is more than an hour behind us.
   const skyOpts = { night: (placeLocalToMs(eventIso, state.tz) + 60 * 60000) < Date.now() };
   // 2.8.0b: verdict, then how much cloud at each height. The sketch, the hours and the scoring note are behind taps.
   const skyMore = (key, label, inner) => inner ? `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${state.fold[key] ? "true" : "false"}">${label}</button><div data-hero-body="${key}"${state.fold[key] ? "" : " hidden"}>${inner}</div>` : "";
   const skyInner = `<div class="sky-verdict">${skySummary.verdict}</div>
     ${skyOpts.night ? `<div class="outlook-note" style="margin:0 0 4px;">${mode === "evening" ? "Sunset" : "Sunrise"} was at ${fmt(new Date(eventIso))}. This is what the forecast showed for it.</div>` : ""}
-    <div class="sky-rows">${skyBarsHTML(sF, s, skySummary)}</div>
+    <div class="sky-rows">${skyBarsHTML(sF, s, skySummary, mode)}</div>
     <div class="sb-more">
     ${skyMore("skypic", "Sketch of the sky", skyPictureSVG(sF, sF.high, sF.mid, sF.low, skyOpts) + `<div class="outlook-note" style="margin:6px 0 10px;">How much cloud the forecast puts at each height. Not a photo of the sky.</div>`)}
     ${skyMore("skyhrs", "Hour by hour", document.querySelector(".test-ver") ? hourStripHTML(hourly, state.second, eventIso, mode) : "")}
@@ -3996,7 +4001,7 @@ function agWhy(sc){
   if(!sc || sc.score >= 44) return "";
   let r = "";
   if(sc.low >= 60) r = "low cloud";
-  else if(sc.beam != null && sc.beamLow != null && Math.max(sc.beamLowEff ?? sc.beamLow, sc.beamMid) >= 70) r = "sun blocked";
+  else if(sc.beam != null && sc.beamLow != null && Math.max(sc.beamLowEff ?? sc.beamLow, sc.beamMid) >= 70) r = sc.beam < 0.35 ? "sun blocked" : (sc.high < 15 && sc.mid < 25 && sc.low < 30) ? "clear sky" : "sun dimmed";   // 2.8.0c: "blocked" only when the scoring treats it as blocked
   else if(sc.mid >= 80 && sc.high >= 70) r = "overcast";
   else if(sc.mid >= 70) r = "mid cloud";
   else if(sc.precip >= 60) r = "rain likely";
@@ -5690,7 +5695,7 @@ function skyPictureSVG(sF, high, mid, low, opts){
   const night = !!opts.night;
   // How much of the sun's light gets through: full glow at 30% or less in the way, none at 90% or more (low cloud stands in when there is no beam figure).
   const blockV = (sF && sF.beam != null) ? Math.max(sF.beamLow, sF.beamMid) : low;
-  const glow = night ? 0 : Math.max(0, Math.min(1, 1 - (blockV - 30) / 60));
+  const glow = night ? 0 : (sF && sF.beam != null) ? Math.max(0, Math.min(1, (sF.beam - 0.2) / 0.6)) : Math.max(0, Math.min(1, 1 - (blockV - 30) / 60));   // 2.8.0c: from the share of light the scoring lets through
   const W = 350, H = 190, HZ = 150;
   let seed = 7;
   const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -5724,29 +5729,36 @@ function skyPictureSVG(sF, high, mid, low, opts){
   [[33, "HIGH"], [76, "MID"], [HZ - 20, "LOW"]].forEach(([y, t]) => { g += `<text x="6" y="${y + 3}" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#f5e6d3" opacity=".55">${t}</text>`; });
   return g + `</svg>`;
 }
-// 2.8.0b: which one row gets the gold: a blocked light path first, then haze when the high cloud is good, otherwise the high cloud.
-function skyKeyRow(rows){
-  const g = l => rows.find(r => r.label === l), path = g("Light path to the sun") || g("Low cloud"), high = g("High cloud"), vis = g("Visibility") || g("Humidity");
+// 2.8.0b: which one row gets the gold: a blocked light path first, then thick cloud overhead, then a dimmed path or haze when the high cloud is good, otherwise the high cloud.
+function skyKeyRow(rows, sF){
+  const g = l => rows.find(r => r.label === l), path = g("Light path") || g("Low cloud"), high = g("High cloud"), vis = g("Visibility") || g("Humidity");
   if(path && path.tone === "x") return path;
+  if(sF.low >= 50) return g("Low cloud");
+  if(sF.mid >= 60) return g("Mid cloud");
+  if(high.tone === "g" && path && path.tone === "d") return path;
   if(vis && vis.tone === "x" && high.tone === "g") return vis;
   return high;
 }
-function skyBarsHTML(sF, s, sum){
-  const rows = sum.rows, key = skyKeyRow(rows), g = l => rows.find(r => r.label === l);
-  const line = r => r ? `<div class="sb-line sb-top${r === key ? " sb-one" : ""}"><span class="sb-k">${r.label.replace(/ to the sun$/, "")} <small>${r.word}</small></span><span class="sb-v">${String(r.raw).replace(/ in the way$/, " cloud")}</span></div>` : "";
+// 2.8.0c: two places, two headings: the cloud overhead, then the cloud far out along the sun's line.
+function skyBarsHTML(sF, s, sum, mode){
+  const rows = sum.rows, key = skyKeyRow(rows, sF), g = l => rows.find(r => r.label === l);
+  const line = r => r ? `<div class="sb-line sb-top${r === key ? " sb-one" : ""}"><span class="sb-k">${r.label.replace("Light path", "Light")} <small>${r.word}</small></span><span class="sb-v">${r.raw}</span></div>` : "";
   const bar = (r, pct, best) => `<div class="sb${r === key ? " sb-one" : ""}"><div class="sb-top"><span class="sb-k">${r.label} <small>${r.word}</small></span><span class="sb-v">${Math.round(pct)}%</span></div><div class="sb-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i>${best ? "<s></s>" : ""}</div>${best ? '<div class="sb-best">best at 30–60%</div>' : ""}</div>`;
-  return line(g("Light path to the sun")) + bar(g("High cloud"), sF.high, true) + bar(g("Mid cloud"), sF.mid) + bar(g("Low cloud"), sF.low)
-    + `<div style="height:10px"></div>` + line(g("Visibility") || g("Humidity")) + (s.precip >= 20 ? `<div class="sb-line sb-top"><span class="sb-k">Chance of rain</span><span class="sb-v">${Math.round(s.precip)}%</span></div>` : "");
+  const path = g("Light path"), far = agUnits() === "km" ? `${SUN_PATH_SAMPLE_KM} km` : `${Math.round(SUN_PATH_SAMPLE_KM / 16.09) * 10} mi`;
+  return `<div class="sb-h">Overhead</div>` + bar(g("High cloud"), sF.high, true) + bar(g("Mid cloud"), sF.mid) + bar(g("Low cloud"), sF.low)
+    + `<div style="height:10px"></div>` + line(g("Visibility") || g("Humidity")) + (s.precip >= 20 ? `<div class="sb-line sb-top"><span class="sb-k">Chance of rain</span><span class="sb-v">${Math.round(s.precip)}%</span></div>` : "")
+    + (path ? `<div class="sb-h sb-far">${mode === "morning" ? "Toward the sunrise" : "Toward the sunset"} <small>about ${far}</small></div>` + line(path).replace("sb-line ", "sb-line sb-nl ") + `<div class="sb-note">The low sun shines in from there, so cloud in that spot can dim the color over you.</div>` : "");
 }
-function skyMeters(sF, s){
+function skyMeters(sF, s, mode){
   const tone = (v, lo, hi) => v < lo ? "g" : v < hi ? "p" : "x";
   const rows = [];
   // Light path to the sun (beam cloud) when we have it, otherwise low cloud stands in as the blocker.
   let path = null;
   if(sF.beam != null){
-    const v = Math.max(sF.beamLow, sF.beamMid), t = tone(v, 10, 45);
-    path = { t, word: t === "g" ? "Open" : t === "p" ? "Partly open" : "Blocked" };
-    rows.push({ label: "Light path to the sun", raw: `${Math.round(v)}% in the way`, fill: 100 - v, tone: t, word: path.word });
+    // 2.8.0c: worded by how much light the scoring lets through (sF.beam, 0 to 1): d = dimmed, x = blocked (the same 35% line as the main card).
+    const v = Math.max(sF.beamLow, sF.beamMid), t = sF.beam < 0.35 ? "x" : v < 10 ? "g" : sF.beam < 0.6 ? "d" : "p";
+    path = { t, word: t === "g" ? "Open" : t === "p" ? "Partly open" : t === "d" ? "Dimmed" : "Blocked" };
+    rows.push({ label: "Light path", raw: v < 1 ? "No cloud" : `${Math.round(v)}% ${sF.beamMid >= sF.beamLow ? "mid" : "low"} cloud`, tone: t, word: path.word });
   }
   const lowT = tone(sF.low, 20, 50), midT = tone(sF.mid, 20, 60);
   rows.push({ label: "Low cloud", raw: `${Math.round(sF.low)}%`, fill: 100 - sF.low, tone: lowT, word: lowT === "g" ? "Clear" : lowT === "p" ? "Some" : "Heavy" });
@@ -5771,10 +5783,15 @@ function skyMeters(sF, s){
   }
   // One-line verdict: the light path (or low cloud), then the high cloud, then haze.
   const pathT = path ? path.t : lowT;
-  const pathWords = { g: path ? "Open light path" : "Clear horizon", p: path ? "Some cloud in the light path" : "Some low cloud on the horizon", x: path ? "Cloud in the light path blocks the sun" : "Low cloud on the horizon blocks the light" };
+  const toward = mode === "morning" ? "toward the sunrise" : "toward the sunset";
+  const pathWords = { g: path ? "Open light path" : "Clear horizon", p: path ? `Some cloud ${toward}` : "Some low cloud on the horizon", x: path ? `Cloud ${toward} blocks the light` : "Low cloud on the horizon blocks the light" };
+  const clearUp = sF.low < 20 && sF.mid < 20 && hv < 10;
+  const lidUp = path && pathT !== "x" && (sF.low >= 50 || sF.mid >= 60);   // thick cloud overhead with the light path not blocked: say so first
   const highWords = hT === "g" ? "high cloud in the sweet spot" : hv > 80 ? "the high cloud is one solid sheet" : hv > 60 ? "the high cloud is heavy" : hv < 10 ? "there is little high cloud to catch color" : "the high cloud is thin";
   let verdict;
-  if(pathT === "x") verdict = pathWords.x + (hT === "g" ? ", though the high cloud is in the sweet spot" : "");
+  if(pathT === "x") verdict = pathWords.x + (clearUp ? ", though it is clear overhead" : hT === "g" ? ", though the high cloud is in the sweet spot" : "");
+  else if(lidUp) verdict = `Thick ${sF.low >= 50 ? "low" : "mid"} cloud overhead hides most of the color`;
+  else if(pathT === "d") verdict = clearUp ? `Clear overhead, but cloud ${toward} may dim the light` : hT === "g" ? `High cloud in the sweet spot, but cloud ${toward} may dim the light` : `Cloud ${toward} may dim the light, and ${highWords}`;
   else verdict = pathWords[pathT] + (hT === "g" ? ", and " : ", but ") + highWords;
   if(visBad) verdict += ". Haze is flattening the color";
   return { verdict, rows };
