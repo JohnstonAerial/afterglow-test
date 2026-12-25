@@ -24,6 +24,13 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.0 (testing)**
+- **See the light at a glance.** Today's card now has a bar from golden hour to last light (or first light to the end of golden hour), with sunset or sunrise marked and best light outlined. During that time a dot shows where you are, and the line above says what is happening and what is next, like "Best light now, 3 min left". Tap the bar, or **All times**, for the full list.
+- **A short answer beside the score.** The full explanation is behind **Why, and what could change it**.
+- **First and last light** are the two ends of blue hour, so they are on the bar and no longer repeat in the list.
+- **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
+- **Fixed:** around sunset, Today could fail to load when the only good timelapse window was right at sunset. Scoring unchanged.
+
 **2.7.0 (testing)**
 - **Pick which times Today shows.** In **Settings**, open **Times on Today** and switch **Golden and blue hour**, **Best light**, or **Nautical and astronomical** on or off. Sunrise, sunset, first and last light and the scored time always show.
 - **Nautical and astronomical are now off to start with,** which makes the list shorter. Turn them on in Settings, or tap the small ⓘ next to a time to see every time for the day. Your choices are part of Back up & restore.

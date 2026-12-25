@@ -1,4 +1,4 @@
-<!-- Afterglow v2.7.0d -->
+<!-- Afterglow v2.8.0a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -339,6 +339,40 @@ timesApply();
   .tl-row.now .k, .tl-row.now .v{ font-weight:700; color: var(--sand); }
   .tl-row.now .k::after{ content:"NOW"; display:inline-block; margin-left:8px; padding:1px 6px; border-radius:999px; border:1px solid var(--gold); color: var(--gold); font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.08em; font-weight:700; vertical-align:2px; }
   .tl-row.glow .k, .tl-row.glow .v, .tl-row.glow .k small{ color: var(--gold); }
+  /* 2.8.0a: calmer main card. Gold marks one thing. Serif only for the score. */
+  .hero .score-row{ align-items:center; margin-bottom:0; }
+  .hero .score-num{ font-family: ui-serif, Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-weight:600; line-height:1; text-shadow:none; }
+  .hero .score-label{ padding-bottom:0; font-weight:600; line-height:1.25; }
+  .hero-verdict{ font-size:14px; line-height:1.35; color: rgba(245,230,211,0.8); margin-top:2px; }
+  .hero-flag{ font-size:13px; line-height:1.4; color: rgba(245,230,211,0.8); margin-top:8px; }
+  .hero-btn{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:4px 0; background:none; border:0; font:inherit; font-size:13.5px; color: rgba(245,230,211,0.78); cursor:pointer; text-align:left; }
+  .hero-btn::after{ content:"▾"; transition: transform .15s; }
+  .hero-btn[aria-expanded="true"]::after{ transform: rotate(180deg); }
+  .why-body{ padding:0 0 8px; }
+  .lt{ margin-top:6px; padding-top:14px; border-top:1px solid var(--line); }
+  .lt-head{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 12px; font-size:15.5px; font-weight:600; color: var(--sand); font-variant-numeric: tabular-nums; }
+  .lt-head.on{ color: var(--gold); }
+  .lt-head small{ font-size:13px; font-weight:400; color: rgba(245,230,211,0.8); }
+  .lt-tap{ display:block; width:100%; padding:8px 0 0; background:none; border:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  .lt-ev{ position:relative; height:1.5em; font-size:12.5px; color: var(--sand); font-variant-numeric: tabular-nums; }
+  .lt-ev span{ position:absolute; bottom:3px; transform:translateX(-50%); white-space:nowrap; }
+  .lt-bar{ position:relative; height:24px; }
+  .lt-seg{ position:absolute; top:0; bottom:0; border-radius:5px; overflow:hidden; display:flex; align-items:center; padding:0 8px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .lt-g{ background:#d08a45; color:#2a1604; } .lt-b{ background:#5672c4; color:#fff; padding:0; justify-content:center; }
+  .lt-best{ position:absolute; top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:6px; box-shadow:0 0 0 1px rgba(10,11,22,.55); }
+  .lt-tick{ position:absolute; top:-4px; bottom:0; width:2px; margin-left:-1px; background:#fff; }
+  .lt-now{ position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; box-sizing:border-box; }
+  .lt-ends{ display:flex; justify-content:space-between; margin-top:6px; font-size:12.5px; color: rgba(245,230,211,0.8); font-variant-numeric: tabular-nums; }
+  .tl-tip:empty{ display:none; }
+  .hero .time-list{ margin:0 0 4px; }
+  .hero .tl-row .v{ font-family:inherit; font-weight:500; font-variant-numeric: tabular-nums; }
+  .hero .tl-row.now .k, .hero .tl-row.now .v{ color: var(--gold); font-weight:600; }
+  .hero .tl-row.now .k::after{ font-family:inherit; }
+  .hero .tl-row.now .score-info{ display:none; }
+  .hero .score-x{ font-family:inherit; letter-spacing:0; }
+  .hero .tl-row.glow:not(.now) .k, .hero .tl-row.glow:not(.now) .v{ color: inherit; }
+  .hero .tl-row.glow:not(.now) .v{ color: var(--sand); }
+  html:not(.t-no-gb) .tl-row[data-help="civil"]{ display:none; }   /* first and last light are the ends of blue hour, so the row shows only when blue hour is hidden */
   /* 2.7.0c: one strip of four. The type sizes itself to the card (cqi), so four fit across at any text size; two by two only on very narrow screens. No px sizes on .k/.v/.s here on purpose: Large text multiplies px sizes and would push the strip too wide. */
   .hf-wrap{ container-type:inline-size; margin-top:10px; --fv:14px; --fk:11.5px; }
   html.bigt .hf-wrap{ --fv:17px; --fk:13.5px; }
@@ -358,6 +392,7 @@ timesApply();
   .today-fold .card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 16px; }
   .today-fold .card + .card{ border-top:1px solid var(--line); border-radius:14px; }
   .today-fold .fold-body{ padding:0 0 12px; }
+  .today-fold[data-fold="sky"] .fold-body, .today-fold[data-fold="spots"] .fold-body{ padding:0 14px 12px; }   /* 2.8.0a: text no longer runs to the border */
   .fold-close{ display:block; margin:6px auto 10px; background:none; border:0; color: var(--slate); font: inherit; font-size:13px; padding:8px 14px; cursor:pointer; text-decoration:underline; }
   .fold-close:hover{ color: var(--gold); }
   .today-fold > summary .nw{ white-space:nowrap; }
@@ -869,7 +904,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.7.0d</div>
+    <div class="test-ver">🧪 TEST · v2.8.0a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -886,7 +921,7 @@ timesApply();
           <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div>
           <div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div>
           <div class="set-row"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div>
-          <div class="set-cap">Sunrise, sunset, first and last light and the scored time always show.</div>
+          <div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div>
         </div>
         <button type="button" class="set-link" id="backupLink" aria-haspopup="dialog">Back up &amp; restore <span aria-hidden="true">›</span></button>
         <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
@@ -2178,6 +2213,22 @@ function blurb(s, mode){
   return `Conditions aren't lining up for much of a show — either too little cloud to scatter light off, or too much of it in the way.`;
 }
 
+// 2.8.0a: the same cases as blurb(), in a few words, for the line beside the score. The full text is behind "Why".
+function verdictShort(s, mode){
+  const horizon = mode === "evening" ? "west" : "east";
+  if(s.murk) return "Thick cloud, a muted glow at best";
+  if(s.beam != null && s.beam < 0.35) return "Cloud blocks the light to the " + horizon;
+  if(s.high < 12 && s.mid < 20 && s.low < 20) return s.score >= 44 ? "Clear sky, a clean glow low down" : "Clear sky, a soft gradient at best";
+  if(s.low > 65) return "Low cloud blocks the " + horizon + " horizon";
+  if(s.high < 20 && s.midCanvas < 15) return "Little high cloud, so color stays low";
+  if(s.high > 75 && s.mid < 30 && s.low < 30) return "Solid high cloud, could go either way";
+  if(s.score >= 85) return "High cloud in the sweet spot, clear horizon";
+  if(s.score >= 70) return "Good high cloud, little in the way";
+  if(s.score >= 44) return "Workable, but color may be brief";
+  if(s.score >= 26) return "Cloud more likely to mute the color";
+  return "Not lining up for much of a show";
+}
+
 /* ---------- Gradient swatch ---------- */
 function swatchGradient(s, mode){
   const t = s.score / 100;
@@ -2980,6 +3031,7 @@ function timelapseBandOf(run, windAvailable){
   return { w: Math.round(w), name: band[0], iv: band[1] };
 }
 function timelapseSharedTip(items, windAvailable){
+  if(!items.length) return "";   // 2.8.0a: the only good window is the few minutes at sunset, so there is no interval to suggest (this used to stop the whole page from drawing)
   const tail = " Faster cloud, shorter interval.";
   const bands = items.map(i => ({ label: i.label, b: timelapseBandOf(i.run, windAvailable) }));
   if(bands.some(x => !x.b)) return `Try 2 to 5 s between frames to start.` + tail;
@@ -3065,7 +3117,7 @@ function timelapseCardHTML(result){
   return `<div class="card" style="grid-column: 1 / -1;">
     <div class="label">Timelapse conditions</div>
     ${body}
-    ${hasWin ? `<div class="tl-note">${timelapseSharedTip([["Daytime clouds", result.sun], ["Moon", result.moon]].filter(x => x[1] && x[1].bestRun && x[1].bestRun.avg >= 45 && !timelapseSunsetOnly(x[1])).map(x => ({ label: x[0], run: x[1].bestRun })), result.windAvailable)}</div>` : ""}
+    ${hasWin ? `<div class="tl-note tl-tip">${timelapseSharedTip([["Daytime clouds", result.sun], ["Moon", result.moon]].filter(x => x[1] && x[1].bestRun && x[1].bestRun.avg >= 45 && !timelapseSunsetOnly(x[1])).map(x => ({ label: x[0], run: x[1].bestRun })), result.windAvailable)}</div>` : ""}
     ${result.liveMsg ? `<div class="tl-live"><b>Live check:</b>${result.liveMsg.slice(11)}</div>` : ""}
     ${hasWin ? `<div class="tl-foot">${result.windAvailable
       ? `A rough guide from cloud cover and high-altitude wind, not a guarantee.`
@@ -3478,7 +3530,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.7.0d (test)";
+const RATE_VER = "2.8.0a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3627,10 +3679,47 @@ function moonTick(){
   }catch(err){}
 }
 // Mark the Today-list rows whose window is open right now (2.5.20b): bold with a NOW tag; checked every 30 s and after each render.
+// 2.8.0a: one row at a time (best light, then sunset or sunrise, then blue or golden hour), and the light timeline's dot and top line.
 function markNowRows(){
-  const t = Date.now();
-  document.querySelectorAll('.tl-row[data-ws]').forEach(r => r.classList.toggle("now", t >= +r.dataset.ws && t <= +r.dataset.we));
+  const t = Date.now(), rank = r => r.dataset.help === "best" ? 3 : !r.dataset.help ? 2 : 1;
+  document.querySelectorAll(".time-list").forEach(l => {
+    let win = null; const rs = [...l.querySelectorAll('.tl-row[data-ws]')];
+    rs.forEach(r => { if(t >= +r.dataset.ws && t < +r.dataset.we && getComputedStyle(r).display !== "none" && (!win || rank(r) > rank(win))) win = r; });
+    rs.forEach(r => { if(r.classList.contains("now") !== (r === win)) r.classList.toggle("now", r === win); });
+  });
+  document.querySelectorAll(".lt").forEach(ltTick);
 }
+function ltTick(el){
+  const d = el.dataset, n = k => +d[k], t = Date.now(), eve = d.m === "evening", hasB = d.b0 != null, M = 60000;
+  const dur = v => { const m = Math.max(1, Math.ceil(v / M)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); };
+  const [rl, rt] = d.rest.split("|"), evn = eve ? "Sunset" : "Sunrise", on = t >= n("t0") && t < n("t1"), blue = eve ? t >= n("cut") : t < n("cut");
+  let a, b = "", gold = false;
+  if(on){
+    gold = true;
+    const inBest = hasB && t >= n("b0") && t < n("b1"), inEv = Math.abs(t - n("ev")) < 1.5 * M;
+    if(inBest){ a = "Best light now"; b = dur(n("b1") - t) + " left"; }
+    else {
+      a = inEv ? evn + " now" : blue ? "Blue hour now" : "Golden hour now";
+      const end = blue ? (eve ? n("t1") : n("cut")) : (eve ? n("cut") : n("t1"));
+      b = hasB && t < n("b0") ? "best light in " + dur(n("b0") - t) : !inEv && t < n("ev") ? evn.toLowerCase() + " in " + dur(n("ev") - t) : dur(end - t) + " left";
+    }
+  } else if(t >= n("t1") && t - n("t1") < 12 * 3600000){ a = eve ? "The light is gone" : "Golden hour is over"; b = (eve ? "last light was " : "ended ") + d.end; }
+  else { a = rl; b = rt; gold = hasB; }
+  const soon = t < n("t0") && n("t0") - t < 6 * 3600000 ? (eve ? "Golden hour in " : "First light in ") + dur(n("t0") - t) : "";
+  const rest = !on && a === rl, html = `<span>${a}</span>` + (rest ? `<span>${b}</span>` : `<small>${b}</small>`) + (soon && rest ? `<small style="flex-basis:100%">${soon}</small>` : "");
+  const head = el.querySelector(".lt-head"), dot = el.querySelector(".lt-now");
+  if(head.dataset.h !== html){ head.dataset.h = html; head.innerHTML = html; head.classList.toggle("on", gold); }
+  if(dot.hidden === on) dot.hidden = !on;
+  if(on){ const l = ((t - n("t0")) / (n("t1") - n("t0")) * 100).toFixed(1) + "%"; if(dot.style.left !== l) dot.style.left = l; }
+}
+// 2.8.0a: "Why" and "All times" on the main card; the choice is kept while the page is open.
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-hero]"); if(!b) return;
+  const k = b.dataset.hero, body = document.querySelector('[data-hero-body="' + k + '"]'); if(!body) return;
+  const on = body.hidden; body.hidden = !on; (state.fold = state.fold || {})[k] = on;
+  document.querySelectorAll('[data-hero="' + k + '"]').forEach(x => x.setAttribute("aria-expanded", on ? "true" : "false"));
+  markNowRows();
+});
 setInterval(markNowRows, 30000);
 new MutationObserver(markNowRows).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(rcTick, 60000);
@@ -3653,6 +3742,7 @@ function autoRefreshIfOld(){
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); } } });
 window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); });
 function renderToday(app, tabsHtml){
+  state.fold = state.fold || {};
   const { daily, hourly, activeDay, mode, loc } = state;
 
   const sunrise = daily.sunrise[activeDay];
@@ -3730,17 +3820,20 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
     <div class="hero-swatch" style="background:${gradient}"></div>
     <div class="hero-content">
       ${activeDay >= 7 ? `<div class="far-note">Day ${activeDay + 1} of 10: less certain. Forecasts shift most this far out.</div>` : ""}
-      <div class="score-row" data-anchor="score" data-score="${s.score}" role="button" tabindex="0" aria-label="What the scores mean">
+      <div class="score-row" data-anchor="score" data-score="${s.score}" role="button" tabindex="0" aria-label="${s.score}, ${label(s.score)} ${mode === "evening" ? "sunset" : "sunrise"}. ${verdictShort(s, mode)}. What the scores mean">
         <div class="score-num">${s.score}</div>
-        <div class="score-label">${label(s.score)} ${mode === "evening" ? "sunset" : "sunrise"}<i class="score-info" aria-hidden="true">i</i></div>
+        <div><div class="score-label">${label(s.score)} ${mode === "evening" ? "sunset" : "sunrise"}<i class="score-info" aria-hidden="true">i</i></div><div class="hero-verdict">${verdictShort(s, mode)}</div></div>
       </div>
-      ${document.querySelector(".test-ver") && s.fc ? `<div class="score-x" title="Test copy only">Forecast only: <b>${s.fc.score}</b> ${label(s.fc.score)} · test only</div>` : ""}
-      ${(() => { if(!document.querySelector(".test-ver")) return ""; const e = ecmwfScore(hourly, state.second, eventIso, mode, sampleAt(state.sample[mode], eventIso)); if(!e) return ""; return `<div class="score-x" title="Test copy only">Same forecast on ECMWF: <b>${e.score}</b> ${label(e.score)} · test only</div>`; })()}
-      ${document.querySelector(".test-ver") && s.scoreX != null ? `<div class="score-x" title="Test copy only">Experimental score: <b>${s.scoreX}</b> ${label(s.scoreX)} · test only</div>` : ""}
+      ${(() => { if(!document.querySelector(".test-ver")) return ""; const b = []; if(s.fc) b.push(`Forecast only: <b>${s.fc.score}</b>`); const e = ecmwfScore(hourly, state.second, eventIso, mode, sampleAt(state.sample[mode], eventIso)); if(e) b.push(`ECMWF: <b>${e.score}</b>`); if(s.scoreX != null) b.push(`Experimental: <b>${s.scoreX}</b>`); return b.length ? `<div class="score-x" style="margin:8px 0 0" title="Test copy only">Test only · ${b.join(" · ")}</div>` : ""; })()}
+      ${s.fc && s.live && s.fc.score !== s.score ? `<div class="hero-flag">Live reports ${s.score > s.fc.score ? "raised" : "lowered"} this from ${s.fc.score}.</div>` : ""}
+      ${(() => { if(!document.querySelector(".test-ver")) return ""; const d = modelDisagreement(sF, state.second, eventIso, mode); return d && d.disagree ? `<div class="hero-flag">The forecast models disagree on ${d.worst.name}, so this is less certain.</div>` : ""; })()}
+      <button type="button" class="hero-btn" data-hero="why" aria-expanded="${state.fold.why ? "true" : "false"}">Why, and what could change it</button>
+      <div class="why-body" data-hero-body="why"${state.fold.why ? "" : " hidden"}>
       ${(() => { const [b1, b2] = splitBlurb(blurb(s, mode)); return `<div class="hero-sub" data-anchor="desc">${b1}${b2 ? " " + b2 : ""}</div>`; })()}
       ${liveWhy(s)}
       ${(() => { const x = ((mode !== "evening" && s.score >= 26 ? "Get there early." : "") + tipClear(s, s.score)).trim(); return x ? `<div class="hero-sub" style="margin-top:8px;">${x}</div>` : ""; })()}
-      ${(() => { if(!document.querySelector(".test-ver")) return ""; const d = modelDisagreement(sF, state.second, eventIso, mode); if(!d || !d.disagree) return ""; return `<div class="hero-sub" style="margin-top:8px;"><b>The forecast models disagree.</b> On ${d.worst.name}, this forecast says ${Math.round(d.worst.a)}% and a second model (${state.second.model}) says ${Math.round(d.worst.b)}%. Treat the score as less certain, and check again closer to the time.</div>`; })()}
+      ${(() => { if(!document.querySelector(".test-ver")) return ""; const d = modelDisagreement(sF, state.second, eventIso, mode); if(!d || !d.disagree) return ""; return `<div class="hero-sub" style="margin-top:8px;">On ${d.worst.name}, this forecast says ${Math.round(d.worst.a)}% and a second model (${state.second.model}) says ${Math.round(d.worst.b)}%.</div>`; })()}
+      </div>
       ${(() => {
         const ms = v => new Date(v).getTime(), min = 60000, ev = ms(eventIso), evening = mode === "evening";
         const rows = [];
@@ -3766,7 +3859,30 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         }
         rows.forEach((r, n) => r.n = n);
         rows.sort((a, b) => a.t - b.t || a.n - b.n);
-        const list = `<div class="time-list" data-anchor="times">${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.win ? ` data-ws="${r.win[0]}" data-we="${r.win[1]}"` : ""}${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}<button type="button" class="tl-more" id="tlMore"><u>More times in Settings</u> <span aria-hidden="true">›</span></button></div>`;
+        // 2.8.0a: the light timeline. Real clock times: the forecast's times are the place's own clock read as this phone's, so shift them by the difference.
+        const off = placeLocalToMs(eventIso, state.tz) - ev, real = v => ms(v) + off;
+        const t0 = evening ? ms(goldenStart) : ms(blueStart), t1 = evening ? ms(blueEnd) : ms(goldenEnd), cut = evening ? ms(goldenEnd) : ms(blueEnd);
+        const hasLine = !!twilight && !!(evening ? sixDegEvening : sixDegMorning) && t0 < cut && cut < t1 && ev > t0 && ev < t1 && t1 - t0 < 6 * 3600000;
+        const best = s.score >= 26 ? (evening ? [ev + 15*min, ev + 20*min] : [ev - 20*min, ev - 15*min]) : null;
+        const open = !hasLine || !!state.fold.times;
+        let line = "";
+        if(hasLine){
+          const x = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100)), pc = v => v.toFixed(2) + "%", cx = x(cut), evn = evening ? "Sunset" : "Sunrise", ex = x(ev);
+          const seg = (cls, a, b, txt, st) => `<span class="lt-seg ${cls}" style="left:${pc(a)};width:calc(${pc(b - a)} - 1px);${st || ""}">${txt}</span>`;
+          const G = evening ? [0, cx] : [cx, 100], B = evening ? [cx, 100] : [0, cx], blueTxt = B[1] - B[0] >= 13 ? "Blue" : "";
+          const say = `${evening ? "" : "First light " + fmt(blueStart) + ". Blue hour to " + fmt(blueEnd) + ". "}Golden hour ${tRange(fmt(goldenStart), fmt(goldenEnd))}. ${evn} ${fmtTime(eventIso)}. ${best ? "Best light " + tRange(fmt(new Date(best[0])), fmt(new Date(best[1]))) + ". " : ""}${evening ? "Blue hour to last light at " + fmt(blueEnd) + ". " : ""}Show all times`;
+          line = `<div class="lt" data-anchor="times" data-m="${mode}" data-t0="${t0 + off}" data-t1="${t1 + off}" data-cut="${cut + off}" data-ev="${ev + off}"${best ? ` data-b0="${best[0] + off}" data-b1="${best[1] + off}"` : ""} data-rest="${best ? "Best light|" + tRange(fmt(new Date(best[0])), fmt(new Date(best[1]))) : "Scored for|" + fmt(new Date(ev + (evening ? 1 : -1) * PEAK_OFFSET_MIN*min))}" data-end="${fmt(new Date(t1))}">
+            <div class="lt-head"></div>
+            <button type="button" class="lt-tap" data-hero="times" aria-expanded="${open ? "true" : "false"}" aria-label="${say}">
+              <span class="lt-ev" style="display:block"><span style="left:clamp(2.9em, ${pc(ex)}, calc(100% - 2.9em))">${evn} ${fmtTime(eventIso)}</span></span>
+              <span class="lt-bar" style="display:block">${seg("lt-g", G[0], G[1], "Golden hour", evening ? "" : "justify-content:flex-end")}${seg("lt-b", B[0], B[1], blueTxt, evening ? "justify-content:flex-end;padding-right:7px" : "justify-content:flex-start;padding-left:7px")}${best ? `<span class="lt-best" style="left:${pc(x(best[0]))};width:max(8px, ${pc(x(best[1]) - x(best[0]))})"></span>` : ""}<span class="lt-tick" style="left:${pc(ex)}"></span><span class="lt-now" hidden></span></span>
+              <span class="lt-ends">${evening ? `<span>${fmt(goldenStart)}</span><span>Last light ${fmt(blueEnd)}</span>` : `<span>First light ${fmt(blueStart)}</span><span>${fmt(goldenEnd)}</span>`}</span>
+            </button>
+            <button type="button" class="hero-btn" data-hero="times" aria-expanded="${open ? "true" : "false"}">All times</button>
+          </div>`;
+        }
+        rows.forEach(r => { if(r.win) r.win = r.win.map(v => v + off); });
+        const list = line + `<div class="time-list" data-hero-body="times"${hasLine ? "" : ' data-anchor="times" style="margin-top:14px"'}${open ? "" : " hidden"}>${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.win ? ` data-ws="${r.win[0]}" data-we="${r.win[1]}"` : ""}${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}<button type="button" class="tl-more" id="tlMore"><u>More times in Settings</u> <span aria-hidden="true">›</span></button></div>`;
         const w = windAtEvent(hourly, eventIso);
         // Daylight: today's sunrise to sunset, and how it changed from yesterday (the same solver for both days, so the difference is not thrown off by two sources).
         let dayTile = "";
@@ -6865,7 +6981,7 @@ function applyBigText(on){
 // ---------- One-time "New" bar after an update (2.5.19a) ----------
 // Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own. RELEASE RULES: (1) A fix release never changes NEW_ID, the bar text or the README 'What's new' section heading; only the version number and cache version change. (2) Put fix notes in a 'Fixed in x.y.z' list at the bottom of the existing What's new section, so the bar's link still lands on the feature story. (3) Change NEW_ID only for a new feature; if a device may not have seen the earlier news yet, the bar text names both, never just the latest.
 (function(){
-  const NEW_ID = "2.7.0", NEW_KEY = "ag_newseen";
+  const NEW_ID = "2.8.0", NEW_KEY = "ag_newseen";
   const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
   const base = help ? (help.getAttribute("href") || "").replace(/#.*$/, "") : "";
   const wl = document.getElementById("whatsNewLink"); if(wl && base) wl.href = base + "#whats-new";
@@ -6879,7 +6995,7 @@ function applyBigText(on){
   }
   const app = document.getElementById("app"); if(!app || !app.parentNode || !base) return;
   const bar = document.createElement("div"); bar.className = "newbar"; bar.setAttribute("role", "status");
-  bar.innerHTML = '<span><b>New in 2.7: Pick your times</b> \uD83C\uDF05 Choose what the list on Today shows. Nautical and astronomical are now off; turn them on in Settings. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
+  bar.innerHTML = '<span><b>New in 2.8: See the light at a glance</b> \uD83C\uDF05 A bar shows golden hour, best light and blue hour. Tap it for all the times. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
   bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   app.parentNode.insertBefore(bar, app);
