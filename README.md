@@ -28,6 +28,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **See the light at a glance.** Today's card now has a bar from golden hour to last light (or first light to the end of golden hour), with sunset or sunrise marked and best light outlined. During that time a dot shows where you are, and the line above says what is happening and what is next, like "Best light now, 3 min left". Tap the bar, or **All times**, for the full list.
 - **A short answer beside the score.** The full explanation is behind **Why, and what could change it**.
 - **First and last light** are the two ends of blue hour, so they are on the bar and no longer repeat in the list.
+- **Simpler Sky breakdown.** A one-line verdict, then a bar each for high, mid and low cloud, with the best range for high cloud (30 to 60%) shaded. Gold marks only what matters most. **Sketch of the sky** and **How this is scored** open with a tap.
 - **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
 - **Fixed:** around sunset, Today could fail to load when the only good timelapse window was right at sunset. Scoring unchanged.
 

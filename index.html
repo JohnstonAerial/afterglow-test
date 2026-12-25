@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0a -->
+<!-- Afterglow v2.8.0b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -891,11 +891,24 @@ timesApply();
   .sky-verdict{ font-size:16px; font-weight:600; line-height:1.35; margin:2px 0 4px; }
     .sky-pic{ display:block; width:100%; height:auto; border-radius:12px; margin-top:8px; }
   .sky-rows{ margin-top:10px; }
-  .sk-row{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:13px; padding:6px 0; border-top:1px solid var(--line); }
-  .sk-k{ color:var(--sand); flex:0 0 auto; }
-  .sk-v{ text-align:right; }
-  .sk-raw{ color:var(--slate); }
-  b.sk-g{ color:var(--gold); } b.sk-p{ color:var(--rose); } b.sk-x{ color:var(--slate); }
+  /* 2.8.0b: calmer Sky breakdown. Bars show how much cloud there is; gold marks only the one thing that matters most. */
+  .today-fold[data-fold="sky"][open] > summary .sub{ display:none; }
+  .sb{ padding:10px 0 2px; }
+  .sb-top{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; }
+  .sb-k{ color:var(--sand); } .sb-k small{ font-size:13px; color:var(--slate); margin-left:4px; }
+  .sb-v{ flex:0 0 auto; color:var(--sand); font-variant-numeric:tabular-nums; }
+  .sb-bar{ position:relative; height:8px; margin-top:6px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .sb-bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--slate); }
+  .sb-bar s{ position:absolute; top:0; bottom:0; left:30%; width:30%; box-sizing:border-box; background:rgba(242,184,75,.22); border:solid var(--ink-2); border-width:0 2px; }
+  .sb-best{ font-size:12px; color:var(--slate); margin:3px 0 0 30%; width:30%; display:flex; justify-content:center; white-space:nowrap; }
+  .sb-one .sb-k small, .sb-one.sb-v{ color:var(--gold); }
+  .sb-one .sb-bar i{ background:var(--gold); }
+  .sb-line{ padding:10px 0; border-top:1px solid var(--line); }
+  .sb-line:first-child{ border-top:0; }
+  .sb-more{ margin-top:8px; border-top:1px solid var(--line); padding-top:4px; }
+  .sb-more .hero-btn{ display:flex; width:100%; justify-content:space-between; color:var(--slate); }
+  .sb-more .why{ border-top:0; margin:0; padding:0 0 10px; }
+  .sb-more .hstrip{ margin:4px 0 10px; } .sb-more .hs-title{ display:none; } .sb-more .sky-pic{ margin-top:2px; }
 </style>
 <!-- Leaflet (free, keyless map tiles for the Plan tab's sun-direction view) is no longer loaded here: since 2.4.9m loadLeaflet() fetches it
      the first time the Plan tab needs it, so it no longer holds up the forecast on first visit. -->
@@ -904,7 +917,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0a</div>
+    <div class="test-ver">🧪 TEST · v2.8.0b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3530,7 +3543,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0a (test)";
+const RATE_VER = "2.8.0b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3910,12 +3923,16 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   const skySummary = skyMeters(sF, s);
   // 2.5.7g: the sketch fades its glow as the sun is blocked, and goes to a night sky once the event is more than an hour behind us.
   const skyOpts = { night: (placeLocalToMs(eventIso, state.tz) + 60 * 60000) < Date.now() };
-  let skyInner = (document.querySelector(".test-ver") ? hourStripHTML(hourly, state.second, eventIso, mode) : "") + `<div class="sky-verdict">${skySummary.verdict}</div>
-    ${skyPictureSVG(sF, sF.high, sF.mid, sF.low, skyOpts)}${skyOpts.night ? `<div class="outlook-note" style="margin-top:6px;">${mode === "evening" ? "Sunset" : "Sunrise"} was at ${fmt(new Date(eventIso))}. This is what the forecast showed for it.</div>` : ""}
-    <div class="sky-rows">${skySummary.rows.map(skyRowText).join("")}</div>
-    <div class="outlook-note" style="margin-top:8px;">A sketch of how much cloud the forecast puts at each height. Not a photo of the sky.</div>`;
-
-  skyInner += `<div class="why"><b>How this is scored</b> — Afterglow weighs high-altitude cloud cover (the layer that catches direct light and turns pink/orange), low and mid cloud (which physically block the view of the horizon or the light source), and visibility, or humidity when visibility isn't available (haze mutes saturation even on an otherwise clear evening). The score is for the glow around sunrise or sunset, not the exact moment: it reads the forecast about ${PEAK_OFFSET_MIN} minutes after sunset (or before sunrise), when high cloud usually lights up. It's a rule of thumb, not a guarantee, so it's always worth a look outside about 20 minutes before ${mode === "evening" ? "sunset" : "sunrise"}.</div>`;
+  // 2.8.0b: verdict, then how much cloud at each height. The sketch, the hours and the scoring note are behind taps.
+  const skyMore = (key, label, inner) => inner ? `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${state.fold[key] ? "true" : "false"}">${label}</button><div data-hero-body="${key}"${state.fold[key] ? "" : " hidden"}>${inner}</div>` : "";
+  const skyInner = `<div class="sky-verdict">${skySummary.verdict}</div>
+    ${skyOpts.night ? `<div class="outlook-note" style="margin:0 0 4px;">${mode === "evening" ? "Sunset" : "Sunrise"} was at ${fmt(new Date(eventIso))}. This is what the forecast showed for it.</div>` : ""}
+    <div class="sky-rows">${skyBarsHTML(sF, s, skySummary)}</div>
+    <div class="sb-more">
+    ${skyMore("skypic", "Sketch of the sky", skyPictureSVG(sF, sF.high, sF.mid, sF.low, skyOpts) + `<div class="outlook-note" style="margin:6px 0 10px;">How much cloud the forecast puts at each height. Not a photo of the sky.</div>`)}
+    ${skyMore("skyhrs", "Hour by hour", document.querySelector(".test-ver") ? hourStripHTML(hourly, state.second, eventIso, mode) : "")}
+    ${skyMore("skyhow", "How this is scored", `<div class="why">Afterglow weighs high-altitude cloud cover (the layer that catches direct light and turns pink/orange), low and mid cloud (which physically block the view of the horizon or the light source), and visibility, or humidity when visibility isn't available (haze mutes saturation even on an otherwise clear evening). The score is for the glow around sunrise or sunset, not the exact moment: it reads the forecast about ${PEAK_OFFSET_MIN} minutes after sunset (or before sunrise), when high cloud usually lights up. It's a rule of thumb, not a guarantee, so it's always worth a look outside about 20 minutes before ${mode === "evening" ? "sunset" : "sunrise"}.</div>`)}
+    </div>`;
   const skyExtra = (s.hazeFromVis ? ` · <span class="nw">Vis ${fmtVis(s.vis)}</span>` : "") + (s.precip >= 20 ? ` · <span class="nw">Rain ${Math.round(s.precip)}%</span>` : "");
   html += uiFold("sky", `<span>☁️ Sky breakdown (forecast)</span> <span class="sub"><span class="nw">High ${Math.round(sF.high)}%</span> · <span class="nw">Mid ${Math.round(sF.mid)}%</span> · <span class="nw">Low ${Math.round(sF.low)}%</span>${skyExtra}</span>`, skyInner);
 
@@ -5707,8 +5724,19 @@ function skyPictureSVG(sF, high, mid, low, opts){
   [[33, "HIGH"], [76, "MID"], [HZ - 20, "LOW"]].forEach(([y, t]) => { g += `<text x="6" y="${y + 3}" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#f5e6d3" opacity=".55">${t}</text>`; });
   return g + `</svg>`;
 }
-function skyRowText(r){
-  return `<div class="sk-row"><span class="sk-k">${r.label}</span><span class="sk-v"><b class="sk-${r.tone}">${r.word}</b> <span class="sk-raw">${r.raw}</span></span></div>`;
+// 2.8.0b: which one row gets the gold: a blocked light path first, then haze when the high cloud is good, otherwise the high cloud.
+function skyKeyRow(rows){
+  const g = l => rows.find(r => r.label === l), path = g("Light path to the sun") || g("Low cloud"), high = g("High cloud"), vis = g("Visibility") || g("Humidity");
+  if(path && path.tone === "x") return path;
+  if(vis && vis.tone === "x" && high.tone === "g") return vis;
+  return high;
+}
+function skyBarsHTML(sF, s, sum){
+  const rows = sum.rows, key = skyKeyRow(rows), g = l => rows.find(r => r.label === l);
+  const line = r => r ? `<div class="sb-line sb-top${r === key ? " sb-one" : ""}"><span class="sb-k">${r.label.replace(/ to the sun$/, "")} <small>${r.word}</small></span><span class="sb-v">${String(r.raw).replace(/ in the way$/, " cloud")}</span></div>` : "";
+  const bar = (r, pct, best) => `<div class="sb${r === key ? " sb-one" : ""}"><div class="sb-top"><span class="sb-k">${r.label} <small>${r.word}</small></span><span class="sb-v">${Math.round(pct)}%</span></div><div class="sb-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i>${best ? "<s></s>" : ""}</div>${best ? '<div class="sb-best">best at 30–60%</div>' : ""}</div>`;
+  return line(g("Light path to the sun")) + bar(g("High cloud"), sF.high, true) + bar(g("Mid cloud"), sF.mid) + bar(g("Low cloud"), sF.low)
+    + `<div style="height:10px"></div>` + line(g("Visibility") || g("Humidity")) + (s.precip >= 20 ? `<div class="sb-line sb-top"><span class="sb-k">Chance of rain</span><span class="sb-v">${Math.round(s.precip)}%</span></div>` : "");
 }
 function skyMeters(sF, s){
   const tone = (v, lo, hi) => v < lo ? "g" : v < hi ? "p" : "x";
@@ -5717,7 +5745,7 @@ function skyMeters(sF, s){
   let path = null;
   if(sF.beam != null){
     const v = Math.max(sF.beamLow, sF.beamMid), t = tone(v, 10, 45);
-    path = { t, word: t === "g" ? "Open" : t === "p" ? "Some in the way" : "Blocked" };
+    path = { t, word: t === "g" ? "Open" : t === "p" ? "Partly open" : "Blocked" };
     rows.push({ label: "Light path to the sun", raw: `${Math.round(v)}% in the way`, fill: 100 - v, tone: t, word: path.word });
   }
   const lowT = tone(sF.low, 20, 50), midT = tone(sF.mid, 20, 60);
