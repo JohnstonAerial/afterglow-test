@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.1c -->
+<!-- Afterglow v2.8.1d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -626,6 +626,7 @@ timesApply();
 
   /* 2.5.32a: Point your phone */
   .pt-open{ display:block; width:100%; margin-top:10px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background: var(--card); color: var(--gold); font: inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
+  html.bigt .pt-cam{ font-size:.82em !important; } @media (max-width:345px){ html.bigt .pt-cam{ display:none; } }   /* 2.8.1d: fits at Large text */
   .pt-ev{ color: var(--sand); margin:12px 0 0; text-wrap:balance; }   /* 2.8.1c: on Today, plain so gold stays with best light */
   #pointBackdrop .modal{ max-width:420px; text-align:center; padding:12px 14px; max-height:calc(100dvh - 24px); overflow-y:auto; }
   #pointBackdrop .modal h3{ margin:0 0 6px; font-size:18px; }
@@ -969,7 +970,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.1c</div>
+    <div class="test-ver">🧪 TEST · v2.8.1d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1086,9 +1087,9 @@ timesApply();
 <div class="modal-backdrop" id="pointBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pointTitle">
     <h3 id="pointTitle">Point your phone</h3>
-    <div class="pt-seg" role="group" aria-label="Mode"><button type="button" id="ptModeP" class="on">Pointer</button><button type="button" id="ptModeV">Viewer (camera)</button></div>
+    <div class="pt-seg" role="group" aria-label="Mode"><button type="button" id="ptModeP" class="on">Pointer</button><button type="button" id="ptModeV" aria-label="Viewer (camera)">Viewer <span class="pt-cam">(camera)</span></button></div>
     <div class="pt-seg" role="group" aria-label="What to find"><button type="button" id="ptSun" class="on">Sun</button><button type="button" id="ptMoon">Moon</button></div>
-    <div class="pt-seg" role="group" aria-label="Aim with"><button type="button" id="ptTop" class="on">Aim with top edge</button><button type="button" id="ptBack">Back camera</button></div>
+    <div class="pt-seg" role="group" aria-label="Aim with"><button type="button" id="ptTop" class="on">Top edge</button><button type="button" id="ptBack">Back camera</button></div>
     <div class="pt-dial"><svg viewBox="0 0 220 220" aria-hidden="true">
       <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
       <text x="110" y="22" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".6">N</text>
@@ -3636,7 +3637,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.1c (test)";
+const RATE_VER = "2.8.1d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6395,7 +6396,7 @@ function ptDraw(){
     arrow.style.transform = "rotate(" + (onAz ? (below || dAlt > 0 ? 0 : 180) : dAz) + "deg)";
     arrow.style.opacity = on ? 0.25 : 1;
     if(!up) note = PT.mode === "top" ? nm + " is below the horizon now. Pick another time on Plan, or use Back camera to aim down." : nm + " is below the horizon now, so aim below the horizon line.";
-    else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Aim with top edge.";
+    else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Top edge.";
   } else {
     line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
     $("ptPV").textContent = "no compass";
