@@ -34,6 +34,8 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
 - **Outlook matches.** Plain lettering and even numbers, a **Best** tag on the best one of the next 7 days, and every Flat or Fair day now has a reason.
 - **Plan matches too.** Plain lettering, an even clock, and sunrise listed before sunset. The map is a little taller so its buttons no longer cover the map credits.
+- **Plan says things once.** The date and time are only in the bar at the top, flat-ground times are one line when nothing is in the way, and saved plans no longer repeat their place or date. Longer explanations open with a tap.
+- **Pop-ups match the light theme.** They now use the page's cream instead of near-white.
 - **Reality check leads with what matters.** When the satellite sees much more high cloud than the forecast, and nothing extra is in the way, that is the headline. Airports that can't see mid cloud are no longer counted as agreeing.
 - **The line beside the score** says "mute the color" only when there is cloud in the way.
 - **Safari's Adaptive Dark Mode** no longer repaints parts of the app's light theme.

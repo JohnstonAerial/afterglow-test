@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0k -->
+<!-- Afterglow v2.8.0l -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -348,6 +348,7 @@ timesApply();
   .hero-verdict{ font-size:14px; line-height:1.35; color: rgba(245,230,211,0.8); margin-top:2px; }
   .hero-flag{ font-size:13px; line-height:1.4; color: rgba(245,230,211,0.8); margin-top:8px; }
   .hero-btn{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:4px 0; background:none; border:0; font:inherit; font-size:13.5px; color: rgba(245,230,211,0.78); cursor:pointer; text-align:left; }
+  .plan-more{ color:var(--slate); }   /* 2.8.0l: "tap to read" lines on Plan */
   .hero-btn::after{ content:"▾"; transition: transform .15s; }
   .hero-btn[aria-expanded="true"]::after{ transform: rotate(180deg); }
   .why-body{ padding:0 0 8px; }
@@ -508,7 +509,6 @@ timesApply();
   .plan-pin{ background:none; border:none; }
   .hz-head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px; margin-bottom:8px; }
   .hz-head .label{ margin:0; }
-  .hz-when{ display:block; margin-top:2px; font-weight:400; font-size:13px; color:var(--slate); }   /* 2.5.21l: which day and time the picture shows */
   .hz-jumps{ display:flex; flex-wrap:nowrap; gap:6px; margin:0 -2px 8px; padding:0 2px 4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   .hz-jumps::-webkit-scrollbar{ display:none; }
   .hz-jumps .plan-seg-b.jump{ flex:0 0 auto; padding:6px 12px; white-space:nowrap; }
@@ -872,6 +872,7 @@ timesApply();
   html[data-theme="light"] .plan-date{ color-scheme: only light; }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
+  html[data-theme="light"] .modal, html[data-theme="light"] .map-info-card, html[data-theme="light"] .set-panel, html[data-theme="light"] .theme-panel{ --ink-2:#f7f1e7; --panel:#f7f1e7; }   /* 2.8.0l: pop-ups in the page's cream (their Close strip follows), not near-white */
   html[data-theme="light"] .modal input{ background: rgba(255,255,255,0.8); }
   html[data-theme="light"] .modal-result:hover{ background: rgba(30,35,70,0.07); }
   html[data-theme="light"] .modal-backdrop{ background: rgba(30,35,70,0.45); }
@@ -925,7 +926,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0k</div>
+    <div class="test-ver">🧪 TEST · v2.8.0l</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3573,7 +3574,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0k (test)";
+const RATE_VER = "2.8.0l (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4572,6 +4573,11 @@ function planVisibility(p, pl, hFt, mode, obs){
 }
 function lenOut(ft, unit){ return unit === "m" ? Math.round(ft * FT_M) + " m" : Math.round(ft) + " ft"; }
 function lenIn(v, unit){ return unit === "m" ? v / FT_M : v; }
+// 2.8.0l: the longer explanations on Plan sit behind a tap (same switch as Today's "Why").
+function planMore(key, label, inner){
+  const on = !!(state.fold && state.fold[key]);
+  return `<button type="button" class="hero-btn plan-more" data-hero="${key}" aria-expanded="${on}">${label}</button><div data-hero-body="${key}"${on ? "" : " hidden"}>${inner}</div>`;
+}
 function planViewCardHtml(p, pl, esc){
   const tz = p.loc.tz, ft = d => fmtZ(d, tz), unit = planUnit();
   const drone = p.vmode !== "ground", hFt = drone ? Math.max(0, p.alt == null ? 400 : p.alt) : 0;
@@ -4588,7 +4594,8 @@ function planViewCardHtml(p, pl, esc){
   const block = (mode, label) => {
     const flat = planVisibility(p, pl, 0, mode, []);
     if(!flat) return "";
-    let r = `<div class="plan-row2"><span>Flat ground, as above</span><b>${ft(flat.t)}</b></div>`;
+    if(!drone && !obs.length) return `<div class="plan-row2"><span>${label} on flat ground</span><b>${ft(flat.t)}</b></div>`;   // 2.8.0l: one line is enough
+    let r = `<div class="plan-row2"><span>Flat ground</span><b>${ft(flat.t)}</b></div>`;
     if(drone){ const dv = planVisibility(p, pl, hFt, mode, []); if(dv) r += `<div class="plan-row2"><span>From ${lenOut(hFt, unit)}</span><b>${ft(dv.t)}</b></div>`; }
     if(obs.length){
       const fmt = (v) => !v ? "no sun" : v.blocked ? `${mode === "evening" ? "sun lost" : "sun clears"} ${ft(v.t)}${v.by ? "<small class=\"by\">" + esc(v.by) + "</small>" : ""}` : `clear at ${ft(v.t)}`;
@@ -4601,7 +4608,7 @@ function planViewCardHtml(p, pl, esc){
   };
   h += `<div class="card" style="margin-bottom:10px;"><div class="label">Sun at the horizon, ${planDayLabel(p.date)}</div>${block("evening", "Sunset") + block("morning", "Sunrise") || '<div class="note">The Sun doesn\'t rise or set on this date here.</div>'}</div>`;
   h += `<div class="card" style="margin-bottom:12px;"><div class="label">Things in the way at this spot</div>${p.obNote ? `<div class="plan-msg" style="color:var(--gold);margin:4px 0 6px;">${esc(p.obNote)}</div>` : ""}`;
-  if(!obs.length) h += `<div class="note" style="margin-bottom:8px">Trees, buildings or a hill that block the Sun. You've seen them; the app can't. Enter what you know, and the times above allow for it.</div>`;
+  if(!obs.length && !p.addObs) h += `<div class="note">Nothing added yet.</div>`;
   obs.forEach((o, i) => {
     h += `<div class="plan-row2"><span><b>${esc(o.name)}</b> · ${Math.round(o.a1)}° to ${Math.round(o.a2)}°<br><span style="color:var(--slate);font-size:12.5px;">${lenOut(o.h, unit)} tall, ${lenOut(o.d, unit)} away</span></span><b>${Math.max(0, obstAngle(o, 0)).toFixed(0)}° from the ground${drone ? `<br><span style="color:var(--slate);font-weight:400;font-size:12.5px;">${Math.max(0, obstAngle(o, hFt)).toFixed(0)}° at ${lenOut(hFt, unit)}</span>` : ""}<br><button class="plan-seg-b" data-delobs="${i}" style="margin-top:4px;padding:3px 10px;font-size:12px;">Remove</button></b></div>`;
   });
@@ -4616,7 +4623,7 @@ function planViewCardHtml(p, pl, esc){
   } else if(obs.length < 12){
     h += `<button class="plan-seg-b" id="obAdd" style="margin-top:8px;">＋ Add something in the way</button>`;
   }
-  h += `<div class="note" style="margin-top:8px">Saved on this device with this spot.</div></div>`;
+  h += `<div>${planMore("obhow", "How this works", `<div class="note">Trees, buildings or a hill that block the Sun. You've seen them; the app can't. Enter what you know, and the times above allow for it. Saved on this device with this spot.</div>`)}</div></div>`;
   return h;
 }
 function planEventTitle(p){ return (p.calTitle || "").trim() || "Shoot: " + ((p.subject && p.subject.name) || p.loc.name); }
@@ -5107,7 +5114,7 @@ function renderPlan(app, tabsHtml){
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
   cap("time", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot<span class="hz-when" id="planHzWhen"></span></div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><button type="button" class="pt-open" data-pt="plan">📱 Point your phone</button><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
+  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot</div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><button type="button" class="pt-open" data-pt="plan">📱 Point your phone</button><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
   cap("hz", i0);
   i0 = html.length;
   cap("jump", i0);
@@ -5140,7 +5147,7 @@ function renderPlan(app, tabsHtml){
   html += checklistBtnHtml(p.loc, "planChk");
   cap("chk", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Share this plan</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}<button class="plan-seg-b" id="planPrint">🖨 Shoot card</button></div>${p.shareMsg ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}<div class="note">The link reopens this place${p.subject ? ', the subject pin' : ''} and date in AfterGlow on any phone. Nothing is stored on a server.</div><div class="note" style="margin-top:6px">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div></div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Share this plan</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}<button class="plan-seg-b" id="planPrint">🖨 Shoot card</button></div>${p.shareMsg ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}${planMore("sharehow", "About the link and shoot card", `<div class="note">The link reopens this place${p.subject ? ', the subject pin' : ''} and date in AfterGlow on any phone. Nothing is stored on a server.</div><div class="note" style="margin-top:6px">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
   if(!p.calMode) p.calMode = "evening";
@@ -5187,14 +5194,22 @@ function renderPlan(app, tabsHtml){
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
   const myPlans = loadPlans();
-  const plansInner = `<div class="note" style="margin-bottom:6px;">Keep this plan (place, date, time, Subject, height and things in the way) on this device, so you can open it again later.</div>
-    <input class="plan-name" id="planSaveName" maxlength="50" placeholder="Name this plan (optional)" aria-label="Name this plan" value="">
+  // 2.8.0l: the second line leaves out the place or date when the plan's name already says it
+  const planSub = x => {
+    const nm = String(x.name || "").toLowerCase(), has = v => v && nm.split(" · ").includes(String(v).toLowerCase()), a = [], day = x.date ? planDayLabel(x.date) : "";
+    if(x.place && !has(x.place) && !has(shortState(x.place))) a.push(shortState(x.place));
+    if(day && !has(day)) a.push(day);
+    if(day && x.date < planToday(null)) a.push("passed, opens on today");
+    const t = a.join(" · "); return t ? `<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span>` : "";
+  };
+  const plansInner = `<input class="plan-name" id="planSaveName" maxlength="50" placeholder="Name this plan (optional)" aria-label="Name this plan" value="">
     <div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planSaveBtn">💾 Save this plan</button></div>
     ${p.plansMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.plansMsg)}</div>` : ""}
-    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(shortState(x.place || ""))}${x.date ? " · " + esc(x.date >= planToday(null) ? planDayLabel(x.date) : planDayLabel(x.date) + " (passed, opens on today)") : ""}</span></button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No saved plans yet.</div>'}
+    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b>${planSub(x)}</button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No saved plans yet.</div>'}
     <div class="plan-name-lbl">Load a plan from a link</div>
     <input class="plan-name" id="planLoadLink" placeholder="Paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div>`;
+    <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div>
+    ${planMore("planshow", "What gets saved", `<div class="note">The place, date, time, Subject, height and things in the way. It stays on this device, so you can open it again later.</div>`)}`;
   html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, load, paste a link") + "</span>", plansInner, !!p.plansMsg);
   html += foldBody("tools", "Share, calendar &amp; print", (parts.share || "") + (parts.cal || ""), !!p.shareMsg);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
@@ -5437,7 +5452,6 @@ function renderPlan(app, tabsHtml){
     const clockF = $("planTimeF"); if(clockF) clockF.textContent = fmtZ(t, tz);
     const slF = $("planSliderF"); if(slF && +slF.value !== min) slF.value = min;
     const clock2 = $("planTime2"); if(clock2) clock2.textContent = fmtZ(t, tz);
-    const hw = $("planHzWhen"); if(hw) hw.textContent = dockDay + " · " + fmtZ(t, tz);
     const lbl = $("planReadLbl"); if(lbl) lbl.textContent = "At " + fmtZ(t, tz);
     const hzo = (() => { try{ return planHorizonInner(p, pl, tz, t, S, M, sun); }catch(e){ console.error("Horizon failed:", e); return null; } })();
     if(hzo){ const hz = $("planHz"); if(hz) hz.innerHTML = hzo.svg; const hf = $("planHzFace"); if(hf) hf.textContent = String(hzo.label).replace("FACING THE SUN", "Facing the Sun").replace(/^FACING (SUNRISE|SUNSET)/, (x, w) => "Facing " + w.toLowerCase()).replace(/^FACING/, "Facing"); }
