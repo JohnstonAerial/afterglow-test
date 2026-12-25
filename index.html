@@ -361,7 +361,7 @@ timesApply();
   .lt-bar{ position:relative; height:24px; }
   .lt-seg{ position:absolute; top:0; bottom:0; border-radius:5px; overflow:hidden; display:flex; align-items:center; padding:0 8px; font-size:11.5px; font-weight:600; white-space:nowrap; }
   .lt-g{ background:#d08a45; color:#2a1604; } .lt-b{ background:#5672c4; color:#fff; padding:0; justify-content:center; }
-  html.bigt .lt-bar .lt-b{ font-size:0.66rem; letter-spacing:-.01em; } @media (max-width:340px){ .lt-b{ color:transparent; } }   /* rem: not enlarged again, so "Blue" stays clear of the gold outline */
+  html.bigt .lt-bar .lt-b{ font-size:0.66rem !important; letter-spacing:-.01em; } @media (max-width:340px){ .lt-b{ color:transparent; } }   /* rem: not enlarged again, so "Blue" stays clear of the gold outline */
   .lt-best{ position:absolute; top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:6px; box-shadow:0 0 0 1px rgba(10,11,22,.55); }
   .lt-tick{ position:absolute; top:-4px; bottom:0; width:2px; margin-left:-1px; background:#fff; }
   .lt-now{ position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; box-sizing:border-box; }
