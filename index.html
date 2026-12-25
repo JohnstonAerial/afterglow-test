@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0zg -->
+<!-- Afterglow v2.8.1a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -968,7 +968,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0zg</div>
+    <div class="test-ver">🧪 TEST · v2.8.1a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3635,7 +3635,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0zg (test)";
+const RATE_VER = "2.8.1a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6093,11 +6093,16 @@ function describeAge(ms){
 function pickInitialView(daily, lat, lon, tz){
   // Sunrise/sunset are the place's clock times, so compare them with the place's "now" (same frame), not the viewer's.
   const now = tz ? frameN(new Date()) : new Date();
-  const morningBlue = blueHourBounds(daily.sunrise[0], daily.sunset[0], "morning", lat, lon);
+  // 2.8.1a: stay on the sunrise until morning golden hour is over (same 6° line as the card). It used to move on when blue hour ended, about 15 minutes before the sun was up.
+  const rise = new Date(daily.sunrise[0]), noon = new Date((rise.getTime() + new Date(daily.sunset[0]).getTime()) / 2);
+  let gEnd = (lat != null && lon != null) ? civilTwilight(rise, lat, lon, "dawn", 84) : null;
+  if(gEnd && gEnd < rise) gEnd = new Date(gEnd.getTime() + 864e5);   // the solver works in UTC days, so a morning that crosses midnight UTC comes back a day early
+  if(!gEnd) gEnd = addMinutes(daily.sunrise[0], 60);
+  if(gEnd > noon && noon > rise) gEnd = noon;   // far north in winter the sun may stay low all day: then the sunset takes over at midday
   const eveningBlue = blueHourBounds(daily.sunrise[0], daily.sunset[0], "evening", lat, lon);
-  // Still pre-dawn or in the morning blue hour -> stay on today's sunrise.
-  if(now < morningBlue.end) return { activeDay: 0, mode: "morning" };
-  // Past morning blue hour but not yet past evening blue hour -> today's sunset.
+  // Before sunrise, or still in morning golden hour -> today's sunrise.
+  if(now < gEnd) return { activeDay: 0, mode: "morning" };
+  // After that, until last light -> today's sunset.
   if(now < eveningBlue.end) return { activeDay: 0, mode: "evening" };
   // Evening blue hour has wrapped up -> jump to tomorrow's sunrise, if we have it.
   return { activeDay: daily.time.length > 1 ? 1 : 0, mode: "morning" };

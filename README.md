@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**Fixed in 2.8.1 (testing)**
+- **Today stays on the sunrise until morning golden hour is over.** When you opened the app or tapped **Now** in the last 15 minutes before sunrise, it had already moved on to that evening's sunset. Scoring unchanged.
+
 **2.8.0 (testing)**
 - **See the light at a glance.** Today's card now has a bar from golden hour to last light (or first light to the end of golden hour), with sunset or sunrise marked and best light outlined. During that time a dot shows where you are, and the line above says what is happening and what is next, like "Best light now, 3 min left". Tap the bar, or **All times**, for the full list.
 - **A short answer beside the score.** The full explanation is behind **Why, and what could change it**.
