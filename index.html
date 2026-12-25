@@ -1,4 +1,4 @@
-<!-- Afterglow v2.6.2b -->
+<!-- Afterglow v2.7.0a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,6 +37,11 @@
   var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", light ? "#f7f1e7" : "#1B1F3B");
   var cs = document.querySelector('meta[name="color-scheme"]'); if(cs) cs.setAttribute("content", light ? "only light" : "dark");
 })();
+// Times on Today (2.7.0a): which groups of rows the day's list shows. gb = golden and blue hour, best = best light, na = nautical and astronomical (off unless turned on). Hidden rows stay in the page, so the small i still lists every time.
+const TIMES_KEY = "ag_times", TIMES_DEF = { gb: 1, best: 1, na: 0 };
+function timesPrefs(){ const o = Object.assign({}, TIMES_DEF); try{ const v = JSON.parse(localStorage.getItem(TIMES_KEY)); if(v && typeof v === "object") Object.keys(o).forEach(k => { if(v[k] === 0 || v[k] === 1) o[k] = v[k]; }); }catch(e){} return o; }
+function timesApply(){ const o = timesPrefs(), c = document.documentElement.classList; Object.keys(o).forEach(k => c.toggle("t-no-" + k, !o[k])); }
+timesApply();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -131,6 +136,16 @@
   .tier .tr{ font-size:12px; color: var(--slate); }
   .tier .ts{ font-size:14px; margin-top:2px; }
   .tier .tw{ font-size:13px; color: var(--slate); margin-top:3px; }
+  html.t-no-gb .tl-row[data-help="golden"], html.t-no-gb .tl-row[data-help="blue"], html.t-no-best .tl-row[data-help="best"], html.t-no-na .tl-row[data-help="nautical"], html.t-no-na .tl-row[data-help="astro"]{ display:none; }   /* 2.7.0a */
+  .tl-more{ display:none; width:100%; min-height:40px; padding:8px 0; background:none; border:0; font:inherit; font-size:13px; color: rgba(245,230,211,0.78); text-align:left; cursor:pointer; }
+  .tl-more u{ text-underline-offset:2px; }
+  html.t-no-gb .tl-more, html.t-no-best .tl-more, html.t-no-na .tl-more{ display:block; }
+  .set-sub{ padding: 0 0 4px 12px; border-bottom:1px solid var(--line); }
+  .set-sub[hidden]{ display:none; }
+  .set-sub .set-row{ border-bottom:0; padding: 8px 0; }
+  .set-sub .set-k{ font-size:14px; min-width:0; }
+  .set-sub .set-seg{ flex:none; }
+  #timesLink[aria-expanded="true"] span{ transform: rotate(90deg); }
   .tl-row.tap{ cursor:pointer; }
   .tl-row.tap .score-info{ width:16px; height:16px; line-height:15px; font-size:10px; margin-left:5px; vertical-align:1px; }
   .tier-note{ font-size:12px; color: var(--slate); margin:10px 0 2px; }
@@ -845,7 +860,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.6.2b</div>
+    <div class="test-ver">🧪 TEST · v2.7.0a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -857,6 +872,13 @@
         <div class="set-row"><span class="set-k">Theme</span><div class="set-seg" role="group" aria-label="Theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
         <div class="set-row"><span class="set-k">Sky rating card</span><div class="set-seg" role="group" aria-label="Sky rating card"><button type="button" data-rate="show">Show</button><button type="button" data-rate="hide">Hide</button></div></div>
         <div class="set-cap">Show or hide the How was the sky? card on Today, for every sunrise and sunset.</div>
+        <button type="button" class="set-link" id="timesLink" aria-expanded="false" aria-controls="timesSub">Times on Today <span aria-hidden="true">›</span></button>
+        <div class="set-sub" id="timesSub" hidden>
+          <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div>
+          <div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div>
+          <div class="set-row"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div>
+          <div class="set-cap">Sunrise, sunset, first and last light and the scored time always show.</div>
+        </div>
         <button type="button" class="set-link" id="backupLink" aria-haspopup="dialog">Back up &amp; restore <span aria-hidden="true">›</span></button>
         <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
         <a class="set-link" id="whatsNewLink" href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener" aria-label="What’s new (opens the README in a new tab)">What’s new <span aria-hidden="true">›</span></a>
@@ -3442,7 +3464,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.6.2b (test)";
+const RATE_VER = "2.7.0a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3730,7 +3752,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         }
         rows.forEach((r, n) => r.n = n);
         rows.sort((a, b) => a.t - b.t || a.n - b.n);
-        const list = `<div class="time-list" data-anchor="times">${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.win ? ` data-ws="${r.win[0]}" data-we="${r.win[1]}"` : ""}${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}</div>`;
+        const list = `<div class="time-list" data-anchor="times">${rows.map(r => `<div class="tl-row${r.cls ? " " + r.cls : ""}"${r.win ? ` data-ws="${r.win[0]}" data-we="${r.win[1]}"` : ""}${r.help ? ` data-help="${r.help}" role="button" tabindex="0" aria-label="What ${r.k.toLowerCase()} means"` : ""}><div class="k">${r.k}${r.help ? '<i class="score-info" aria-hidden="true">i</i>' : ""}${r.sub ? `<small>${r.sub}</small>` : ""}</div><div class="v">${r.v}</div></div>`).join("")}<button type="button" class="tl-more" id="tlMore"><u>More times in Settings</u> <span aria-hidden="true">›</span></button></div>`;
         const w = windAtEvent(hourly, eventIso);
         // Daylight: today's sunrise to sunset, and how it changed from yesterday (the same solver for both days, so the difference is not thrown off by two sources).
         let dayTile = "";
@@ -6828,7 +6850,7 @@ function applyBigText(on){
 // ---------- One-time "New" bar after an update (2.5.19a) ----------
 // Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own. RELEASE RULES: (1) A fix release never changes NEW_ID, the bar text or the README 'What's new' section heading; only the version number and cache version change. (2) Put fix notes in a 'Fixed in x.y.z' list at the bottom of the existing What's new section, so the bar's link still lands on the feature story. (3) Change NEW_ID only for a new feature; if a device may not have seen the earlier news yet, the bar text names both, never just the latest.
 (function(){
-  const NEW_ID = "2.6.0", NEW_KEY = "ag_newseen";
+  const NEW_ID = "2.7.0", NEW_KEY = "ag_newseen";
   const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
   const base = help ? (help.getAttribute("href") || "").replace(/#.*$/, "") : "";
   const wl = document.getElementById("whatsNewLink"); if(wl && base) wl.href = base + "#whats-new";
@@ -6842,7 +6864,7 @@ function applyBigText(on){
   }
   const app = document.getElementById("app"); if(!app || !app.parentNode || !base) return;
   const bar = document.createElement("div"); bar.className = "newbar"; bar.setAttribute("role", "status");
-  bar.innerHTML = '<span><b>New in 2.6: Point your phone</b> \uD83D\uDCF1 Find the Sun or Moon, live or through your camera. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
+  bar.innerHTML = '<span><b>New in 2.7: Pick your times</b> \uD83C\uDF05 Choose what the list on Today shows. Nautical and astronomical are now off; turn them on in Settings. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
   bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
   app.parentNode.insertBefore(bar, app);
@@ -6857,7 +6879,7 @@ function applyBigText(on){
   const obstCount = o => Object.keys(o || {}).reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].length : 0), 0);
   const build = () => {
     const loc = jget("afterglow_loc", null);
-    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), spots: loadSpots(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY), ratehide: lsGet(RATE_OFF_KEY) === "1" ? "1" : "0" };
+    return { app: "afterglow", v: 1, saved: new Date().toISOString(), plans: loadPlans(), obst: jget(OBST_KEY, {}), loc: (loc && loc.name && loc.name !== MYLOC && loc.name !== "Current location") ? loc : null, recent: loadRecents(), spots: loadSpots(), units: lsGet(UNITS_KEY), theme: lsGet("ag_theme"), bigtext: lsGet(BIGTEXT_KEY), ratehide: lsGet(RATE_OFF_KEY) === "1" ? "1" : "0", times: timesPrefs() };
   };
   const toCode = o => PFX + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const fromText = t => {
@@ -6882,7 +6904,7 @@ function applyBigText(on){
   const say = (t, bad) => { const m = g("bkMsg"); m.textContent = t; m.style.color = bad ? "#e0775f" : ""; };
   const fresh = () => {
     const b = build(), np = b.plans.length, no = obstCount(b.obst);
-    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size, theme and the sky rating card setting. It stays on your device unless you copy or save it.";
+    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size, theme, the times shown on Today and the sky rating card setting. It stays on your device unless you copy or save it.";
     g("bkText").value = ""; say("");
   };
   // Back-up reminder, like the checklist's: shown after a plan or a thing in the way is saved, changed or removed; cleared by a finished backup or the X.
@@ -6983,6 +7005,7 @@ function applyBigText(on){
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
       if(o.ratehide === "1") localStorage.setItem(RATE_OFF_KEY, "1"); else if(o.ratehide === "0") localStorage.removeItem(RATE_OFF_KEY);   // 2.5.25e: the Sky rating card switch; a backup from before this has no such field and leaves it alone
+      if(o.times && typeof o.times === "object"){ const t = timesPrefs(); Object.keys(t).forEach(k => { if(o.times[k] === 0 || o.times[k] === 1) t[k] = o.times[k]; }); localStorage.setItem(TIMES_KEY, JSON.stringify(t)); }   // 2.7.0a
     }catch(e){}
     return { np, no };
   };
@@ -7023,6 +7046,8 @@ function applyBigText(on){
     const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true";
     panel.querySelectorAll("[data-bigtext]").forEach(b => { const on = (b.dataset.bigtext === "1") === big; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     panel.querySelectorAll("[data-rate]").forEach(b => { const on = (b.dataset.rate === "hide") === rateOff(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const tp = timesPrefs();
+    panel.querySelectorAll("[data-times]").forEach(b => { const on = String(tp[b.dataset.times]) === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     const th = document.documentElement.getAttribute("data-theme-pref") || "auto";
     panel.querySelectorAll("[data-th]").forEach(b => { const on = b.dataset.th === th; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   };
@@ -7036,6 +7061,12 @@ function applyBigText(on){
   panel.querySelectorAll("[data-bigtext]").forEach(b => b.addEventListener("click", () => { const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true"; if(big !== (b.dataset.bigtext === "1")) press(document.getElementById("textBtn")); sync(); }));
   panel.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => { try{ if(b.dataset.rate === "hide") localStorage.setItem(RATE_OFF_KEY, "1"); else localStorage.removeItem(RATE_OFF_KEY); }catch(e){} try{ rateSlot(); }catch(e){} sync(); }));
   panel.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => { const o = document.querySelector('.theme-opt[data-theme-pref="' + b.dataset.th + '"]'); if(o) press(o); sync(); }));
+  // 2.7.0a: Times on Today, folded until tapped
+  const tl = document.getElementById("timesLink"), ts = document.getElementById("timesSub");
+  const fold = on => { ts.hidden = !on; tl.setAttribute("aria-expanded", on ? "true" : "false"); };
+  tl.addEventListener("click", () => fold(ts.hidden));
+  panel.querySelectorAll("[data-times]").forEach(b => b.addEventListener("click", () => { const o = timesPrefs(); o[b.dataset.times] = +b.dataset.v; try{ localStorage.setItem(TIMES_KEY, JSON.stringify(o)); }catch(e){} timesApply(); sync(); }));
+  document.addEventListener("click", e => { const m = e.target.closest && e.target.closest("#tlMore"); if(!m) return; window.scrollTo(0, 0); fold(true); busy = true; open(true); setTimeout(() => { busy = false; }, 0); });
   document.addEventListener("click", () => { if(!busy && !panel.hidden) open(false); });
   document.addEventListener("keydown", e => { if(e.key === "Escape" && !panel.hidden){ open(false); btn.focus(); } });
 })();
