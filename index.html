@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0f -->
+<!-- Afterglow v2.8.0g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -922,7 +922,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0f</div>
+    <div class="test-ver">🧪 TEST · v2.8.0g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2824,13 +2824,13 @@ function computeMoonInfoPlace(dayStart, lat, lon, sunriseIso, sunsetIso){
   if(!m.nowPos){ m.atNoon = true; m.dayName = dayStart.toLocaleDateString([], { weekday:'long' }); }   // 2.5.7d: any day but today is the midday value, and says so
   return m;
 }
-// How high, in words a person can use outside: a fist held out at arm's length is about 10 degrees.
-function fistsText(alt){
-  if(alt < 3) return "right on the horizon";
-  const f = Math.round(alt / 5) / 2;
-  if(f < 0.75) return "about half a fist above the horizon";
-  const w = Math.floor(f) + (f % 1 ? "½" : "");
-  return `about ${w} ${f === 1 ? "fist" : "fists"} above the horizon`;
+// 2.8.0g: how high, in fists, and how to hold one. The 10 degrees is the width across the knuckles, so the fist has to be thumb up to measure height.
+function fistTip(m){
+  const how = "Hold your fist at arm's length with your thumb on top, like you're gripping a pole. Each fist is about 10°. Start at the horizon and stack them up.";
+  const N = m && m.nowPos; if(!N || !N.up) return how;
+  if(N.alt < 3) return "The Moon is right on the horizon now. " + how;
+  const f = Math.round(N.alt / 5) / 2, w = Math.floor(f), t = f < 0.75 ? "half a fist" : `${w}${f % 1 ? "½" : ""} ${f === 1 ? "fist" : "fists"}`;
+  return `The Moon is ${Math.round(N.alt)}° up now, about ${t}. ` + how;
 }
 // 2.5.9a: the Moon path card: the Moon's height across the day, with rise/set markers, night and golden-hour bands, and a dot for right now.
 function moonPathHTML(m){
@@ -2926,7 +2926,7 @@ function moonCardHTML(m){
   let now = "";
   if(m.nowPos){
     const N = m.nowPos;
-    if(N.up) now = `<div class="tm-row"><span>Right now <small>${compassDir(N.az)}</small></span><b>${Math.round(N.alt)}° up</b></div><div class="tm-note">${fistsText(N.alt).replace(/^./, c => c.toUpperCase())}.</div>`
+    if(N.up) now = `<div class="tm-row"><span>Right now <small>${compassDir(N.az)}</small></span><b>${Math.round(N.alt)}° up</b></div>`
       + (m.sunsetPos ? `<div class="tm-row"><span>At sunset <small>${compassDir(m.sunsetPos.az)}</small></span><b>${Math.round(m.sunsetPos.alt)}° up</b></div>` : "");
     else {
       let inTxt = "";
@@ -2940,9 +2940,9 @@ function moonCardHTML(m){
     <button type="button" class="pt-open" data-pt="today">📱 Point your phone</button>`;
 }
 // 2.8.0e: the how-to and small print for Timelapse & Moon, behind taps.
-function moonMoreHTML(){
+function moonMoreHTML(m){
   const fold = state.fold || {}, more = (key, label, txt) => `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${fold[key] ? "true" : "false"}">${label}</button><div class="tm-note" style="padding-bottom:8px" data-hero-body="${key}"${fold[key] ? "" : " hidden"}>${txt}</div>`;
-  return `<div class="sb-more" style="margin-top:14px">${more("mnfist", "Find the Moon with your fist", "A fist held at arm's length is about 10°. Start at the horizon in the direction shown and count fists up.")}${more("mnabout", "How exact are these times?", "Moonrise and moonset are calculated, not observed. They are usually within a few minutes, but can be off by up to 30 to 45 min when the Moon crosses the horizon at a shallow angle. The timelapse windows are a rough guide from cloud cover and high-altitude wind, not a guarantee.")}</div>`;
+  return `<div class="sb-more" style="margin-top:14px">${more("mnfist", "No compass? Use your fist", fistTip(m))}${more("mnabout", "How exact are these times?", "Moonrise and moonset are calculated, not observed. They are usually within a few minutes, but can be off by up to 30 to 45 min when the Moon crosses the horizon at a shallow angle. The timelapse windows are a rough guide from cloud cover and high-altitude wind, not a guarantee.")}</div>`;
 }
 
 /* ---------- Timelapse conditions ----------
@@ -3545,7 +3545,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0f (test)";
+const RATE_VER = "2.8.0g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3692,6 +3692,7 @@ function moonTick(){
     const m = computeMoonInfoPlace(parseLocalDate(daily.time[activeDay]), loc.lat, loc.lon, daily.sunrise[activeDay], daily.sunset[activeDay]);
     slot.innerHTML = moonCardHTML(m);
     const e = document.getElementById("moonEmoji"), ph = document.getElementById("moonPh"), pc = document.getElementById("moonPct");
+    const ft = document.querySelector('[data-hero-body="mnfist"]'); if(ft) ft.textContent = fistTip(m);
     if(e) e.textContent = m.emoji; if(ph) ph.textContent = m.phaseName; if(pc) pc.textContent = m.illumPct + "% lit";
   }catch(err){}
 }
@@ -3958,7 +3959,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
       const why = k === "clear" ? "clear sky, nothing to move" : k === "solid" ? "solid cloud, nothing to move" : k === "patchy" ? "patchy cloud, little movement" : "no good window";
       tlSum = ` · <span class="nw">Timelapse: ${why}</span>`; } }
   if(state.windPending) tlSum = ` · <span class="nw">Timelapse: checking wind…</span>`;
-  html += uiFold("moon", `<span>🎞 Timelapse &amp; <span id="moonEmoji">${moon.emoji}</span> Moon</span> <span class="sub"><span id="moonPh">${moon.phaseName}</span> · <span class="nw" id="moonPct">${moon.illumPct}% lit</span>${tlSum}</span>`, `${timelapseCardHTML(timelapse)}<div id="moonSlot">${moonCardHTML(moon)}</div>${moonMoreHTML()}`, "moonfold");
+  html += uiFold("moon", `<span>🎞 Timelapse &amp; <span id="moonEmoji">${moon.emoji}</span> Moon</span> <span class="sub"><span id="moonPh">${moon.phaseName}</span> · <span class="nw" id="moonPct">${moon.illumPct}% lit</span>${tlSum}</span>`, `${timelapseCardHTML(timelapse)}<div id="moonSlot">${moonCardHTML(moon)}</div>${moonMoreHTML(moon)}`, "moonfold");
 
   html += spotsFoldHtml();
   html += checklistBtnHtml(state.loc, "todayChk");
