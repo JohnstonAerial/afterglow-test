@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0y -->
+<!-- Afterglow v2.8.0z -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -962,7 +962,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0y</div>
+    <div class="test-ver">🧪 TEST · v2.8.0z</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3624,7 +3624,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0y (test)";
+const RATE_VER = "2.8.0z (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5201,7 +5201,7 @@ function renderPlan(app, tabsHtml){
   cap("chk", i0);
   i0 = html.length;
   // 2.8.0y: everything about links (copy, share, open) lives in My plans; this card is for the shoot itself
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height and what's in the way. It also has a <b>QR code</b>. Scan it with a phone's camera to open this plan, or share the card so others can open it too.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
   if(!p.calMode) p.calMode = "evening";
