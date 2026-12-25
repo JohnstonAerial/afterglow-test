@@ -1,4 +1,4 @@
-<!-- Afterglow v2.7.0c -->
+<!-- Afterglow v2.7.0d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -869,7 +869,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.7.0c</div>
+    <div class="test-ver">🧪 TEST · v2.7.0d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2197,6 +2197,11 @@ function swatchGradient(s, mode){
 function heroIsDark(s){ return s.score < 44; }
 
 /* ---------- Rendering ---------- */
+// 2.7.0d: "7:04–8:01 AM" when both ends share AM or PM, "11:00 AM–2:00 PM" when they do not; 24-hour clocks are left alone.
+function tRange(a, b, sep){
+  const re = /[\s\u00a0\u202f]*([ap]\.?\s?m\.?)$/i, x = re.exec(a), y = re.exec(b);
+  return (x && y && x[1].toLowerCase() === y[1].toLowerCase() ? a.slice(0, x.index) : a) + (sep || "–") + b;
+}
 function fmtTime(iso){
   const d = new Date(iso);
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -3030,7 +3035,7 @@ function timelapseTile(title, r, emptyMsg, sub, wide){
   if(timelapseSunsetOnly(r)) return box(`<div class="tl-big">Only at sunset</div><div class="tl-time">${fmt(r.bestRun.points[0].time)}</div><div class="tl-sub">the daylight clouds only work right as the Sun sets</div>`);
   if(r.bestRun && r.bestRun.avg >= 45){
     const pts = r.bestRun.points, start = pts[0].time, end = pts[pts.length - 1].time;
-    const when = pts.length === 1 || fmt(start) === fmt(end) ? fmt(start) : fmt(start) + "–" + fmt(end);
+    const when = pts.length === 1 || fmt(start) === fmt(end) ? fmt(start) : tRange(fmt(start), fmt(end));
     return box(`<div class="tl-big">${timelapseLabel(Math.round(r.bestRun.avg))}</div><div class="tl-time">${when}</div><div class="tl-sub">${sub || "best window"}</div>`);
   }
   return msgBox(timelapseNoWindowMsg(timelapseNoWindowKind(r), r.trimmed));
@@ -3054,7 +3059,7 @@ function timelapseCardHTML(result){
     const ks = timelapseNoWindowKind(result.sun), km = timelapseNoWindowKind(result.moon);
     if(ks && ks === km) return `<div class="tl-tiles" style="grid-template-columns:1fr;"><div class="tl-tile"><div class="tl-lab">Daytime clouds and the Moon</div><div class="tl-msg">${timelapseNoWindowMsg(ks, (result.sun && result.sun.trimmed) || (result.moon && result.moon.trimmed))}</div></div></div>`;
     if(same) return `<div class="tl-tiles" style="grid-template-columns:1fr;">${timelapseTile("Sun and Moon both up", result.sun, "", "best window", true)}</div>`;
-    const moonSub = result.moon && result.moon.win ? `Moon up<br><span style="white-space:nowrap;">${fmt(frameN(result.moon.win.start)).replace(/\s/g, "")}–${fmt(frameN(result.moon.win.end)).replace(/\s/g, "")}</span>` : "";
+    const moonSub = result.moon && result.moon.win ? `Moon up<br><span style="white-space:nowrap;">${tRange(fmt(frameN(result.moon.win.start)).replace(/\s/g, ""), fmt(frameN(result.moon.win.end)).replace(/\s/g, ""))}</span>` : "";
     return `<div class="tl-tiles">${timelapseTile("Daytime cloud timelapse", result.sun, "No daylight forecast hours.")}${timelapseTile("Cloud over the Moon", result.moon, "The Moon isn't up during forecast hours today.", moonSub)}</div>`;
   })();
   return `<div class="card" style="grid-column: 1 / -1;">
@@ -3473,7 +3478,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.7.0c (test)";
+const RATE_VER = "2.7.0d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3719,7 +3724,7 @@ function renderToday(app, tabsHtml){
   html += `<div class="upd-row"><span id="updTime">${state.updatedAt ? "Updated " + new Date(state.updatedAt).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : ""}</span><button class="upd-btn" id="updBtn" aria-label="Refresh the forecast">↻ Refresh</button></div>`;
   html += tzNoteHtml();
 
-  const bestLight = s.score >= 26 ? (() => { const e = new Date(eventIso).getTime(), m = 60000; return mode === "evening" ? fmt(new Date(e + 15*m)) + "–" + fmt(new Date(e + 20*m)) : fmt(new Date(e - 20*m)) + "–" + fmt(new Date(e - 15*m)); })() : "";
+  const bestLight = s.score >= 26 ? (() => { const e = new Date(eventIso).getTime(), m = 60000; return mode === "evening" ? tRange(fmt(new Date(e + 15*m)), fmt(new Date(e + 20*m))) : tRange(fmt(new Date(e - 20*m)), fmt(new Date(e - 15*m))); })() : "";
 const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best light</div><div class="v">${bestLight}</div></div>` : "";
   html += `<div class="hero">
     <div class="hero-swatch" style="background:${gradient}"></div>
@@ -3741,11 +3746,11 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         const rows = [];
         const add = (t, k, v, cls, sub, help, win) => { if(t != null && v) rows.push({ t: ms(t), k, v, cls: cls || "", sub: sub || "", help: help || "", win: win || null }); };
         if(evening){
-          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
+          add(goldenStart, "Golden hour", tRange(fmt(goldenStart), fmt(goldenEnd)), "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
           add(eventIso, "Sunset", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
-          if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`, "tap", "", "best", [ev + 15*min, ev + 20*min]);
+          if(s.score >= 26) add(ev + 15*min, "Best light", tRange(fmt(new Date(ev + 15*min)), fmt(new Date(ev + 20*min))), "tap", "", "best", [ev + 15*min, ev + 20*min]);
           add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow tap", "", "glow");
-          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
+          add(blueStart, "Blue hour", tRange(fmt(blueStart), fmt(blueEnd)), "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
           if(astroTwilight) add(astroTwilight, astroLabel, fmt(astroTwilight), "tap", "", "astro");
@@ -3753,10 +3758,10 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
           if(astroTwilight) add(astroTwilight, astroLabel, fmt(astroTwilight), "tap", "", "astro");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
-          add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
-          if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`, "tap", "", "best", [ev - 20*min, ev - 15*min]);
+          add(blueStart, "Blue hour", tRange(fmt(blueStart), fmt(blueEnd)), "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
+          if(s.score >= 26) add(ev - 20*min, "Best light", tRange(fmt(new Date(ev - 20*min)), fmt(new Date(ev - 15*min))), "tap", "", "best", [ev - 20*min, ev - 15*min]);
           add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow tap", "", "glow");
-          add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
+          add(goldenStart, "Golden hour", tRange(fmt(goldenStart), fmt(goldenEnd)), "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
           add(eventIso, "Sunrise", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
         }
         rows.forEach((r, n) => r.n = n);
@@ -4248,10 +4253,10 @@ function planPrintHtml(p, pl, qr){
   const row = (a, b) => `<div class="pr-row"><span>${a}</span><b>${b}</b></div>`;
   const az = (d, a) => d ? ft(d) + " · " + Math.round(a) + "° " + compassDir(a) : null;
   let light = "";
-  if(w) light += row("Shoot window", ft(w.start) + " – " + ft(w.end));
-  if(sun.gEve && sun.set) light += row("Golden hour PM", ft(sun.gEve) + " – " + ft(sun.set));
+  if(w) light += row("Shoot window", tRange(ft(w.start), ft(w.end), " – "));
+  if(sun.gEve && sun.set) light += row("Golden hour PM", tRange(ft(sun.gEve), ft(sun.set), " – "));
   if(sun.set) light += row("Sunset", az(sun.set, sun.setAz));
-  if(sun.gMorn && sun.rise) light += row("Golden hour AM", ft(sun.rise) + " – " + ft(sun.gMorn));
+  if(sun.gMorn && sun.rise) light += row("Golden hour AM", tRange(ft(sun.rise), ft(sun.gMorn), " – "));
   if(sun.rise) light += row("Sunrise", az(sun.rise, sun.riseAz));
   if(moon.moonrise) light += row("Moonrise", ft(moon.moonrise) + " · " + Math.round(moon.moonriseAz) + "°");
   if(moon.moonset) light += row("Moonset", ft(moon.moonset) + " · " + Math.round(moon.moonsetAz) + "°");
@@ -4499,7 +4504,7 @@ function planShootLines(p, pl, mode, w){
   const { sun, moon } = pl, tz = p.loc.tz, ft = d => fmtZ(d, tz);
   const L = [], custom = mode === "custom"; mode = calEffMode(pl, mode, w);
   if((p.calNotes || "").trim()){ L.push(p.calNotes.trim().slice(0, 600)); L.push(""); }
-  L.push((custom ? "Shoot" : mode === "morning" ? "Sunrise shoot" : "Sunset shoot") + " window: " + ft(w.start) + " to " + ft(w.end) + (tz ? " (" + tz + ")" : ""));
+  L.push((custom ? "Shoot" : mode === "morning" ? "Sunrise shoot" : "Sunset shoot") + " window: " + tRange(ft(w.start), ft(w.end), " to ") + (tz ? " (" + tz + ")" : ""));
   if(sun.gMorn && sun.rise) L.push("Golden hour AM: " + ft(sun.rise) + " to " + ft(sun.gMorn));
   if(sun.gEve && sun.set) L.push("Golden hour PM: " + ft(sun.gEve) + " to " + ft(sun.set));
   if(sun.rise) L.push("Sunrise " + ft(sun.rise) + " at " + Math.round(sun.riseAz) + "° " + compassDir(sun.riseAz));
@@ -4975,7 +4980,7 @@ function renderPlan(app, tabsHtml){
       ? `<div class="cal-row"><select class="plan-name cal-sel" id="calOffH" aria-label="Hours">${hrOpts}</select><select class="plan-name cal-sel" id="calOffM" aria-label="Minutes">${mnOpts}</select><select class="plan-name cal-sel" id="calDir" aria-label="Before or after"><option value="before"${cc.dir === "before" ? " selected" : ""}>before</option><option value="after"${cc.dir === "after" ? " selected" : ""}>after</option></select></div><div class="cal-row"><select class="plan-name cal-sel" id="calAnchor" aria-label="Light event">${CAL_ANCHORS.map(selA).join("")}</select></div>`
       : `<input type="time" class="plan-name" id="calClock" value="${esc(cc.clock)}" aria-label="Start time" style="margin-bottom:8px;">`}<div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="calUseBar" data-bar="${barClock}">⏱ Use the time on the bar</button></div><div class="label" style="margin:6px 0;">Length</div><div class="plan-seg" style="margin-bottom:8px;">${lenChip(60)}${lenChip(120)}${lenChip(180)}<button class="plan-seg-b ${cc.lenKind === "sunset" ? "on" : ""}" data-callen="sunset">Until sunset</button></div><div class="cal-row"><span class="cal-t">Or type:</span><input type="number" class="plan-name cal-num" id="calLenH" min="0" max="12" value="${Math.floor(cc.lenMin / 60)}" aria-label="Hours long"><span class="cal-t">hr</span><input type="number" class="plan-name cal-num" id="calLenM" min="0" max="59" value="${cc.lenMin % 60}" aria-label="Minutes long"><span class="cal-t">min</span></div>` : "";
   const calWords = p.calMode === "custom" ? planCustomText(pl, p, tz) : "an hour before golden hour through " + (p.calMode === "morning" ? "the end of golden hour." : "sunset.");
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Add to calendar</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b ${p.calMode === "evening" ? "on" : ""}" data-cal="evening">Sunset shoot</button><button class="plan-seg-b ${p.calMode === "morning" ? "on" : ""}" data-cal="morning">Sunrise shoot</button><button class="plan-seg-b ${p.calMode === "custom" ? "on" : ""}" data-cal="custom">Custom</button></div><input class="plan-name" id="planCalTitle" value="${esc(p.calTitle || "")}" maxlength="80" placeholder="${esc(planEventTitle({ loc: p.loc, subject: p.subject }))}" aria-label="Event title">${customUi}<textarea class="plan-name" id="planCalNotes" rows="3" maxlength="600" placeholder="Your notes (optional): gear, who is coming, a reminder" aria-label="Your notes" style="resize:vertical;">${esc(p.calNotes || "")}</textarea>${cw && !cw.bad ? `<div class="note" style="margin-bottom:8px">${planDayLabel(p.date)}, ${fmtZ(cw.start, tz)} to ${fmtZ(cw.end, tz)}: ${calWords}</div><div class="plan-seg" style="margin:0;"><button class="plan-seg-b" id="planIcs">📅 Add to calendar</button><button class="plan-seg-b" id="planGcal">Google Calendar</button></div>` : cw && cw.bad ? `<div class="note">That ends before it starts. Try a longer length or an earlier start.</div>` : `<div class="note">${p.calMode === "custom" ? "That light event doesn't happen on this date here (the Moon doesn't always rise or set each day), so there's no window to add." : "The Sun doesn't " + (p.calMode === "morning" ? "rise" : "set") + " on this date here, so there's no window to add."}</div>`}</div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Add to calendar</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b ${p.calMode === "evening" ? "on" : ""}" data-cal="evening">Sunset shoot</button><button class="plan-seg-b ${p.calMode === "morning" ? "on" : ""}" data-cal="morning">Sunrise shoot</button><button class="plan-seg-b ${p.calMode === "custom" ? "on" : ""}" data-cal="custom">Custom</button></div><input class="plan-name" id="planCalTitle" value="${esc(p.calTitle || "")}" maxlength="80" placeholder="${esc(planEventTitle({ loc: p.loc, subject: p.subject }))}" aria-label="Event title">${customUi}<textarea class="plan-name" id="planCalNotes" rows="3" maxlength="600" placeholder="Your notes (optional): gear, who is coming, a reminder" aria-label="Your notes" style="resize:vertical;">${esc(p.calNotes || "")}</textarea>${cw && !cw.bad ? `<div class="note" style="margin-bottom:8px">${planDayLabel(p.date)}, ${tRange(fmtZ(cw.start, tz), fmtZ(cw.end, tz), " to ")}: ${calWords}</div><div class="plan-seg" style="margin:0;"><button class="plan-seg-b" id="planIcs">📅 Add to calendar</button><button class="plan-seg-b" id="planGcal">Google Calendar</button></div>` : cw && cw.bad ? `<div class="note">That ends before it starts. Try a longer length or an earlier start.</div>` : `<div class="note">${p.calMode === "custom" ? "That light event doesn't happen on this date here (the Moon doesn't always rise or set each day), so there's no window to add." : "The Sun doesn't " + (p.calMode === "morning" ? "rise" : "set") + " on this date here, so there's no window to add."}</div>`}</div>`;
   cap("cal", i0);
   i0 = html.length;
 
