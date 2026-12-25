@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0r -->
+<!-- Afterglow v2.8.0s -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -260,6 +260,10 @@ timesApply();
   html.map-full .map-wrap.full{ visibility:visible; box-shadow: 0 0 0 200px var(--ink); }
   .map-wrap.full .map-fs-panel{ display:block; position:absolute; left:0; right:0; bottom:0; z-index:1002; padding:8px 14px calc(8px + env(safe-area-inset-bottom, 0px)); background:rgba(20,23,44,0.94); border-top:1px solid var(--line); }
   .map-fs-panel .map-fs-tap{ display:flex; align-items:center; gap:6px; margin:0 0 6px; }
+  /* 2.8.0s: in a very narrow window the label goes above, so both buttons stay whole */
+  .map-fs-tap .plan-seg-b, .plan-tap-row .plan-seg-b, .map-fs-tap .plan-seg-l{ white-space:nowrap; flex:0 0 auto; }
+  .map-fs-panel .map-fs-tap{ flex-wrap:wrap; }
+  @media (max-width:345px){ .map-fs-tap .plan-seg-l, .plan-tap-row .plan-seg-l{ flex:0 0 100%; } }
   .map-fs-panel .plan-seg-l{ font-size:12px; color:var(--slate); margin-right:2px; }
   .map-fs-panel .plan-range{ margin:2px 0 4px; height:40px; width:100%; }
   .map-fs-jumps{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
@@ -878,6 +882,10 @@ timesApply();
   html[data-theme="light"] .day-dock .day-step{ background: transparent; }
   html[data-theme="light"] .plan-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
   html[data-theme="light"] .plan-date{ color-scheme: only light; }
+  /* 2.8.0s: at every size. Settings scrolls inside itself when the screen is short, with Done always in view */
+  .set-panel{ max-height:calc(100vh - 126px); max-height:calc(100dvh - 126px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y:auto; overscroll-behavior:contain; }
+  .set-panel .set-done{ position:sticky; bottom:6px; margin-top:20px; background:var(--panel); z-index:1; box-shadow:0 0 0 8px var(--panel); }
+  .set-panel .set-done::before{ content:""; position:absolute; left:-8px; right:-8px; top:-34px; height:26px; background:linear-gradient(transparent, var(--panel)); pointer-events:none; }
   /* 2.8.0q: tablets and computers */
   @media (min-width:721px){
     /* the pinned day and time bars run the full width of the screen, as they do on a phone, instead of ending in mid-air */
@@ -886,10 +894,6 @@ timesApply();
     .day-dock::before, .plan-dock::before{ content:""; position:absolute; z-index:-1; top:0; bottom:-1px; left:calc(50% - 50vw); width:100vw; background:inherit; border-bottom:1px solid var(--line); box-shadow:0 2px 16px rgba(0,0,0,0.4); }
     html[data-theme="light"] .day-dock::before, html[data-theme="light"] .plan-dock::before{ box-shadow:0 2px 14px rgba(30,35,70,0.16); }
     .map-wrap:not(.full){ height:clamp(300px, 42vh, 420px); }
-    /* Settings scrolls inside itself when the screen is short, with Done always in view */
-    .set-panel{ max-height:calc(100vh - 126px); max-height:calc(100dvh - 126px - env(safe-area-inset-top, 0px)); overflow-y:auto; overscroll-behavior:contain; }
-    .set-panel .set-done{ position:sticky; bottom:6px; margin-top:20px; background:var(--panel); z-index:1; box-shadow:0 0 0 8px var(--panel); }
-    .set-panel .set-done::before{ content:""; position:absolute; left:-8px; right:-8px; top:-34px; height:26px; background:linear-gradient(transparent, var(--panel)); pointer-events:none; }
   }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
@@ -947,7 +951,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0r</div>
+    <div class="test-ver">🧪 TEST · v2.8.0s</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3600,7 +3604,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0r (test)";
+const RATE_VER = "2.8.0s (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5379,7 +5383,7 @@ function renderPlan(app, tabsHtml){
       const layout = () => {
         const sz = map.getSize(), W = sz.x, H = sz.y, mx = 46, my = 16, fsp = map.getContainer().parentNode.querySelector(".map-fs-panel"), crd = map.getContainer().querySelector(".leaflet-control-attribution"), myb = fsp && fsp.offsetHeight ? fsp.offsetHeight + (crd && crd.offsetHeight || 17) + 25 : 30;   // in full screen the time panel and map credit cover the bottom of the map: keep labels above them
         if(fsp && fsp.offsetHeight) map.getContainer().parentNode.style.setProperty("--fsp", fsp.offsetHeight + "px");
-        const R = Math.max(38, Math.min(120, Math.round(Math.min(W, H) * 0.3)));
+        const R = Math.max(38, Math.min(120, Math.round(Math.min(W, H) * 0.3), p.full && W < 345 ? Math.round((W - 132) / 2 - 20) : 120));   // 2.8.0s: very narrow window: fit between the two columns of buttons
         if(R !== ringR){
           ringR = R;
           const S2 = 2 * R + 44;
@@ -5478,6 +5482,10 @@ function renderPlan(app, tabsHtml){
       };
       mapLayout = layout;
       map.on("move zoom resize rotate", layout);
+      // 2.8.0s: when the window changes size, the time panel can get taller or shorter; keep the same spot in the middle of the part you can see
+      let pnH = p.full && fsH();
+      function fsH(){ const e = mapEl.parentNode && mapEl.parentNode.querySelector(".map-fs-panel"); return e ? e.offsetHeight : 0; }
+      map.on("resize", () => { if(!p.full) return; const h = fsH(); if(pnH && h && h !== pnH) map.panBy([0, Math.round((h - pnH) / 2)], { animate: false }); pnH = h || pnH; });
       if(map.setBearing){
         // after the map has been turned, a pin dragged straight away jumped (the drag handler keeps old numbers), so re-arm the draggable pin once the turning settles
         let rt = null;
