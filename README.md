@@ -25,7 +25,8 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.6.2 (testing)**
-- **Point your phone says when the Sun or Moon isn’t up.** The camera view shows “The Moon isn’t up yet” with the time and direction it rises, and a **Show me at moonrise** button that moves the time bar there so you can line up a shot early. If it has already set, it says when it rises again. The pointer shows the same message. Scoring unchanged.
+- **Point your phone says when the Sun or Moon isn’t up.** The camera view shows “The Moon isn’t up yet” with the time and direction it rises, and a **Show me at moonrise** button that moves the time bar there so you can line up a shot early. If it has already set, it says when it rises again. The pointer shows the same message.
+- **One unbroken path in the camera view.** The dashed line now follows the Sun or Moon from rise to set, instead of midnight to midnight. Before, the Moon’s line had a gap, and “12am” in the evening was last night’s spot. Scoring unchanged.
 
 **Fixed in 2.6.1**
 - **Change location on a phone.** In the Home Screen app, with the keyboard open, **My location** could sit under the clock and battery where you could not tap it. The window now stays below them. Scoring unchanged.

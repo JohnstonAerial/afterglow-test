@@ -1,4 +1,4 @@
-<!-- Afterglow v2.6.2a -->
+<!-- Afterglow v2.6.2b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -845,7 +845,7 @@
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.6.2a</div>
+    <div class="test-ver">🧪 TEST · v2.6.2b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3442,7 +3442,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.6.2a (test)";
+const RATE_VER = "2.6.2b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6096,17 +6096,40 @@ function arDayStart(date){
 }
 function arWhen(){ return PT.at ? new Date(PT.at) : new Date(); }
 function arBodyObj(){ return AR.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun; }
+// 2.6.2b: the trip across the sky (rise to set) the Sun or Moon is on at this time, or its next one if it is down. null if it does not both rise and set within a few days (far north or south).
+// vf..vt = the span of times that belong to this trip: from the set before it to its own set.
+function arTrip(body, when){
+  try{
+    const obs = new Astronomy.Observer(PT.lat, PT.lon, 0), MIN = 60000, DAY = 86400000, from = new Date(when.getTime() + MIN);
+    const find = (dir, t) => { const x = Astronomy.SearchRiseSet(body, obs, dir, t, 3); return x ? x.date : null; };
+    const lastBefore = (dir, t) => { let best = null, x = find(dir, new Date(t.getTime() - 2.2 * DAY)); while(x && x <= t){ best = x; x = find(dir, new Date(x.getTime() + 10 * MIN)); } return best; };
+    const s = find(-1, from), r = find(+1, from);
+    if(!s || !r) return null;
+    const up = s < r, rise = up ? lastBefore(+1, from) : r, set = up ? s : find(-1, new Date(r.getTime() + 10 * MIN));
+    if(!rise || !set || set - rise > 1.5 * DAY) return null;
+    const ps = lastBefore(-1, rise);
+    return { rise, set, vf: ps ? ps.getTime() - MIN : (up ? rise.getTime() - MIN : when.getTime()), vt: set.getTime() - MIN };
+  }catch(e){ return null; }
+}
 function arBuildPath(){
-  const when = arWhen(), d0 = arDayStart(when), key = [AR.body, d0.getTime(), PT.lat.toFixed(3), PT.lon.toFixed(3)].join("|");
-  if(AR.pathKey === key) return;
+  const when = arWhen(), d0 = arDayStart(when), key = [AR.body, d0.getTime(), PT.lat.toFixed(3), PT.lon.toFixed(3)].join("|"), w = when.getTime();
+  if(AR.pathKey === key && !(AR.path && AR.path.trip && (w < AR.path.trip.vf || w >= AR.path.trip.vt))) return;
   AR.pathKey = key;
+  const trip = arTrip(arBodyObj(), when);
   const pts = [], hrs = [];
-  for(let m = 0; m <= 1440; m += 10){
+  if(trip){   // one unbroken line from rise to set, so an hour after midnight is the coming one and not last night's
+    const put = t => { const h = bodyHorizontal(arBodyObj(), t, PT.lat, PT.lon); pts.push({ az: h.az, alt: h.alt, t }); };
+    for(let t = trip.rise.getTime(); t < trip.set.getTime(); t += 600000) put(new Date(t));
+    put(trip.set);
+    for(let k = Math.ceil((trip.rise - d0) / 3600000); d0.getTime() + k * 3600000 <= trip.set.getTime(); k++){
+      const t = new Date(d0.getTime() + k * 3600000), h = bodyHorizontal(arBodyObj(), t, PT.lat, PT.lon); hrs.push({ az: h.az, alt: h.alt, t });
+    }
+  } else for(let m = 0; m <= 1440; m += 10){
     const t = new Date(d0.getTime() + m * 60000), h = bodyHorizontal(arBodyObj(), t, PT.lat, PT.lon);
     pts.push({ az: h.az, alt: h.alt, t });
     if(m % 60 === 0 && h.alt > -1 && m < 1440) hrs.push({ az: h.az, alt: h.alt, t });
   }
-  AR.path = { pts, hrs, d0 };
+  AR.path = { pts, hrs, d0, trip };
   // the time bar's colours: the Sun's height through the day
   const stops = [];
   for(let m = 0; m <= 1440; m += 30){
