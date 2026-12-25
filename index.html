@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0z -->
+<!-- Afterglow v2.8.0za -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -757,7 +757,10 @@ timesApply();
   .day-dock .dd-date{ flex:1; min-width:0; text-align:center; background:none; border:0; color: var(--sand); font:inherit; font-size:16px; font-weight:600; padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; }
   .day-dock .dd-date .wd-l{ display:none; }
   @media (min-width: 600px){ .day-dock .dd-date .wd-s{ display:none; } .day-dock .dd-date .wd-l{ display:inline; } }
-  .day-dock .dd-date.home{ cursor:pointer; text-decoration: underline dotted; text-underline-offset:4px; }
+  .day-dock .dd-date.home{ cursor:pointer; }
+  /* 2.8.0za: Now, as on Plan: back to the next sunrise or sunset. Only there when you are looking at something else. */
+  .dd-now{ flex:none; height:38px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--slate); font-family:inherit; font-size:14px; cursor:pointer; }
+  @media (max-width:345px){ .day-dock .dd-top{ gap:4px; } .dd-now{ padding:0 9px; } .day-dock .dd-date{ padding:6px 0; } }
   .day-dock .toggle-row{ margin: 7px 0 0; }
   .day-dock .toggle-btn{ padding: 8px; }
   .ag-day{ flex-direction:column; align-items:flex-start; justify-content:center; line-height:1.15; }
@@ -962,7 +965,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0z</div>
+    <div class="test-ver">🧪 TEST · v2.8.0za</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3624,7 +3627,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0z (test)";
+const RATE_VER = "2.8.0za (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3901,7 +3904,9 @@ function renderToday(app, tabsHtml){
     const dObj = parseLocalDate(daily.time[activeDay]);
     const dLbl = activeDay === 0 ? "Today, " + dObj.toLocaleDateString([], { month:"short", day:"numeric" }) : (() => { const md = dObj.toLocaleDateString([], { month:"short", day:"numeric" }); return `<span class="wd-s">${dObj.toLocaleDateString([], { weekday:"short" })}</span><span class="wd-l">${dObj.toLocaleDateString([], { weekday:"long" })}</span>, ${md}`; })();   // 2.5.15a: full weekday name on wide screens (CSS)
     const lastDay = Math.min(9, daily.time.length - 1);
-    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><button class="dd-date${activeDay > 0 ? " home" : ""}" id="barDate"${activeDay > 0 ? ' aria-label="Back to today"' : ""}>${dLbl}</button><button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
+    const nx = pickInitialView(daily, state.loc.lat, state.loc.lon, state.tz), away = nx.activeDay !== activeDay || nx.mode !== mode;
+    const nxLbl = `Go to the next ${nx.mode === "evening" ? "sunset" : "sunrise"}`;
+    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><button class="dd-date${away ? " home" : ""}" id="barDate">${dLbl}</button>${away ? `<button class="dd-now" id="barNow" aria-label="${nxLbl}" title="${nxLbl}">Now</button>` : ""}<button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
     <div class="toggle-row">
       <button class="toggle-btn ${mode==='morning'?'active':''}" data-mode="morning">Sunrise</button>
       <button class="toggle-btn ${mode==='evening'?'active':''}" data-mode="evening">Sunset</button>
@@ -4053,9 +4058,13 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   }));
   // 2.5.13b: the day arrows and tap-the-date-for-today keep your scroll position, so you can step through days while reading Sky breakdown or Moon.
   const stepDay = (d) => { const nd = state.activeDay + d; if(nd < 0 || nd > Math.min(9, state.daily.time.length - 1)) return; keepPlace(() => { state.activeDay = nd; render(); }); };
-  const goHome = () => { if(state.activeDay === 0) return; keepPlace(() => { state.activeDay = 0; render(); }); };
+  const goHome = () => {   // 2.8.0za: to the next event, not just to today (a sunrise that has passed is not "now")
+    const v = pickInitialView(state.daily, state.loc.lat, state.loc.lon, state.tz);
+    if(v.activeDay === state.activeDay && v.mode === state.mode) return;
+    keepPlace(() => { state.activeDay = v.activeDay; state.mode = v.mode; render(); });
+  };
   [["barPrev", -1], ["barNext", 1]].forEach(([id, d]) => { const b = $(id); if(b) b.addEventListener("click", () => stepDay(d)); });
-  { const b = $("barDate"); if(b) b.addEventListener("click", goHome); }
+  ["barDate", "barNow"].forEach(id => { const b = $(id); if(b) b.addEventListener("click", goHome); });
   bindFolds();
   const staleBtn = $("staleRetry");
   if(staleBtn) staleBtn.addEventListener("click", () => boot(state.loc, true));
