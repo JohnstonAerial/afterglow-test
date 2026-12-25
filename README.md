@@ -32,6 +32,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Reality check matches.** The same two headings as Sky breakdown, with forecast, airports and satellite as bars, so you can see whether they agree. Gold marks only a reading that disagrees. The airport list, the satellite by distance and the explanation open with a tap.
 - **Timelapse & Moon is one plain card.** Timelapse windows come first, then where the Moon is, its times and its path. The labels on the path no longer sit on the curve. The fist tip now says how to hold your fist (thumb on top), and it and the notes on accuracy open with a tap.
 - **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
+- **Outlook matches.** Plain lettering and even numbers, a **Best** tag on the best one of the next 7 days, and every Flat or Fair day now has a reason.
 - **State names match.** Places saved a while ago now read "Asheville, NC", like new ones, instead of "Asheville, North Carolina".
 - **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
 - **Fixed:** with a pop-up open, a swipe near the edge could move the page behind it and leave the pop-up stuck. The page now stays still while a pop-up is open, and **Close** is always in view on the longer ones.
