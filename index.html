@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0x -->
+<!-- Afterglow v2.8.0y -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -365,6 +365,7 @@ timesApply();
   .tm-note.mp-key{ display:flex; flex-wrap:wrap; gap:2px 16px; font-size:12px; } .mp-key span{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .mp-key svg{ flex:none; }
   .plan-saved-open{ color:var(--sand) !important; font-weight:600; }
   @media (max-width:480px){ .plan-saved{ flex-wrap:wrap; gap:6px 8px; } .plan-saved-go{ flex:1 1 100%; } .plan-saved .plan-saved-x{ flex:1 1 0; min-height:38px; } }
+  .plan-link-sec{ border-top:1px solid var(--line); margin-top:14px; padding-top:12px; } .plan-fold .plan-link-sec .label{ font-size:14px; font-weight:600; color:var(--sand); margin-bottom:8px; }
   .plan-more{ color:var(--slate); }   /* 2.8.0l: "tap to read" lines on Plan */
   .hero-btn::after{ content:"▾"; transition: transform .15s; }
   .hero-btn[aria-expanded="true"]::after{ transform: rotate(180deg); }
@@ -961,7 +962,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0x</div>
+    <div class="test-ver">🧪 TEST · v2.8.0y</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3623,7 +3624,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0x (test)";
+const RATE_VER = "2.8.0y (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5199,7 +5200,8 @@ function renderPlan(app, tabsHtml){
   html += checklistBtnHtml(p.loc, "planChk");
   cap("chk", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Share this plan</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}<button class="plan-seg-b" id="planPrint">🖨 Shoot card</button></div>${p.shareMsg ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}${planMore("sharehow", "About the link and shoot card", `<div class="note">The link reopens this place${p.subject ? ', the subject pin' : ''} and date in Afterglow on any phone or tablet. Nothing is stored on a server.</div><div class="note" style="margin-top:6px">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
+  // 2.8.0y: everything about links (copy, share, open) lives in My plans; this card is for the shoot itself
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
   if(!p.calMode) p.calMode = "evening";
@@ -5257,13 +5259,15 @@ function renderPlan(app, tabsHtml){
   const plansInner = `<input class="plan-name" id="planSaveName" maxlength="50" placeholder="Name this plan (optional)" aria-label="Name this plan" value="">
     <div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planSaveBtn">💾 Save this plan</button></div>
     ${p.plansMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.plansMsg)}</div>` : ""}
-    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b>${planSub(x)}</button><button class="plan-saved-x plan-saved-open" data-plan-load="${esc(x.id)}" aria-label="Open ${esc(x.name)}">Open</button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No plans saved in this browser yet. To bring one over, paste its link below. To bring them all, use Settings, Back up &amp; restore.</div>'}
-    <div class="plan-name-lbl">Load a plan from a link</div>
-    <input class="plan-name" id="planLoadLink" placeholder="Paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div>
-    ${planMore("planshow", "What gets saved", `<div class="note">The place, date, time, Subject, height and things in the way. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
-  html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, load, paste a link") + "</span>", plansInner, !!p.plansMsg);
-  html += foldBody("tools", "Share, calendar &amp; print", (parts.share || "") + (parts.cal || ""), !!p.shareMsg);
+    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b>${planSub(x)}</button><button class="plan-saved-x plan-saved-open" data-plan-load="${esc(x.id)}" aria-label="Open ${esc(x.name)}">Open</button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : (p.plansNew ? "" : '<div class="note" style="margin-bottom:8px;">No plans saved in this browser yet. To bring one over, paste its link below. To bring them all, use Settings, Back up &amp; restore.</div>')}
+    <div class="plan-link-sec"><div class="label">Move or share a plan</div>
+    <div class="plan-seg" style="margin-bottom:10px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}</div>
+    ${p.shareMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}
+    <input class="plan-name" id="planLoadLink" placeholder="Or paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div></div>
+    ${planMore("planshow", "What gets saved and shared", `<div class="note" style="margin-bottom:6px">A link opens the place${p.subject ? ', the subject pin' : ''} and date you see now, in Afterglow on any phone, tablet or computer. Nothing is stored on a server.</div><div class="note">The place, date, time, Subject, height and things in the way. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
+  html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, open, share") + "</span>", plansInner, !!p.plansMsg || !!p.shareMsg);
+  html += foldBody("tools", "Calendar &amp; shoot card", (parts.share || "") + (parts.cal || ""), false);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
   app.innerHTML = html;
   document.querySelectorAll("details.plan-fold").forEach(d => d.addEventListener("toggle", () => { p.fold[d.dataset.fold] = d.open; }));
@@ -5661,7 +5665,8 @@ function renderPlan(app, tabsHtml){
     let note = "";
     try{ const n = importObst(np.loc, np.obIn); if(n) note = " Added " + n + (n === 1 ? " thing" : " things") + " in the way."; }catch(e){}
     if(np.date && np.date < planToday(np.loc.tz)){ np.date = null; np.linkMin = null; note += " That date has passed, so it opened on today."; }
-    np.fold = p.fold; np.plansMsg = "Opened " + (label || np.loc.name) + "." + note;
+    np.fold = p.fold; np.plansMsg = "Opened " + (label || (np.subject && np.subject.name && np.subject.name !== "Subject" ? np.subject.name + ", " : "") + np.loc.name) + "." + note + (label ? "" : " Tap Save this plan to keep it in this browser.");
+    np.plansNew = !label;
     state.plan = np; saveUi(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const psv = $("planSaveBtn");
@@ -5673,7 +5678,8 @@ function renderPlan(app, tabsHtml){
     const entry = { id: same >= 0 ? list[same].id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() };
     if(same >= 0) list.splice(same, 1);
     list.unshift(entry);
-    p.plansMsg = savePlans(list) ? (same >= 0 ? "Updated “" + name + "”." : "Saved “" + name + "”.") : "Couldn't save on this device (storage is full or blocked).";
+    p.plansNew = false;
+    p.plansMsg = savePlans(list) ? (same >= 0 ? "Updated “" + name + "”." : "Saved “" + name + "”.") : "Couldn't save in this browser (storage is full or blocked).";
     render();
   });
   document.querySelectorAll("[data-plan-load]").forEach(b => b.addEventListener("click", () => { const x = loadPlans().find(y => y.id === b.dataset.planLoad); if(x) openPlanLink(x.link, x.name); }));
