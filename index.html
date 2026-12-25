@@ -1,4 +1,4 @@
-<!-- Afterglow v2.7.0a -->
+<!-- Afterglow v2.7.0b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -339,12 +339,24 @@ timesApply();
   .tl-row.now .k, .tl-row.now .v{ font-weight:700; color: var(--sand); }
   .tl-row.now .k::after{ content:"NOW"; display:inline-block; margin-left:8px; padding:1px 6px; border-radius:999px; border:1px solid var(--gold); color: var(--gold); font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.08em; font-weight:700; vertical-align:2px; }
   .tl-row.glow .k, .tl-row.glow .v, .tl-row.glow .k small{ color: var(--gold); }
-  .hero-facts{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px; margin-top:14px; }
-  .hero-facts .hf:last-child:nth-child(odd){ grid-column: 1 / -1; }   /* 2.5.14c: two by two; if one tile is missing the last one spans the row */
-  .hf{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; background: rgba(10,11,22,0.22); min-width:0; }
-  .hf .k{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color: rgba(245,230,211,0.6); }
-  .hf .v{ font-family:'IBM Plex Mono', monospace; font-size:14px; font-weight:600; color: var(--sand); margin-top:2px; white-space:nowrap; }
-  .hf .s{ font-size:11px; color: rgba(245,230,211,0.55); margin-top:1px; line-height:1.25; }
+  /* 2.7.0b: one strip instead of four boxes; two by two when four do not fit (Large text, narrow phones) */
+  .hf-wrap{ container-type:inline-size; margin-top:10px; }
+  .hero-facts{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px 14px; }
+  .hf{ min-width:0; }
+  .hf .k{ font-size:11px; line-height:1.3; color: rgba(245,230,211,0.72); }
+  .hf .v{ font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600; line-height:1.35; color: var(--sand); white-space:nowrap; }
+  .hf.vis .v{ white-space:normal; }
+  .hf .s, .hf .v small{ font-size:11px; color: rgba(245,230,211,0.72); line-height:1.25; }
+  @container (min-width: 276px){
+    .hero-facts{ grid-template-columns: none; grid-auto-flow:column; grid-auto-columns:auto; justify-content:space-between; gap:0 6px; }
+    .hf + .hf{ border-left:1px solid var(--line); padding-left:7px; }
+  }
+  @container (max-width: 294px){   /* Large text needs a little more room for four across */
+    html.bigt .hero-facts{ grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow:row; gap:8px 14px; }
+    html.bigt .hf + .hf{ border-left:0; padding-left:0; }
+  }
+  .hf .v small{ font-family:system-ui,sans-serif; opacity:1 !important; }
+  @container (min-width: 480px){ .hero-facts{ justify-content:start; gap:0 22px; } .hf + .hf{ padding-left:22px; } }
   .more-link{ background:none; border:0; color: var(--gold); font: inherit; font-size:13px; padding:4px 0; cursor:pointer; text-decoration:underline; }
   .today-fold .card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 16px; }
   .today-fold .card + .card{ border-top:1px solid var(--line); border-radius:14px; }
@@ -860,7 +872,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.7.0a</div>
+    <div class="test-ver">🧪 TEST · v2.7.0b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3464,7 +3476,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.7.0a (test)";
+const RATE_VER = "2.7.0b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3763,14 +3775,14 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
             const solverLen = d => { const r = civilTwilight(d, loc.lat, loc.lon, "dawn", 90.833), t = civilTwilight(d, loc.lat, loc.lon, "dusk", 90.833); return (r && t) ? (t - r) / min : null; };
             const a = solverLen(new Date(ss)), b = solverLen(new Date(ss - 86400000));
             let cmp = "";
-            if(a != null && b != null){ const dm = Math.round(a - b); cmp = dm === 0 ? "same as yesterday" : (dm > 0 ? "+" : "−") + Math.abs(dm) + " m vs yesterday"; }
-            dayTile = `<div class="hf"><div class="k">Day length</div><div class="v">${Math.floor(len / 60)} h ${String(len % 60).padStart(2, "0")} m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
+            if(a != null && b != null){ const dm = Math.round(a - b); cmp = dm === 0 ? "" : `<span aria-label="${Math.abs(dm)} minute${Math.abs(dm) === 1 ? "" : "s"} ${dm > 0 ? "longer" : "shorter"} than yesterday">${dm > 0 ? "+" : "−"}${Math.abs(dm)} m</span>`; }   // 2.7.0b: nothing when the day is the same length
+            dayTile = `<div class="hf"><div class="k">Day length</div><div class="v">${Math.floor(len / 60)}h ${String(len % 60).padStart(2, "0")}m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
           }
         }catch(e){ dayTile = ""; }
         // 2.5.14c: the fourth tile is Visibility (or Humidity when there is no visibility figure), worded the same as the Sky breakdown.
         let visTile = "";
-        try{ const vr = skyMeters(sF, s).rows.find(r => r.label === "Visibility" || r.label === "Humidity"); if(vr) visTile = `<div class="hf"><div class="k">${vr.label}</div><div class="v">${vr.raw}</div><div class="s">${vr.word}</div></div>`; }catch(e){ visTile = ""; }
-        return list + `<div class="hero-facts" data-anchor="facts"><div class="hf"><div class="k">Direction</div><div class="v">${azimuthLabel}</div></div>${w ? `<div class="hf"><div class="k">Wind</div><div class="v">${w}</div></div>` : ""}${dayTile}${visTile}</div>`;
+        try{ const vr = skyMeters(sF, s).rows.find(r => r.label === "Visibility" || r.label === "Humidity"); if(vr) visTile = `<div class="hf vis"><div class="k">${vr.label}</div><div class="v">${String(vr.raw).replace(/^Under /, "&lt;")}</div><div class="s">${vr.word}</div></div>`; }catch(e){ visTile = ""; }
+        return list + `<div class="hf-wrap"><div class="hero-facts" data-anchor="facts"><div class="hf"><div class="k">Direction</div><div class="v">${azimuthLabel}</div></div>${w ? `<div class="hf"><div class="k">Wind</div><div class="v">${w}</div></div>` : ""}${visTile}${dayTile}</div></div>`;
       })()}
     </div>
   </div>
@@ -6803,6 +6815,7 @@ initLocation();
 const BIGTEXT_KEY = "ag_bigtext";
 function applyBigText(on){
   const old = document.getElementById("bigTextCss"); if(old) old.remove();
+  document.documentElement.classList.toggle("bigt", !!on);
   const btn = document.getElementById("textBtn"); if(btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
   if(!on) return;
   const out = [];
