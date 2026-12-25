@@ -35,7 +35,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Outlook matches.** Plain lettering and even numbers, a **Best** tag on the best one of the next 7 days, and every Flat or Fair day now has a reason.
 - **Plan matches too.** Plain lettering, an even clock, and sunrise listed before sunset. The map is a little taller so its buttons no longer cover the map credits.
 - **Plan says things once.** The date and time are only in the bar at the top, flat-ground times are one line when nothing is in the way, and saved plans no longer repeat their place or date. Longer explanations open with a tap.
-- **Full-screen map.** The way out is now a clear **✕ Close** button, the map credits are no longer behind the time panel, your spot opens in the middle of the part you can see, and the subject's label no longer hides under its pin.
+- **Full-screen map.** The way out is now a clear **✕ Close** button, the map credits are no longer behind the time panel, your spot opens in the middle of the part you can see, and the subject's label no longer hides under its pin or the buttons.
 - **A shorter rating card.** The **How was the sky?** card has one title, plain lettering and a one-line note on what it sends; the full list opens with a tap. It folds with an arrow, like the other cards. What it sends has not changed.
 - **Pop-ups match the light theme.** They now use the page's cream instead of near-white.
 - **Reality check leads with what matters.** When the satellite sees much more high cloud than the forecast, and nothing extra is in the way, that is the headline. Airports that can't see mid cloud are no longer counted as agreeing.

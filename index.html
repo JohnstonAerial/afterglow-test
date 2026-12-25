@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0o -->
+<!-- Afterglow v2.8.0p -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -256,7 +256,7 @@ timesApply();
   .map-wrap.full #planCenter{ top: calc(58px + env(safe-area-inset-top, 0px)); }
   .map-wrap.full .map-pinhint{ top: calc(10px + env(safe-area-inset-top, 0px)); left:56px; right:112px; }
   /* 2.8.0o: nothing of the page shows around the full-screen map, whatever Safari does with its bars */
-  html.map-full body{ visibility:hidden; }
+  html.map-full body > .wrap{ visibility:hidden; }   /* 2.8.0p: only the page itself; the "i" card and pop-ups open outside it and must show */
   html.map-full .map-wrap.full{ visibility:visible; box-shadow: 0 0 0 200px var(--ink); }
   .map-wrap.full .map-fs-panel{ display:block; position:absolute; left:0; right:0; bottom:0; z-index:1002; padding:8px 14px calc(8px + env(safe-area-inset-bottom, 0px)); background:rgba(20,23,44,0.94); border-top:1px solid var(--line); }
   .map-fs-panel .map-fs-tap{ display:flex; align-items:center; gap:6px; margin:0 0 6px; }
@@ -934,7 +934,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0o</div>
+    <div class="test-ver">🧪 TEST · v2.8.0p</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3582,7 +3582,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0o (test)";
+const RATE_VER = "2.8.0p (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5299,6 +5299,7 @@ function renderPlan(app, tabsHtml){
         mapEl.classList.toggle("map-sat", key === "sat");
         let shown = false; tl.on("tileerror", () => { if(shown || !mapEl.parentElement) return; shown = true; const h = document.createElement("div"); h.className = "map-hint show"; h.textContent = st.err; mapEl.parentElement.appendChild(h); setTimeout(() => h.remove(), 6000); });
         document.querySelectorAll("#planStyleMenu button").forEach(b => b.classList.toggle("on", b.dataset.st === key));
+        if(mapLayout) mapLayout();   // 2.8.0p: Topo's credit is two lines, so the labels may need to move up
       };
       setStyle(styleKey);
       window.__agSetMapStyle = setStyle;
@@ -5356,7 +5357,7 @@ function renderPlan(app, tabsHtml){
         return `<svg width="${S2}" height="${S2}" viewBox="0 0 ${S2} ${S2}" aria-hidden="true">${g}</svg>`;
       };
       const layout = () => {
-        const sz = map.getSize(), W = sz.x, H = sz.y, mx = 46, my = 16, fsp = map.getContainer().parentNode.querySelector(".map-fs-panel"), myb = fsp && fsp.offsetHeight ? fsp.offsetHeight + 42 : 30;   // in full screen the time panel and map credit cover the bottom of the map: keep labels above them
+        const sz = map.getSize(), W = sz.x, H = sz.y, mx = 46, my = 16, fsp = map.getContainer().parentNode.querySelector(".map-fs-panel"), crd = map.getContainer().querySelector(".leaflet-control-attribution"), myb = fsp && fsp.offsetHeight ? fsp.offsetHeight + (crd && crd.offsetHeight || 17) + 25 : 30;   // in full screen the time panel and map credit cover the bottom of the map: keep labels above them
         if(fsp && fsp.offsetHeight) map.getContainer().parentNode.style.setProperty("--fsp", fsp.offsetHeight + "px");
         const R = Math.max(38, Math.min(120, Math.round(Math.min(W, H) * 0.3)));
         if(R !== ringR){
@@ -5431,7 +5432,19 @@ function renderPlan(app, tabsHtml){
           const cost = ([x, y]) => (x - w / 2 < 0 || x + w / 2 > W || y - h / 2 < 0 || y + h / 2 > lowest ? 100 : 0)
             + avoid.filter(r => hits(x, y, r)).length * 10 + put.filter(st => hits(x, y, [st.pt.x - st.w / 2, st.pt.y - LH / 2, st.pt.x + st.w / 2, st.pt.y + LH / 2])).length * 10 + (hits(x, y, [o.x - 7, o.y - 7, o.x + 7, o.y + 7]) ? 5 : 0);
           const seen = q.x > 0 && q.x < W && q.y > 0 && q.y < lowest;
-          const c = seen ? spots.reduce((a, b) => cost(b) < cost(a) ? b : a) : [inX((q.x + o.x) / 2), (q.y + o.y) / 2];   // pin off the map: halfway along its line, as before
+          let show = true;
+          if(!seen){   // 2.8.0p: pin off the map: along the part of its line that shows (or just above or below it), clear of the buttons and the other labels
+            const dx = q.x - o.x, dy = q.y - o.y, on = [];
+            for(let f = 0; f <= 1; f += 0.02){ const x = o.x + dx * f, y = o.y + dy * f; if(x > 0 && x < W && y > 0 && y < lowest) on.push([x, y]); }
+            spots.length = 0;
+            show = on.length > 0;   // none of its line is on the map: no label
+            const m = show ? on[Math.floor(on.length / 2)] : [W / 2, lowest / 2];
+            const inY = y => Math.min(lowest - h / 2 - 2, Math.max(h / 2 + 2, y));
+            spots.push([inX(m[0]), inY(m[1])]);
+            on.slice().sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1])).concat([m]).forEach(a => [0, h, -h, 2 * h, -2 * h].forEach(k => spots.push([mid(a[0]), inY(a[1] + k)])));
+          }
+          const c = spots.reduce((a, b) => cost(b) < cost(a) ? b : a);
+          subjLbl.setOpacity(show ? 1 : 0);
           subjLbl.setLatLng(ll(L.point(c[0], c[1])));
         }
         // the live Sun and Moon (time slider) lines run to the edge too, and their dot rides on the ring
