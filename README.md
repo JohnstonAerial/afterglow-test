@@ -27,7 +27,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 **2.7.0 (testing)**
 - **Pick which times Today shows.** In **Settings**, open **Times on Today** and switch **Golden and blue hour**, **Best light**, or **Nautical and astronomical** on or off. Sunrise, sunset, first and last light and the scored time always show.
 - **Nautical and astronomical are now off to start with,** which makes the list shorter. Turn them on in Settings, or tap the small ⓘ next to a time to see every time for the day. Your choices are part of Back up & restore.
-- **Direction, Wind, Visibility and Day length are now one short strip** instead of four boxes, so there is less to scroll on a phone. Day length shows the change from yesterday only when there is one. Scoring unchanged.
+- **Direction, Wind, Visibility and Day (its length) are now one short strip** instead of four boxes, so there is less to scroll on a phone. Day shows the change from yesterday only when there is one. The "17 min" note under "Scored for the glow" is gone; tap its ⓘ for the explanation. Scoring unchanged.
 
 **2.6.2 (testing)**
 - **Point your phone says when the Sun or Moon isn’t up.** The camera view shows “The Moon isn’t up yet” with the time and direction it rises, and a **Show me at moonrise** button that moves the time bar there so you can line up a shot early. If it has already set, it says when it rises again. The pointer shows the same message.

@@ -1,4 +1,4 @@
-<!-- Afterglow v2.7.0b -->
+<!-- Afterglow v2.7.0c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -339,23 +339,20 @@ timesApply();
   .tl-row.now .k, .tl-row.now .v{ font-weight:700; color: var(--sand); }
   .tl-row.now .k::after{ content:"NOW"; display:inline-block; margin-left:8px; padding:1px 6px; border-radius:999px; border:1px solid var(--gold); color: var(--gold); font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.08em; font-weight:700; vertical-align:2px; }
   .tl-row.glow .k, .tl-row.glow .v, .tl-row.glow .k small{ color: var(--gold); }
-  /* 2.7.0b: one strip instead of four boxes; two by two when four do not fit (Large text, narrow phones) */
-  .hf-wrap{ container-type:inline-size; margin-top:10px; }
-  .hero-facts{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px 14px; }
+  /* 2.7.0c: one strip of four. The type sizes itself to the card (cqi), so four fit across at any text size; two by two only on very narrow screens. No px sizes on .k/.v/.s here on purpose: Large text multiplies px sizes and would push the strip too wide. */
+  .hf-wrap{ container-type:inline-size; margin-top:10px; --fv:14px; --fk:11.5px; }
+  html.bigt .hf-wrap{ --fv:17px; --fk:13.5px; }
+  .hero-facts{ display:grid; grid-auto-flow:column; grid-auto-columns:auto; justify-content:space-between; }
   .hf{ min-width:0; }
-  .hf .k{ font-size:11px; line-height:1.3; color: rgba(245,230,211,0.72); }
-  .hf .v{ font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600; line-height:1.35; color: var(--sand); white-space:nowrap; }
-  .hf.vis .v{ white-space:normal; }
-  .hf .s, .hf .v small{ font-size:11px; color: rgba(245,230,211,0.72); line-height:1.25; }
-  @container (min-width: 276px){
-    .hero-facts{ grid-template-columns: none; grid-auto-flow:column; grid-auto-columns:auto; justify-content:space-between; gap:0 6px; }
-    .hf + .hf{ border-left:1px solid var(--line); padding-left:7px; }
+  .hf + .hf{ border-left:1px solid var(--line); padding-left:min(2.8cqi, 12px); }
+  .hf .k, .hf .s, .hf .v small{ font-size:min(var(--fk), 4.5cqi) !important; line-height:1.3; color: rgba(245,230,211,0.72); white-space:nowrap; opacity:1 !important; }
+  .hf .v{ font-size:min(var(--fv), 5.35cqi); font-weight:600; line-height:1.35; color: var(--sand); white-space:nowrap; }
+  @container (max-width: 236px){
+    .hero-facts{ grid-auto-flow:row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px 14px; }
+    .hf + .hf{ border-left:0; padding-left:0; }
+    .hf .v{ font-size:min(var(--fv), 7cqi); }
+    .hf .k, .hf .s, .hf .v small{ font-size:min(var(--fk), 5.8cqi) !important; }
   }
-  @container (max-width: 294px){   /* Large text needs a little more room for four across */
-    html.bigt .hero-facts{ grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow:row; gap:8px 14px; }
-    html.bigt .hf + .hf{ border-left:0; padding-left:0; }
-  }
-  .hf .v small{ font-family:system-ui,sans-serif; opacity:1 !important; }
   @container (min-width: 480px){ .hero-facts{ justify-content:start; gap:0 22px; } .hf + .hf{ padding-left:22px; } }
   .more-link{ background:none; border:0; color: var(--gold); font: inherit; font-size:13px; padding:4px 0; cursor:pointer; text-decoration:underline; }
   .today-fold .card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 16px; }
@@ -872,7 +869,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.7.0b</div>
+    <div class="test-ver">🧪 TEST · v2.7.0c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3476,7 +3473,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.7.0b (test)";
+const RATE_VER = "2.7.0c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3747,7 +3744,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
           add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
           add(eventIso, "Sunset", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
           if(s.score >= 26) add(ev + 15*min, "Best light", `${fmt(new Date(ev + 15*min))}–${fmt(new Date(ev + 20*min))}`, "tap", "", "best", [ev + 15*min, ev + 20*min]);
-          add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min after sunset`, "glow");
+          add(ev + PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev + PEAK_OFFSET_MIN*min)), "glow tap", "", "glow");
           add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           if(nauticalTwilight) add(nauticalTwilight, nauticalLabel, fmt(nauticalTwilight), "tap", "", "nautical");
@@ -3758,7 +3755,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
           if(twilight) add(twilight, twilightLabel, fmt(twilight), "tap", "", "civil");
           add(blueStart, "Blue hour", `${fmt(blueStart)}–${fmt(blueEnd)}`, "tap", "", "blue", [ms(blueStart), ms(blueEnd)]);
           if(s.score >= 26) add(ev - 20*min, "Best light", `${fmt(new Date(ev - 20*min))}–${fmt(new Date(ev - 15*min))}`, "tap", "", "best", [ev - 20*min, ev - 15*min]);
-          add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow tap", `${PEAK_OFFSET_MIN} min before sunrise`, "glow");
+          add(ev - PEAK_OFFSET_MIN*min, "Scored for the glow", fmt(new Date(ev - PEAK_OFFSET_MIN*min)), "glow tap", "", "glow");
           add(goldenStart, "Golden hour", `${fmt(goldenStart)}–${fmt(goldenEnd)}`, "tap", "", "golden", [ms(goldenStart), ms(goldenEnd)]);
           add(eventIso, "Sunrise", fmtTime(eventIso), "", "", "", [ev - 3*min, ev + 3*min]);
         }
@@ -3776,7 +3773,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
             const a = solverLen(new Date(ss)), b = solverLen(new Date(ss - 86400000));
             let cmp = "";
             if(a != null && b != null){ const dm = Math.round(a - b); cmp = dm === 0 ? "" : `<span aria-label="${Math.abs(dm)} minute${Math.abs(dm) === 1 ? "" : "s"} ${dm > 0 ? "longer" : "shorter"} than yesterday">${dm > 0 ? "+" : "−"}${Math.abs(dm)} m</span>`; }   // 2.7.0b: nothing when the day is the same length
-            dayTile = `<div class="hf"><div class="k">Day length</div><div class="v">${Math.floor(len / 60)}h ${String(len % 60).padStart(2, "0")}m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
+            dayTile = `<div class="hf"><div class="k">Day</div><div class="v">${Math.floor(len / 60)}h ${String(len % 60).padStart(2, "0")}m</div>${cmp ? `<div class="s">${cmp}</div>` : ""}</div>`;
           }
         }catch(e){ dayTile = ""; }
         // 2.5.14c: the fourth tile is Visibility (or Humidity when there is no visibility figure), worded the same as the Sky breakdown.
