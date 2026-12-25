@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0l -->
+<!-- Afterglow v2.8.0m -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -292,20 +292,20 @@ timesApply();
   .rc-tab th:first-child, .rc-tab td:first-child{ text-align:left; }
   .rc-note{ margin:2px 0 10px; font-size:13px; line-height:1.5; color: var(--slate); }
   /* 2.5.25a (test): "How was the sky?" rating card, after the glow time */
-  .rate-card{ border:1px solid var(--line); border-left:4px solid var(--gold); background: var(--card); border-radius:14px; padding:14px 16px 14px; margin:14px 0 12px; }
-  .rate-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .rate-hide{ background:transparent; border:0; color: var(--slate); font:600 12px system-ui,sans-serif; padding:6px 4px 6px 10px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
-  .rate-slim{ display:flex; width:100%; box-sizing:border-box; align-items:center; justify-content:space-between; gap:10px; margin:14px 0 12px; padding:11px 14px; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; background: var(--card); color: var(--sand); font:600 14px system-ui,sans-serif; text-align:left; cursor:pointer; }
+  /* 2.8.0m: one title, no side stripe; gold only on Send, once a rating is picked */
+  .rate-card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 16px 10px; margin:14px 0 12px; }
+  .rate-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .rate-hide{ flex:none; background:transparent; border:0; color: var(--slate); font-family:inherit; font-size:13px; padding:3px 0 10px 10px; cursor:pointer; }
+  .rate-slim{ display:flex; width:100%; box-sizing:border-box; align-items:center; justify-content:space-between; gap:10px; margin:14px 0 12px; padding:11px 14px; border:1px solid var(--line); border-radius:14px; background: var(--card); color: var(--sand); font-family:inherit; font-weight:600; font-size:14px; text-align:left; cursor:pointer; }
   .rate-slim span{ color: var(--slate); font-weight:500; font-size:13px; }
-  .rate-head{ font:600 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color: var(--slate); }
-  .rate-q{ margin-top:10px; font:600 18px/1.25 Georgia,serif; color: var(--sand); }
+  .rate-q{ flex:1 1 auto; min-width:0; margin:0; font-weight:600; font-size:16px; line-height:1.3; color: var(--sand); }
   .rate-text{ margin:6px 0 10px; font-size:14px; line-height:1.45; color: var(--sand); }
   .rate-bands{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0; }
   .rate-bands button{ padding:10px 0; border-radius:10px; border:1px solid var(--line); background:transparent; color: var(--sand); font:600 13px system-ui,sans-serif; cursor:pointer; }
-  .rate-bands button[aria-pressed=true]{ background: var(--gold); border-color: var(--gold); color:#1b1408; }
+  .rate-bands button[aria-pressed=true]{ background: var(--sand); border-color: var(--sand); color: var(--ink); }
   .rate-note{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:transparent; color: var(--sand); font:14px system-ui,sans-serif; }
   .rate-send{ margin-top:10px; width:100%; padding:11px 0; border-radius:999px; border:1px solid var(--gold); background:transparent; color: var(--gold); font:600 14px system-ui,sans-serif; cursor:pointer; }
-  .rate-send:disabled{ opacity:.4; cursor:default; }
+  .rate-send:disabled{ border-color: var(--line); color: var(--slate); cursor:default; }
   .rate-setlink{ background:none; border:0; padding:0; font:inherit; color: inherit; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
   .set-done{ display:block; width:100%; margin-top:12px; padding:12px 0; border-radius:12px; border:1px solid var(--gold); background:transparent; color: var(--gold); font:600 15px system-ui,sans-serif; cursor:pointer; }
   .set-cap{ font-size:12px; line-height:1.4; color: var(--slate); padding: 0 0 10px; }
@@ -626,7 +626,7 @@ timesApply();
   .pt-line.hit{ color:#7fd99a; }
   .pt-read{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; text-align:left; }
   .pt-read > div{ border:1px solid var(--line); border-radius:10px; padding:5px 9px; background:var(--card); min-width:0; }
-  .pt-read .label{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--slate); }
+  .pt-read .label{ font-size:12px; color:var(--slate); }
   .pt-read .v{ font-size:14px; font-weight:600; margin-top:1px; line-height:1.2; }
   .pt-note{ font-size:11px; color:var(--slate); line-height:1.35; margin:4px 0; }
   .pt-actions{ display:flex; gap:8px; justify-content:space-between; margin-top:6px; position:sticky; bottom:0; padding:8px 0 2px; background:inherit; z-index:2; }
@@ -807,11 +807,11 @@ timesApply();
   .bk-banner button{ font:inherit; font-size:13.5px; border-radius:10px; cursor:pointer; padding:7px 12px; }
   .bk-banner .bk-go{ background:var(--gold); border:1px solid var(--gold); color:#1b1b1f; font-weight:600; }
   .bk-banner .bk-x{ background:transparent; border:1px solid var(--line); color:var(--slate); padding:7px 10px; }
-  .bk-h{ font-size:12.5px; color:var(--slate); margin:12px 0 2px; text-transform:uppercase; letter-spacing:.08em; font-family:'IBM Plex Mono', monospace; }
+  .bk-h{ font-size:15px; font-weight:600; color:var(--sand); margin:14px 0 2px; }
   html[data-theme="light"] .set-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   .theme-panel{ position:absolute; right:0; top: calc(100% + 8px); z-index: 6000; width: 230px; padding: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
   .theme-panel[hidden]{ display:none; }
-  .theme-title{ font-family:'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin: 2px 4px 8px; }
+  .theme-title{ font-size: 14px; font-weight:600; color: var(--sand); margin: 2px 4px 8px; }
   .theme-opt{ display:flex; align-items:center; gap:12px; width:100%; margin-bottom:6px; padding: 12px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--sand); font-family: inherit; font-size: 15px; cursor:pointer; text-align:left; }
   .theme-opt .ti{ display:inline-flex; width:20px; justify-content:center; }
   .theme-opt .tck{ margin-left:auto; visibility:hidden; color: var(--gold); font-weight:700; }
@@ -926,7 +926,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0l</div>
+    <div class="test-ver">🧪 TEST · v2.8.0m</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3574,13 +3574,13 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0l (test)";
+const RATE_VER = "2.8.0m (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
 function rateOff(){ try{ return localStorage.getItem(RATE_OFF_KEY) === "1"; }catch(e){ return false; } }
-const RATE_SET = `<div class="rate-fine">Don\u2019t want this card? Turn it off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.</div>`;   // 2.5.31e: says where the off switch is (Collapse only folds it for this sunrise or sunset)
-function rateHead(t){ return `<div class="rate-top"><div class="rate-head">${t}</div><button type="button" class="rate-hide" id="rateHide" aria-label="Collapse this card to one line">Collapse</button></div>`; }
+const RATE_SET = `Don\u2019t want this card? Turn it off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.`;   // 2.5.31e: says where the off switch is (Collapse only folds it for this sunrise or sunset)
+function rateHead(t){ return `<div class="rate-top"><div class="rate-q">${t}</div><button type="button" class="rate-hide" id="rateHide" aria-label="Collapse this card to one line">Collapse</button></div>`; }
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function rateKey(eventIso){ const l = state.loc; return [l.lat.toFixed(2), l.lon.toFixed(2), eventIso].join("|"); }
@@ -3633,16 +3633,16 @@ function rateSlot(){
     }
     const fold = () => { const h = $("rateHide"); if(h) h.addEventListener("click", () => { try{ localStorage.setItem(RATE_MIN_KEY, key); }catch(e){} rateSlot(); }); const sl = $("rateSet"); if(sl) sl.addEventListener("click", e => { e.stopPropagation(); window.scrollTo(0, 0); const b = document.getElementById("setBtn"); if(b) b.click(); }); };
     if(isDone){
-      el.innerHTML = `<div class="rate-card">${rateHead("Thanks")}<div class="rate-text">You rated ${lbl} <b>${done.band}</b>. It helps me check the score against real skies.</div>${RATE_SET}</div>`;
+      el.innerHTML = `<div class="rate-card">${rateHead("Thanks")}<div class="rate-text">You rated ${lbl} <b>${done.band}</b>. It helps me check the score against real skies.</div><div class="rate-fine">${RATE_SET}</div></div>`;
       fold();
       return;
     }
-    el.innerHTML = `<div class="rate-card">${rateHead("How was the sky?")}
-      <div class="rate-q">How did ${lbl} look to you?</div>
+    el.innerHTML = `<div class="rate-card">${rateHead(`How was ${lbl}?`)}
       <div class="rate-bands" role="group" aria-label="Your rating">${RATE_BANDS.map(b => `<button type="button" data-band="${b}" aria-pressed="false">${b}</button>`).join("")}</div>
       <input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
       <button type="button" class="rate-send" id="rateSend" disabled>Send my rating</button>
-      <div class="rate-fine" id="rateFine">Sends your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km. No name, no account.</div>${RATE_SET}</div>`;
+      <div class="rate-fine" id="rateFine">Sends your rating, note, rounded location and what the app showed. No name, no account.</div>
+      ${planMore("ratewhat", "What gets sent", `<div class="rate-fine" style="margin-top:0">Your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km.</div><div class="rate-fine" style="margin-bottom:6px">${RATE_SET}</div>`)}</div>`;
     fold();
     let band = null;
     el.querySelectorAll(".rate-bands button").forEach(b => b.addEventListener("click", () => {
@@ -5776,7 +5776,7 @@ function skyPictureSVG(sF, high, mid, low, opts){
   // 2.5.12a: low cloud was #2a2540, nearly the same as the darkened sky and the ground, so a 100% low deck looked like open sky. Lighter slate plus a faint lit top edge so it reads as a solid bank.
   if(low > 0){ const lowP = puffs(low, HZ - 34, HZ - 6, 38, 16, "#4a4468", .95, 9); g += `<g transform="translate(0,-3)" opacity=".55">${lowP.split("#4a4468").join("#8a84b0")}</g>` + lowP; }
   g += `</g><path d="M0 ${HZ} Q60 ${HZ - 6} 120 ${HZ - 2} T250 ${HZ - 3} T${W} ${HZ - 1} V${H} H0Z" fill="#0d0f20"/>`;
-  [[33, "HIGH"], [76, "MID"], [HZ - 20, "LOW"]].forEach(([y, t]) => { g += `<text x="6" y="${y + 3}" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#f5e6d3" opacity=".55">${t}</text>`; });
+  [[33, "High"], [76, "Mid"], [HZ - 20, "Low"]].forEach(([y, t]) => { g += `<text x="6" y="${y + 3}" font-size="9" fill="#f5e6d3" opacity=".6">${t}</text>`; });
   return g + `</svg>`;
 }
 // 2.8.0b: which one row gets the gold: a blocked light path first, then thick cloud overhead, then a dimmed path or haze when the high cloud is good, otherwise the high cloud.
