@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0c -->
+<!-- Afterglow v2.8.0d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -268,23 +268,27 @@ timesApply();
   .note{ font-size: 13px; line-height: 1.5; color: var(--slate); }
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
-  .rc-card{ border:1px solid var(--line); border-left:4px solid var(--rc, var(--slate)); background: var(--card); border-radius:14px; padding:14px 16px 12px; margin:14px 0 12px; }
-  .rc-head{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; font:600 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color: var(--slate); }
-  .rc-head span:last-child{ font-weight:400; letter-spacing:0; text-transform:none; font-size:12px; }
-  .rc-verdict{ margin-top:10px; font:600 18px/1.25 Georgia,serif; color: var(--rc, var(--slate)); }
-  .rc-text{ margin:6px 0 10px; font-size:14px; line-height:1.45; color: var(--sand); }
-  .rc-row{ display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--line); font:12.5px ui-monospace,Menlo,monospace; color: var(--sand); }
-  .rc-row small{ color: var(--slate); font:inherit; }
-  .rc-row b:last-child{ white-space:nowrap; }
-  .rc-sat{ border-top:1px solid var(--line); margin-top:4px; padding-top:9px; }
-  .rc-sat-head{ display:flex; justify-content:space-between; gap:8px; font:12.5px ui-monospace,Menlo,monospace; color: var(--sand); }
-  .rc-sat-head span:first-child{ letter-spacing:.06em; text-transform:uppercase; color: var(--slate); }
-  .rc-sat .rc-text{ margin:5px 0 8px; }
-  .rc-sat-row{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; text-align:center; font:12px ui-monospace,Menlo,monospace; color: var(--sand); }
-  .rc-sat-row span{ background: var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 0; }
-  .rc-sat-row small{ display:block; color: var(--slate); font-size:10.5px; }
-  .rc-sat-key{ font-size:12px; color: var(--slate); margin:6px 0 4px; }
-  .rc-note{ margin-top:8px; font-size:12px; line-height:1.4; color: var(--slate); }
+  /* 2.8.0d: calmer Reality check. Forecast, airports and satellite as bars under the Sky breakdown's headings; gold only where they disagree. */
+  .rc-card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 14px 6px; margin:14px 0 12px; }
+  .rc-head{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 10px; align-items:baseline; font-size:14px; color: var(--sand); }
+  .rc-head span:last-child{ font-size:13px; color: var(--slate); }
+  .rc-verdict{ margin-top:12px; font-size:16px; font-weight:600; line-height:1.35; color: var(--sand); }
+  .rc-sub{ margin-top:4px; font-size:13px; line-height:1.45; color: var(--slate); }
+  .rb{ display:grid; grid-template-columns:4.7em minmax(0,1fr) 3em; gap:7px 8px; align-items:center; margin-top:8px; font-size:13.5px; color: var(--sand); font-variant-numeric:tabular-nums; }
+  .rb b{ font-weight:400; text-align:right; } .rb b.on{ color: var(--gold); }
+  .rb-t{ height:8px; border-radius:4px; background: var(--line); overflow:hidden; }
+  .rb-t i{ display:block; height:100%; border-radius:4px; background: var(--slate); } .rb-t i.on{ background: var(--gold); }
+  .rb-no{ grid-column:2 / 4; font-size:13px; color: var(--slate); }
+  .rc-card .sb-h{ border-top:1px solid var(--line); margin-top:14px; padding-top:12px; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 10px; }
+  .rc-card .sb-h small{ font-size:13px; font-weight:400; color: var(--slate); }
+  .rc-card .sb-more{ margin-top:14px; }
+  .rc-row{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; font-size:13.5px; line-height:1.4; color: var(--sand); }
+  .rc-row small{ color: var(--slate); font-size:12.5px; }
+  .rc-row b{ font-weight:400; } .rc-row > b{ white-space:nowrap; }
+  .rc-tab{ width:100%; border-collapse:collapse; margin:8px 0 10px; font-size:13.5px; color: var(--sand); font-variant-numeric:tabular-nums; }
+  .rc-tab th{ font-weight:400; font-size:12.5px; color: var(--slate); text-align:right; padding:3px 0; } .rc-tab td{ text-align:right; padding:3px 0; }
+  .rc-tab th:first-child, .rc-tab td:first-child{ text-align:left; }
+  .rc-note{ margin:2px 0 10px; font-size:13px; line-height:1.5; color: var(--slate); }
   /* 2.5.25a (test): "How was the sky?" rating card, after the glow time */
   .rate-card{ border:1px solid var(--line); border-left:4px solid var(--gold); background: var(--card); border-radius:14px; padding:14px 16px 14px; margin:14px 0 12px; }
   .rate-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -312,10 +316,6 @@ timesApply();
   details.rc-card[open] .rc-sum{ display:none; }
   .rc-skel > summary{ pointer-events:none; }
   .rc-skel .rc-sum{ background: var(--line); border-radius:6px; animation: rcPulse 1.4s ease-in-out infinite; }
-  .rc-ok{ --rc:#7bd88f; } .rc-bad{ --rc: var(--ember); } .rc-none{ --rc: var(--slate); } .rc-warn{ --rc:#e6a93c; }
-  .rc-flag{ margin-top:6px; font-size:13.5px; line-height:1.4; font-weight:600; color: var(--rc, var(--slate)); }
-  html[data-theme="light"] .rc-ok{ --rc:#116329; }
-  html[data-theme="light"] .rc-warn{ --rc:#8a5a00; }
   .plan-fold{ border:1px solid var(--line); background: var(--card); border-radius:14px; margin-bottom:12px; }
   .plan-fold > summary{ list-style:none; cursor:pointer; padding:14px 16px; font-size:14px; color: var(--sand); display:flex; justify-content:space-between; align-items:center; }
   .plan-fold > summary::-webkit-details-marker{ display:none; }
@@ -568,12 +568,11 @@ timesApply();
   /* Placeholder: the real tile's own markup with dummy text, so it is the same height (and grows with the text-size setting) and nothing below jumps when the data arrives */
   .rc-skel, .rc-skel *{ color: transparent !important; }
   .rc-skel .rc-head, .rc-skel .rc-head span{ color: var(--slate) !important; }
-  .rc-skel .rc-verdict, .rc-skel .rc-text, .rc-skel .rc-row > span, .rc-skel .rc-row > b, .rc-skel .rc-sat-head span, .rc-skel .rc-sat-row span, .rc-skel .rc-note{ background: var(--line); border-radius:6px; border-color: transparent; }
-  .rc-skel .rc-sat-row span{ background: var(--line); }
-  .rc-skel .rc-row{ border-top-color: transparent; }
-  .rc-skel .rc-verdict, .rc-skel .rc-text, .rc-skel .rc-sat-head, .rc-skel .rc-note{ animation: rcPulse 1.4s ease-in-out infinite; }
+  .rc-skel .rc-verdict{ background: var(--line); border-radius:6px; animation: rcPulse 1.4s ease-in-out infinite; }
+  .rc-skel .rb-t{ animation: rcPulse 1.4s ease-in-out infinite; } .rc-skel .rb-t i{ visibility:hidden; }
+  .rc-skel .sb-more{ pointer-events:none; }
   @keyframes rcPulse{ 0%,100%{ opacity:1 } 50%{ opacity:.45 } }
-  @media (prefers-reduced-motion: reduce){ .rc-skel .rc-verdict, .rc-skel .rc-text, .rc-skel .rc-sat-head, .rc-skel .rc-note{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .rc-skel .rc-verdict, .rc-skel .rb-t{ animation:none; } }
   .about-seo{ margin:0 0 14px; font-size:12px; line-height:1.55; }
   footer{ text-align:center; font-size: 12px; line-height:1.55; color: var(--slate); margin-top: 36px; }
   footer a{ text-decoration: underline; text-decoration-color: var(--slate); }
@@ -922,7 +921,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0c</div>
+    <div class="test-ver">🧪 TEST · v2.8.0d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3415,109 +3414,103 @@ async function satLoad(loc, az){
   const lmv = pts.filter(p => p.lowmid != null);
   return { scan, pts, high: avg("high"), hl: avg("hl"), top: avg("top"), lowmid: lmv.length ? Math.round(lmv.reduce((a, p) => a + p.lowmid, 0) / lmv.length) : null, maxHigh: Math.max(...pts.map(p => p.high)) };
 }
-function satHtml(sat, fcHigh, dirTxt){
+// 2.8.0d: the satellite readings by distance, behind a tap.
+function satHtml(sat, dirTxt){
   if(!sat) return "";
-  const word = sat.high < 10 ? "little or none" : sat.high < 30 ? "a little" : sat.high < 60 ? "some" : sat.high < 85 ? "a lot" : "cloud across nearly all of it";
-  const cells = sat.pts.map(p => `<span><small>${agUnits() === "km" ? p.km + " km" : Math.round(p.km / 1.609344 / 5) * 5 + " mi"}</small><b>${p.high}%</b><small>L/M ${p.lowmid == null ? "hidden" : p.lowmid}</small></span>`).join("");
-  const fcTxt = fcHigh != null ? ` Forecast high cloud: ${Math.round(fcHigh)}%.` : "";
-  return `<div class="rc-sat"><div class="rc-sat-head"><span>Satellite · ${fmt(frameN(sat.scan))}</span></div>`
-    + `<div class="rc-text">High cloud ${dirTxt}, as of this scan: ${word} (${sat.maxHigh > sat.high ? `${sat.high}% average, up to ${sat.maxHigh}%` : `${sat.high}%`}). ${sat.high >= 60 ? "The satellite counts thin cirrus as cloud, so this says how much of the sky has high cloud, not how thick it is. " : ""}By height: ${sat.hl}% at 18,000 to 24,000 ft, ${sat.top}% above 24,000 ft. ${sat.lowmid == null ? "The satellite can't tell low and mid cloud apart from the high layer there, so they aren't used." : "Low and mid cloud: " + sat.lowmid + "%."}${fcTxt}</div>`
-    + `<div class="rc-sat-key">High cloud by distance toward the sun (large). L/M is low and mid cloud there (small).</div>`
-    + `<div class="rc-sat-row">${cells}</div></div>`;
+  const rows = sat.pts.map(p => `<tr><td>${p.km === 0 ? "Overhead" : agUnits() === "km" ? p.km + " km" : Math.round(p.km / 1.609344 / 5) * 5 + " mi"}</td><td>${p.high}%</td><td>${p.lowmid == null ? "hidden" : p.lowmid + "%"}</td></tr>`).join("");
+  return `<div class="rc-note">Scan from ${fmt(frameN(sat.scan))}, ${dirTxt}. High cloud by height: ${sat.hl}% at 18,000 to 24,000 ft, ${sat.top}% above 24,000 ft.${sat.high >= 60 ? " The satellite counts thin cirrus as cloud, so this is how much of the sky has high cloud, not how thick it is." : ""}${sat.pts.some(p => p.lowmid == null) ? " Hidden means the high cloud is too solid to see what is below it." : ""}</div>`
+    + `<table class="rc-tab"><tr><th>Distance</th><th>High</th><th>Low, mid</th></tr>${rows}</table>`;
 }
 function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
-  const evName = mode === "evening" ? "Sunset" : "Sunrise";
+  const evName = mode === "evening" ? "Sunset" : "Sunrise", evLc = evName.toLowerCase(), fold = state.fold || {};
   const h = Math.floor(minsLeft / 60), m = Math.round(minsLeft % 60);
   const left = h >= 1 ? `${h} h${m ? " " + m + " min" : ""}` : `${Math.max(1, m)} min`;
   // 2.4.5o: the card now stays up for PEAK_OFFSET_MIN minutes after the event (the glow), so the header can say how long ago it was.
   const evWhen = minsLeft > 0 ? `${evName} in ${left}` : (Math.round(-minsLeft) < 1 ? `${evName} just now` : `${evName} ${Math.round(-minsLeft)} min ago`);
   const dirTxt = "toward where the sun will " + (mode === "evening" ? "set" : "rise");
-  const satB = satHtml(sat, fcHigh, dirTxt);
-  const note = sat
-    ? `<div class="rc-note">Airports can't see high cloud, which is where most of the color comes from. The satellite can, but it only shows the sky as of its last scan, and NOAA still calls it beta. The score above moves toward what the satellite and airports report, more and more as the time gets closer.</div>`
-    : `<div class="rc-note">Airports can't see high cloud, so this checks for blockers, not color. The score above moves toward what they report as the time gets closer.</div>`;
-  const head = `<div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div>`;
-  const satSum = sat ? ` · High cloud ${sat.high}%` : "";
-  const openAttr = (state.fold && state.fold.rc === false) ? "" : " open";
-  // Satellite flag (2.4.5e): the headline is only about low cloud at the airports. When the satellite's high cloud is far from
-  // the forecast's (40 points or more), say so under the headline and turn the card amber, so a green "Agrees" never stands alone.
-  let flag = "";
-  if(sat && fcHigh != null && isFinite(fcHigh) && Math.abs(sat.high - fcHigh) >= 40){
-    const more = sat.high > fcHigh, fcH = Math.round(fcHigh);
-    flag = more
-      ? `Satellite sees high cloud the forecast doesn't (${sat.high}% against a forecast ${fcH}%). ${fcH < 30 ? (minsLeft > 0 ? "If it holds until " + evName.toLowerCase() + ", there could be more color than the score suggests." : "There may be more color than the score suggests.") : "The sky may differ from what the score assumes."}`
-      : `Satellite doesn't see the high cloud the forecast expects (${sat.high}% against a forecast ${fcH}%). The sky may differ from what the score assumes.`;
-  }
-  const wrap = (cls, sum, inner) => {
-    if(flag){
-      if(cls !== "rc-bad") cls = "rc-warn";
-      if(sum === "Agrees with the forecast"){ sum = "Airports agree, satellite differs"; inner = inner.replace('<div class="rc-verdict">Agrees with the forecast</div>', '<div class="rc-verdict">Airports agree, satellite differs</div>'); }
-      else sum += " · satellite differs";
-      inner = inner.replace('</div><div class="rc-text">', `</div><div class="rc-flag">${flag}</div><div class="rc-text">`);
-    }
-    return `<details class="rc-card ${cls}" data-fold="rc"${openAttr}><summary>${head}<div class="rc-sum">${sum}${satSum}</div></summary>${inner}</details>`;
-  };
-  if(rc === null) return wrap("rc-none", "Airport reports unavailable", `<div class="rc-verdict">Airport reports unavailable right now</div><div class="rc-text">The airport lookup didn't answer, so there is nothing to compare with the forecast. Tap Refresh to try again.</div>${satB}${note}`);
-  if(!rc.length) return wrap("rc-none", "No recent airport reports", `<div class="rc-verdict">No recent airport reports ${dirTxt}</div><div class="rc-text">No airport ${dirTxt} has a recent sky report (airports off to the side are left out), so there is nothing to compare with the forecast.</div>${satB}${note}`);
   // 2.4.5f: two checks. Near you (airports within about 25 mi against the forecast for your spot) and, when the forecast
   // has a toward-the-sun reading, out where it looks (airports near that spot against the forecast there).
   // Matching rule: airports only see below 12,000 ft. When they report cloud, the forecast is given credit for its low OR mid
   // cloud (a deck at 5,500 ft above a mountain airport is "mid" to the model). When they are clear, only forecast LOW cloud counts.
-  const beamSpot = where === "toward the sun";
+  const beamSpot = where === "toward the sun", list = rc || [];
   const F = (fc && typeof fc === "object") ? fc : { low: beamSpot ? 0 : fc, mid: 0, bLow: beamSpot ? fc : null, bMid: 0 };
-  const rows = rc.map(r => {
-    const code = r.sky.pct === 0 ? "CLR" : r.sky.code + (r.sky.base != null ? " " + (Math.round(r.sky.base / 100) * 100).toLocaleString("en-US") + " ft" : "");
-    return `<div class="rc-row"><span><b>${rcEsc(r.id)}</b> ${rcEsc(r.name)}<br><small>${fmtDist(r.km).split(" · ")[0]} ${compassDir(r.brg)} · ${fmt(frameN(new Date(r.obs * 1000)))}${r.spot ? " · compared with forecast" : ""}</small></span><b>${code}</b></div>`;
-  }).join("");
   const judge = (skies, fLow, fMid) => {
     if(!skies || !skies.length || fLow == null) return null;
     const pcts = skies.map(k => k.pct).sort((x, y) => x - y);
     const agg = pcts.length === 2 ? (pcts[0] + pcts[1]) / 2 : pcts[Math.floor(pcts.length / 2)];
-    const rep = skies.slice().sort((x, y) => Math.abs(x.pct - agg) - Math.abs(y.pct - agg))[0];
-    const baseTxt = rep.base != null ? ` at ${(Math.round(rep.base / 100) * 100).toLocaleString("en-US")} ft` : "";
-    let phr = rep.pct === 0 ? "clear skies below 12,000 ft" : (RC_WORDS[rep.code] || "cloud") + baseTxt;
     // 2.4.5j: when the airports disagree with each other, say so, so the middle report is not read as the whole picture.
-    if(skies.length >= 2){
-      const byPct = skies.slice().sort((x, y) => x.pct - y.pct), lo = byPct[0], hi = byPct[byPct.length - 1];
-      if(hi.pct - lo.pct >= 50) phr = `a mix, from ${lo.pct === 0 ? "clear" : (RC_WORDS[lo.code] || "cloud")} to ${RC_WORDS[hi.code] || "cloud"}, with ${phr} in the middle`;
-    }
-    const fcTxt = "forecast low cloud " + Math.round(fLow) + "%" + (agg >= 25 && fMid != null ? ", mid " + Math.round(fMid) + "%" : "");
+    const w = pct => pct === 0 ? "clear" : pct < 30 ? "a few clouds" : pct < 60 ? "scattered cloud" : pct < 90 ? "a broken deck" : "overcast";
+    const mix = pcts[pcts.length - 1] - pcts[0] >= 50 ? `The airports differ, from ${w(pcts[0])} to ${w(pcts[pcts.length - 1])}.` : "";
     // 2.4.8y: tightened. Scattered cloud (about 44%) or more against a forecast 30+ points lower now counts as "more cloud" (it was 60% and 35 points).
-    // Under 60% it is a mild case (amber); 60%+ with a 35-point gap stays the strong case (red).
     const gapMore = agg - Math.max(fLow, fMid || 0);
-    const more = agg >= 40 && gapMore >= 30, strong = agg >= 60 && gapMore >= 35, less = fLow >= 60 && fLow - agg >= 35;
-    return { bad: more || less, dir: more ? "more" : less ? "less" : null, strong, phr, fcTxt };
+    const more = agg >= 40 && gapMore >= 30, less = fLow >= 60 && fLow - agg >= 35;
+    return { bad: more || less, dir: more ? "more" : less ? "less" : null, agg, mix };
   };
-  const near = judge(rc.cmpNear || (beamSpot ? null : rc.map(r => r.sky)), F.low, F.mid);
-  const far = beamSpot ? judge(rc.cmp || rc.map(r => r.sky), F.bLow, F.bMid) : null;
-  const farWhere = `About ${fmtDist(SUN_PATH_SAMPLE_KM)} out ${dirTxt}`;
-  let text = "";
-  if(near) text += `Near you: ${near.fcTxt}, airports report ${near.phr}.<br>`;
-  else text += `Near you: no airport within ${fmtDist(40).split(" · ")[0]} toward the sun is reporting.<br>`;
-  if(beamSpot) text += far ? `${farWhere}: ${far.fcTxt}, airports report ${far.phr}.` : `${farWhere}: forecast low cloud ${Math.round(F.bLow)}%, but no airport within ${fmtDist(RC_SPOT_BAND_KM).split(" · ")[0]} of that spot is reporting, so that can't be checked.`;
-  let cls, hl;
-  if(!near && !far){ cls = "rc-none"; hl = "Can't check the forecast here"; }
-  else if((near && near.bad) || (far && far.bad)){
-    // 2.4.5j: say which way they differ. Airports with MORE cloud than the forecast means a blocker the score may miss (red);
-    // a forecast HEAVIER than the reports means the score may be low (amber).
-    const nb = near && near.bad, fb = far && far.bad, dirs = [nb ? near.dir : null, fb ? far.dir : null].filter(Boolean);
-    const w = (nb && fb) || !beamSpot ? "" : nb ? " near you" : " toward the sun";
-    cls = ((nb && near.strong) || (fb && far.strong)) ? "rc-bad" : "rc-warn";
-    hl = dirs.length === 2 && dirs[0] !== dirs[1] ? "Disagrees with the forecast"
-       : dirs[0] === "more" ? "Airports show more cloud than the forecast" + w : "Forecast is heavier than the airport reports" + w;
+  const near = judge(list.cmpNear || (beamSpot ? null : list.map(r => r.sky)), F.low, F.mid);
+  const far = beamSpot ? judge(list.cmp || list.map(r => r.sky), F.bLow, F.bMid) : null;
+  // The satellite readings shown are the same two points the live score uses: overhead, and the one nearest the light-path spot.
+  const satAt = km => { if(!sat) return undefined; let b = null; sat.pts.forEach(p => { if(b == null || Math.abs(p.km - km) < Math.abs(b.km - km)) b = p; }); return b ? b.lowmid : undefined; };
+  const row = (label, v, on, about) => `<span>${label}</span><div class="rb-t" aria-hidden="true"><i${on ? ' class="on"' : ""} style="width:${Math.max(0, Math.min(100, v))}%"></i></div><b${on ? ' class="on"' : ""}>${about ? "~" : ""}${Math.round(v)}%</b>`;
+  const none = (label, txt) => `<span>${label}</span><span class="rb-no">${txt}</span>`;
+  // The satellite's low and mid cloud disagrees at 40 points or more, or at 30 when it backs up airports that disagree.
+  const satGap = (sv, f, j) => sv == null ? null : (Math.abs(sv - f) >= 40 || (j && j.bad && Math.abs(sv - f) >= 30 && (sv > f) === (j.dir === "more"))) ? (sv > f ? "more" : "less") : null;
+  const sec = (title, side, fLow, fMid, j, sv, noApt) => {
+    const f = Math.max(fLow || 0, fMid || 0), satBad = satGap(sv, f, j) !== null;
+    const notes = [];
+    if(j && j.mix) notes.push(j.mix);
+    if(j && !j.bad && j.agg < 25 && (fMid || 0) - j.agg >= 30) notes.push("Airports only see cloud below 12,000 ft, so they can miss mid cloud.");
+    return `<div class="sb-h"><span>${title}</span><small>${side}</small></div><div class="rc-sub">Low and mid cloud</div><div class="rb">${row("Forecast", f)}`
+      + (j ? row("Airports", j.agg, j.bad, j.agg > 0 && j.agg < 100) : none("Airports", rc === null ? "Unavailable right now" : noApt))
+      + (sat ? (sv == null ? none("Satellite", "Hidden by high cloud") : row("Satellite", sv, satBad)) : none("Satellite", "Unavailable right now")) + `</div>`
+      + (notes.length ? `<div class="rc-sub" style="margin-top:7px">${notes.join(" ")}</div>` : "");
+  };
+  const km = agUnits() === "km", toward = `toward the ${evLc}`;
+  let secs = sec("Overhead", km ? "airports within 40 km" : "airports within 25 mi", F.low, F.mid, near, satAt(0), "None reporting nearby");
+  if(beamSpot) secs += sec(`Toward the ${evLc}`, km ? `about ${SUN_PATH_SAMPLE_KM} km` : `about ${Math.round(SUN_PATH_SAMPLE_KM / 16.09) * 10} mi`, F.bLow, F.bMid, far, satAt(SUN_PATH_SAMPLE_KM), "None reporting out there");
+  // Satellite check (2.4.5e): high cloud 40 points or more from the forecast's. Airports can't see it, so it has its own section.
+  const hiOk = fcHigh != null && isFinite(fcHigh), hiBad = !!(sat && hiOk && Math.abs(sat.high - fcHigh) >= 40), hiMore = hiBad && sat.high > fcHigh;
+  if(hiOk) secs += `<div class="sb-h"><span>High cloud</span><small>catches the color</small></div><div class="rb">${row("Forecast", fcHigh)}${sat ? row("Satellite", sat.high, hiBad) : none("Satellite", "Unavailable right now")}</div>`;
+  let hl, tip = "";
+  const sNear = satGap(satAt(0), Math.max(F.low || 0, F.mid || 0), near), sFar = beamSpot ? satGap(satAt(SUN_PATH_SAMPLE_KM), Math.max(F.bLow || 0, F.bMid || 0), far) : null;
+  const nb = near && near.bad, fb = far && far.bad;
+  if(nb || fb){
+    // 2.4.5j: say which way they differ. More cloud than the forecast is a blocker the score may miss; less means the score may be low.
+    const dirs = [nb ? near.dir : null, fb ? far.dir : null].filter(Boolean), w = (nb && fb) || !beamSpot ? "" : nb ? " overhead" : " " + toward;
+    if(dirs.length === 2 && dirs[0] !== dirs[1]) hl = `${near.dir === "more" ? "More" : "Less"} cloud overhead than forecast, ${far.dir} ${toward}`;
+    else { hl = `${dirs[0] === "more" ? "More" : "Less"} cloud${w} than forecast`; tip = dirs[0] === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast."; }
   }
-  else if(beamSpot && !far){ cls = "rc-none"; hl = "Agrees near you, can't check farther out"; }
-  else if(beamSpot && !near){ cls = "rc-ok"; hl = "Agrees with the forecast toward the sun"; }
-  else { cls = "rc-ok"; hl = "Agrees with the forecast"; }
-  return wrap(cls, hl, `<div class="rc-verdict">${hl}</div><div class="rc-text">${text.replace(/<br>$/, "")}</div>${rows}${satB}${note}`);
+  else if(sNear || sFar){
+    const d = sFar || sNear, w = sNear && sFar && sNear === sFar ? "" : sFar ? " " + toward : beamSpot ? " overhead" : "";
+    hl = `Satellite shows ${d} cloud${w} than forecast`;
+    tip = (sFar ? far : near) ? "The airports there agree with the forecast." : d === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast.";
+  }
+  else if(hiBad){ hl = `${hiMore ? "More" : "Less"} high cloud than forecast`; }
+  else if(rc === null) hl = sat ? "Satellite agrees with the forecast" : "Airport reports unavailable right now";
+  else if(!near && !far && satAt(0) != null) hl = "Satellite agrees with the forecast";
+  else if(!near && !far) hl = list.length ? "Can't check the forecast here" : "No airports reporting nearby";
+  else if(beamSpot && !far) hl = satAt(SUN_PATH_SAMPLE_KM) != null ? "Agrees with the forecast" : "Agrees overhead, can't check farther out";
+  else if(beamSpot && !near) hl = `Agrees with the forecast ${toward}`;
+  else hl = "Agrees with the forecast";
+  if(hiBad) tip = [tip, (nb || fb || sNear || sFar) ? `The satellite also shows ${hiMore ? "more" : "less"} high cloud than forecast.` : "", hiMore && fcHigh < 30 && !(nb || fb || sNear || sFar) ? (minsLeft > 0 ? `If it holds until ${evLc}, there could be more color than the score suggests.` : "There may be more color than the score suggests.") : !(nb || fb || sNear || sFar) ? "The sky may differ from what the score assumes." : ""].filter(Boolean).join(" ");
+  const rows = list.map(r => {
+    const code = r.sky.pct === 0 ? "Clear" : ({ FEW: "Few", SCT: "Scattered", BKN: "Broken", OVC: "Overcast", OVX: "Overcast", VV: "Overcast" }[r.sky.code] || r.sky.code) + (r.sky.base != null ? "<br><small>" + (Math.round(r.sky.base / 100) * 100).toLocaleString("en-US") + " ft</small>" : "");
+    return `<div class="rc-row"><span>${rcEsc(r.name)} <small>${rcEsc(r.id)}</small><br><small>${fmtDist(r.km).split(" · ")[0]} ${compassDir(r.brg)} · ${fmt(frameN(new Date(r.obs * 1000)))}${r.spot ? " · checks the light path" : ""}</small></span><b style="text-align:right">${code}</b></div>`;
+  }).join("");
+  const how = `<div class="rc-note">This compares the forecast with what is being reported right now. Airports give cloud in steps (few, scattered, broken, overcast), so their percentages are approximate, and they only see cloud below 12,000 ft. ${sat ? "The satellite sees high cloud, where most of the color comes from, but only as of its last scan, and NOAA still calls it beta. " : ""}Gold marks a reading that disagrees with the forecast. The score moves toward these reports, more and more as the time gets closer.</div>`;
+  const more = (key, label, inner) => inner ? `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${fold[key] ? "true" : "false"}">${label}</button><div data-hero-body="${key}"${fold[key] ? "" : " hidden"}>${inner}</div>` : "";
+  const cls = nb || fb || sNear || sFar || hiBad ? "rc-differs" : near || far ? "rc-ok" : "rc-none";
+  return `<details class="rc-card ${cls}" data-fold="rc"${fold.rc === false ? "" : " open"}><summary><div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div><div class="rc-sum">${hl}${sat && !hiBad ? ` · High cloud ${sat.high}%` : ""}</div></summary>`
+    + `<div class="rc-verdict">${hl}</div>${tip ? `<div class="rc-sub">${tip}</div>` : ""}${secs}`
+    + `<div class="sb-more">${more("rcapt", `Airports used (${list.length})`, rows)}${more("rcsat", "Satellite by distance", satHtml(sat, dirTxt))}${more("rchow", "How this check works", how)}</div></details>`;
 }
 function rcSkelHtml(mode, minsLeft, where){
-  const ob = Math.floor(Date.now() / 1000);
-  // 2.4.5m: five rows (the most the real card lists), the last three marked like the airports used in the verdict, so the placeholder is as tall as the real card.
-  const fake = ["KXXX", "KXXY", "KXXZ", "KXYX", "KXYY"].map((id, i) => ({ id, name: "Placeholder airport name", km: 10 + i, brg: 200, obs: ob, spot: i >= 2, sky: { pct: 0, code: "CLR", base: null } }));
-  const sat = { scan: new Date(), pts: [0, 40, 80, 120, 160, 240].map(km => ({ km, high: 20, lowmid: 5 })), high: 20, lowmid: 5, maxHigh: 30 };
-  return rcCardHtml(fake, mode, minsLeft, 10, where, sat, 20)
-    .replace(/rc-ok|rc-bad/, "rc-none rc-skel")
+  const ob = Math.floor(Date.now() / 1000), sky = { pct: 0, code: "CLR", base: null };
+  // The real card with dummy readings, so the placeholder is as tall as the card that replaces it.
+  const fake = ["KXXX", "KXXY", "KXXZ", "KXYX", "KXYY"].map((id, i) => ({ id, name: "Placeholder", km: 10 + i, brg: 200, obs: ob, sky }));
+  fake.cmpNear = [sky]; fake.cmp = [sky];
+  const sat = { scan: new Date(), pts: [0, 40, 80, 120, 160, 240].map(km => ({ km, high: 20, lowmid: 5 })), high: 20, hl: 20, top: 5, lowmid: 5, maxHigh: 30 };
+  return rcCardHtml(fake, mode, minsLeft, { low: 5, mid: 5, bLow: 5, bMid: 5 }, where, sat, 20)
+    .replace("rc-card rc-ok", "rc-card rc-none rc-skel")
     .replace(/(<div class="rc-head"><span>Reality check<\/span><span>)[^<]*/, "$1Checking…");
 }
 // The forecast gives sunrise/sunset as a local time at the PLACE (no offset). Turn that into a real moment using the place's timezone,
@@ -3548,7 +3541,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0c (test)";
+const RATE_VER = "2.8.0d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3656,13 +3649,15 @@ function rcSlot(eventIso, mode, az, fc, where, fcHigh, quiet){
   if(!(minsLeft > -PEAK_OFFSET_MIN && minsLeft <= 180)){ el.innerHTML = '<div class="rc-hint">Reality check appears within 3 hours of sunrise or sunset. It compares airport and satellite reports with the forecast, and as the time gets closer it blends them into the score.</div>'; return; }
   const loc = state.loc, key = [loc.lat.toFixed(2), loc.lon.toFixed(2), eventIso].join("|");
   const draw = (rc, sat) => { if(!el.isConnected) return; el.innerHTML = rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh); const d = el.querySelector("details.rc-card"); if(d) d.addEventListener("toggle", () => { state.fold = state.fold || {}; state.fold.rc = d.open; }); liveSync(); };
-  if(state.rc && state.rc.key === key && Date.now() - state.rc.at < 600000) { draw(state.rc.list, state.rc.sat); return; }
+  const beam = where === "toward the sun";   // 2.8.0d: reports fetched before the toward-the-sun forecast was in leave out the airports out there, so they are not reused once it is
+  if(state.rc && state.rc.key === key && (state.rc.beam || !beam) && Date.now() - state.rc.at < 600000) { draw(state.rc.list, state.rc.sat); return; }
   // Hold the card's space while the reports load, so the cards below don't jump when it appears
   if(!(quiet && el.querySelector("details.rc-card:not(.rc-skel)"))) el.innerHTML = rcSkelHtml(mode, minsLeft, where);
-  Promise.allSettled([rcLoad(loc, eventIso, az, where === "toward the sun"), satLoad(loc, az)]).then(([a, b]) => {
+  Promise.allSettled([rcLoad(loc, eventIso, az, beam), satLoad(loc, az)]).then(([a, b]) => {
+    if(!beam && state.rcArgs && state.rcArgs[0] === eventIso && state.rcArgs[4] === "toward the sun") return;   // a newer check with the far airports is already on its way
     const list = a.status === "fulfilled" ? a.value : null, sat = b.status === "fulfilled" ? b.value : null;
     if(!list && !sat){ if(el.isConnected) el.innerHTML = ""; return; }
-    if(list) state.rc = { key, at: Date.now(), list, sat }; // a failed airport lookup is not remembered, so the next draw tries again
+    if(list) state.rc = { key, at: Date.now(), list, sat, beam }; // a failed airport lookup is not remembered, so the next draw tries again
     draw(list, sat);
   });
 }
