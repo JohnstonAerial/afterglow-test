@@ -8,7 +8,7 @@
 
 Afterglow predicts how good a sunrise or sunset is actually going to look — not just whether the sun is up, but whether the sky will put on a show. Built for planning drone shoots, timelapses, and just knowing when to grab a camera.
 
-☕ **Free to use.** If it helped you catch an epic shot — sunrise, sunset, or a moon timelapse — you can [buy me a coffee](https://buymeacoffee.com/JohnstonAerial).
+☕ **Free to use.** If you enjoy using Afterglow, you can [buy me a coffee](https://buymeacoffee.com/JohnstonAerial).
 
 ## Screenshots
 
@@ -374,7 +374,7 @@ Afterglow has no accounts and no ads. If you search by a US ZIP code that the pl
 
 ## Support this project
 
-Afterglow is free. If it's saved you time, or helped you catch an epic sunset, sunrise, or moon shot you'd have otherwise missed, you can [buy me a coffee ☕](https://buymeacoffee.com/JohnstonAerial). It helps cover the time I put into keeping it accurate.
+Afterglow is free. If you enjoy using it, you can [buy me a coffee ☕](https://buymeacoffee.com/JohnstonAerial). It helps cover the time I put into keeping it accurate.
 
 Thank you, and good light.
 — Jim, Johnston Aerial
