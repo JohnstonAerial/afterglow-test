@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.1a -->
+<!-- Afterglow v2.8.1b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -968,7 +968,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.1a</div>
+    <div class="test-ver">🧪 TEST · v2.8.1b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3635,12 +3635,12 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.1a (test)";
+const RATE_VER = "2.8.1b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
 function rateOff(){ try{ return localStorage.getItem(RATE_OFF_KEY) === "1"; }catch(e){ return false; } }
-const RATE_SET = `Don\u2019t want this card? Turn it off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.`;   // 2.5.31e: says where the off switch is (the arrow only folds it for this sunrise or sunset)
+const RATE_SET = `Turn this card off in <button type="button" class="rate-setlink" id="rateSet">Settings</button>.`;   // 2.5.31e: says where the off switch is (the arrow only folds it for this sunrise or sunset)
 function rateHead(t){ return `<button type="button" class="rate-top" id="rateHide" aria-expanded="true"><span class="rate-q">${t}</span></button>`; }
 function rateLsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function rateLsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -3703,7 +3703,7 @@ function rateSlot(){
       <div id="rateMore" hidden><input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
       <button type="button" class="rate-send" id="rateSend" disabled>Send my rating</button>
       <div class="rate-fine" id="rateFine">Sends your rating, note, rounded location and what the app showed. No name, no account.</div>
-      ${planMore("ratewhat", "What gets sent", `<div class="rate-fine" style="margin-top:0">Your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km.</div><div class="rate-fine" style="margin-bottom:6px">${RATE_SET}</div>`)}</div></div>`;
+      ${planMore("ratewhat", "What gets sent", `<div class="rate-fine" style="margin-top:0">Your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km.</div>`)}</div><div class="rate-fine">${RATE_SET}</div></div>`;   // 2.8.1b: the way to turn the card off shows before a rating is picked
     fold();
     // 2.8.0zb: just the question and the five buttons until one is picked; tapping it again un-picks it. The pick and note are kept if the page redraws.
     let band = null;
