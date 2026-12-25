@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0p -->
+<!-- Afterglow v2.8.0q -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -495,8 +495,8 @@ timesApply();
   }
   .plan-clock{ font-size:26px; font-weight:600; line-height:1.15; font-variant-numeric:tabular-nums; color: var(--sand); margin: 2px 0 4px; }
   .plan-range{ -webkit-appearance:none; appearance:none; width:100%; height:38px; background:transparent; margin:4px 0 0; }
-  .plan-range::-webkit-slider-runnable-track{ height:8px; border-radius:4px; background: var(--track); }
-  .plan-range::-moz-range-track{ height:8px; border-radius:4px; background: var(--track); }
+  .plan-range::-webkit-slider-runnable-track{ height:8px; border-radius:4px; background: var(--track); box-shadow:0 0 0 1px var(--line); }
+  .plan-range::-moz-range-track{ height:8px; border-radius:4px; background: var(--track); box-shadow:0 0 0 1px var(--line); }
   .plan-range::-webkit-slider-thumb{ -webkit-appearance:none; width:30px; height:30px; border-radius:50%; background: var(--sand); border:3px solid var(--gold); margin-top:-11px; }
   .plan-range::-moz-range-thumb{ width:24px; height:24px; border-radius:50%; background: var(--sand); border:3px solid var(--gold); }
   .plan-ticks{ display:flex; justify-content:space-between; font-size:12px; color: var(--slate); }
@@ -878,6 +878,18 @@ timesApply();
   html[data-theme="light"] .day-dock .day-step{ background: transparent; }
   html[data-theme="light"] .plan-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
   html[data-theme="light"] .plan-date{ color-scheme: only light; }
+  /* 2.8.0q: tablets and computers */
+  @media (min-width:721px){
+    /* the pinned day and time bars run the full width of the screen, as they do on a phone, instead of ending in mid-air */
+    .wrap{ overflow-x:visible; } body{ overflow-x:clip; }
+    .day-dock, .plan-dock, html[data-theme="light"] .day-dock, html[data-theme="light"] .plan-dock{ box-shadow:none; border-color:transparent; }
+    .day-dock::before, .plan-dock::before{ content:""; position:absolute; z-index:-1; top:0; bottom:-1px; left:calc(50% - 50vw); width:100vw; background:inherit; border-bottom:1px solid var(--line); box-shadow:0 2px 16px rgba(0,0,0,0.4); }
+    html[data-theme="light"] .day-dock::before, html[data-theme="light"] .plan-dock::before{ box-shadow:0 2px 14px rgba(30,35,70,0.16); }
+    .map-wrap:not(.full){ height:clamp(300px, 42vh, 420px); }
+    /* Settings scrolls inside itself when the screen is short, with Done always in view */
+    .set-panel{ max-height:calc(100vh - 126px); max-height:calc(100dvh - 126px - env(safe-area-inset-top, 0px)); overflow-y:auto; overscroll-behavior:contain; }
+    .set-panel .set-done{ position:sticky; bottom:0; background:var(--panel); z-index:1; }
+  }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   html[data-theme="light"] .modal, html[data-theme="light"] .map-info-card, html[data-theme="light"] .set-panel, html[data-theme="light"] .theme-panel{ --ink-2:#f7f1e7; --panel:#f7f1e7; }   /* 2.8.0l: pop-ups in the page's cream (their Close strip follows), not near-white */
@@ -934,7 +946,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0p</div>
+    <div class="test-ver">🧪 TEST · v2.8.0q</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2862,7 +2874,7 @@ function moonPathHTML(m){
   const P = m.path; if(!P || !P.alts || P.alts.length < 6) return "";
   // 2.5.9e: draw at the screen's own size (1 unit = 1 px) so text stays the same size on a phone and on a wide Mac window; max-width keeps it inside the card.
   let cw = 390; try{ cw = document.documentElement.clientWidth || 390; }catch(e){}
-  const W = Math.max(300, Math.min(620, cw - 64)), H = W > 450 ? 190 : 168, L = 10, R = 10, T = 22, B = 26, n = P.n, hrs = P.hours;
+  const W = Math.max(300, Math.min(650, cw - 64)), H = W > 450 ? 190 : 168, L = 10, R = 10, T = 22, B = 26, n = P.n, hrs = P.hours;
   const x = i => L + (W - L - R) * i / n;
   const lo = Math.min(-15, Math.floor(Math.min(...P.alts) / 5) * 5), hi = Math.max(30, Math.ceil(Math.max(...P.alts) / 5) * 5);
   const y = a => T + (H - T - B) * (hi - a) / (hi - lo);
@@ -3582,7 +3594,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0p (test)";
+const RATE_VER = "2.8.0q (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4482,7 +4494,7 @@ function planPrintHtml(p, pl, qr){
   return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;"><div style="min-width:0;"><h1>${esc(title)}</h1><div class="pr-sub">${esc(planDateLabel(p.date))} · ${esc(p.loc.name)}${p.loc.name === p.loc.lat.toFixed(4) + ", " + p.loc.lon.toFixed(4) ? "" : " (" + p.loc.lat.toFixed(4) + ", " + p.loc.lon.toFixed(4) + ")"}</div></div>${qrTop}</div>
     <div class="pr-two"><div style="flex:1.2">${planCompassSvg(p, pl)}${hzBlock}</div><div style="flex:1"><h2 style="margin-top:0">The light</h2>${light}${subj}${sky}</div></div>
     ${fly}${notes}
-    <div class="pr-foot"><div>AfterGlow · afterglow.johnstonaerial.com<br>Directions and times are calculated. The Subject's height, and anything in the way you haven't entered, are not known.</div></div>`;
+    <div class="pr-foot"><div>Afterglow · afterglow.johnstonaerial.com<br>Directions and times are calculated. The Subject's height, and anything in the way you haven't entered, are not known.</div></div>`;
 }
 function planGcalUrl(p, pl, mode){
   const w = planShootWindow(pl, mode, p); if(!w || w.bad) return null;
@@ -5156,7 +5168,7 @@ function renderPlan(app, tabsHtml){
   html += checklistBtnHtml(p.loc, "planChk");
   cap("chk", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Share this plan</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}<button class="plan-seg-b" id="planPrint">🖨 Shoot card</button></div>${p.shareMsg ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}${planMore("sharehow", "About the link and shoot card", `<div class="note">The link reopens this place${p.subject ? ', the subject pin' : ''} and date in AfterGlow on any phone. Nothing is stored on a server.</div><div class="note" style="margin-top:6px">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Share this plan</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}<button class="plan-seg-b" id="planPrint">🖨 Shoot card</button></div>${p.shareMsg ? `<div class="note" style="margin-bottom:6px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}${planMore("sharehow", "About the link and shoot card", `<div class="note">The link reopens this place${p.subject ? ', the subject pin' : ''} and date in Afterglow on any phone or tablet. Nothing is stored on a server.</div><div class="note" style="margin-top:6px">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height, what's in the way and a code that reopens this plan.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
   if(!p.calMode) p.calMode = "evening";
@@ -5609,7 +5621,7 @@ function renderPlan(app, tabsHtml){
   const openPlanLink = (link, label) => {
     let q = ""; try{ q = new URL(link, location.href).search; }catch(e){}
     const np = q ? planFromLink(q) : null;
-    if(!np){ p.plansMsg = "That doesn't look like an AfterGlow plan link."; render(); return; }
+    if(!np){ p.plansMsg = "That doesn't look like an Afterglow plan link."; render(); return; }
     let note = "";
     try{ const n = importObst(np.loc, np.obIn); if(n) note = " Added " + n + (n === 1 ? " thing" : " things") + " in the way."; }catch(e){}
     if(np.date && np.date < planToday(np.loc.tz)){ np.date = null; np.linkMin = null; note += " That date has passed, so it opened on today."; }
@@ -5638,7 +5650,7 @@ function renderPlan(app, tabsHtml){
   if(sn) sn.addEventListener("change", () => { p.subject.name = sn.value.trim().slice(0, 40) || "Subject"; render(); });
   const doShare = async (mode) => {
     const url = planLink(p);
-    if(mode === "share"){ try{ await navigator.share({ title: "AfterGlow plan", text: p.loc.name + " · " + planDayLabel(p.date), url }); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+    if(mode === "share"){ try{ await navigator.share({ title: "Afterglow plan", text: p.loc.name + " · " + planDayLabel(p.date), url }); return; }catch(e){ if(e && e.name === "AbortError") return; } }
     try{ await navigator.clipboard.writeText(url); p.shareMsg = "Link copied."; }
     catch(e){ p.shareMsg = "Couldn't copy. Select and copy: " + url; }
     render();
@@ -7245,7 +7257,7 @@ function applyBigText(on){
     const done = "Backup complete. Restore it any time with Restore from file…"; 
     if(window.showSaveFilePicker){
       try{
-        const h = await window.showSaveFilePicker({ id: "afterglow-backup", startIn: "documents", suggestedName: name, types: [{ description: "AfterGlow backup", accept: { "application/json": [".json"] } }] });
+        const h = await window.showSaveFilePicker({ id: "afterglow-backup", startIn: "documents", suggestedName: name, types: [{ description: "Afterglow backup", accept: { "application/json": [".json"] } }] });
         const w = await h.createWritable(); await w.write(file); await w.close(); bkClear(); say(done); return;
       }catch(e){ if(e && e.name === "AbortError") return; }
     }
