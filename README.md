@@ -45,6 +45,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Safari's Adaptive Dark Mode** no longer repaints parts of the app's light theme.
 - **State names match.** Places saved a while ago now read "Asheville, NC", like new ones, instead of "Asheville, North Carolina".
 - **Fixed:** on days when the Moon is up both in the morning and again in the evening, Timelapse & Moon could say it was up only in daylight. It now checks both.
+- **My plans is clearer.** Each saved plan has an **Open** button, and an empty list says how to bring plans over from another browser.
+- **More labels on the Plan map** on tablets and computers: Sun, Moon, sunrise, sunset, moonrise and moonset, without going full screen.
+- **Even score numbers** in Chrome and on Windows.
 - **Moon notes keep up with the day.** The line about the Moon being up at sunrise or sunset goes away once that golden hour has passed, and the graph's legend is drawn like the graph.
 - **Fixed:** Plan could show the next morning's moonset under the date you picked. It now shows that date's own moonset, like Today.
 - **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.

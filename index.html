@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0w -->
+<!-- Afterglow v2.8.0x -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -355,13 +355,16 @@ timesApply();
   .tl-row.glow .k, .tl-row.glow .v, .tl-row.glow .k small{ color: var(--gold); }
   /* 2.8.0a: calmer main card. Gold marks one thing. Serif only for the score. */
   .hero .score-row{ align-items:center; margin-bottom:0; }
-  .hero .score-num{ font-family: ui-serif, Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-weight:600; line-height:1; text-shadow:none; }
+  /* 2.8.0x: score numbers skip Georgia, whose figures sit at different heights; Safari uses its own serif, others Charter, Cambria or Times */
+  .hero .score-num{ font-family: ui-serif, Charter, Cambria, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-weight:600; line-height:1; text-shadow:none; }
   .hero .score-label{ padding-bottom:0; font-weight:600; line-height:1.25; }
   .hero-verdict{ font-size:14px; line-height:1.35; color: rgba(245,230,211,0.8); margin-top:2px; }
   .hero-flag{ font-size:13px; line-height:1.4; color: rgba(245,230,211,0.8); margin-top:8px; }
   .hero-btn{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:4px 0; background:none; border:0; font:inherit; font-size:13.5px; color: rgba(245,230,211,0.78); cursor:pointer; text-align:left; }
   /* 2.8.0u: the Moon graph's legend is drawn like the graph: a gold band and a line */
   .tm-note.mp-key{ display:flex; flex-wrap:wrap; gap:2px 16px; font-size:12px; } .mp-key span{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .mp-key svg{ flex:none; }
+  .plan-saved-open{ color:var(--sand) !important; font-weight:600; }
+  @media (max-width:480px){ .plan-saved{ flex-wrap:wrap; gap:6px 8px; } .plan-saved-go{ flex:1 1 100%; } .plan-saved .plan-saved-x{ flex:1 1 0; min-height:38px; } }
   .plan-more{ color:var(--slate); }   /* 2.8.0l: "tap to read" lines on Plan */
   .hero-btn::after{ content:"▾"; transition: transform .15s; }
   .hero-btn[aria-expanded="true"]::after{ transform: rotate(180deg); }
@@ -429,11 +432,11 @@ timesApply();
   .sp-row.sp-best{ border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .sp-tag{ position:absolute; right:10px; top:-9px; background: var(--ink); border:1px solid var(--gold); border-radius:8px; padding:0 7px; line-height:16px; font-size:11px; color: var(--gold); }
   .sp-nm{ flex:1; min-width:0; } .sp-nm b{ display:block; font-weight:600; font-size:14px; color: var(--sand); } .sp-nm span{ display:block; font-size:12px; color: var(--slate); line-height:1.45; }
-  .sp-sc{ text-align:right; min-width:58px; } .sp-sc b{ display:block; font-family: ui-serif, Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-size:28px; line-height:1; font-weight:600; color: var(--sand); } .sp-sc span{ font-size:12px; color: var(--slate); }
+  .sp-sc{ text-align:right; min-width:58px; } .sp-sc b{ display:block; font-family: ui-serif, Charter, Cambria, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-size:28px; line-height:1; font-weight:600; color: var(--sand); } .sp-sc span{ font-size:12px; color: var(--slate); }
   .ag-cell{ border:1px solid var(--line); background: var(--card); border-radius:12px; padding:8px 10px; cursor:pointer; position:relative; }
   .ag-cell.best{ border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .ag-cell .t1{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
-  .ag-cell .sc{ font-family: ui-serif, Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-size:21px; line-height:1.1; font-weight:600; color: var(--sand); }
+  .ag-cell .sc{ font-family: ui-serif, Charter, Cambria, 'Times New Roman', serif; font-variant-numeric: lining-nums; font-size:21px; line-height:1.1; font-weight:600; color: var(--sand); }
   .ag-cell .lb{ font-size:13px; color: var(--slate); }
   .ag-cell .tm{ font-size:13px; color: var(--sand); font-variant-numeric:tabular-nums; margin-top:5px; white-space:nowrap; }
   .ag-cell .ag-why{ font-size:12px; color: var(--slate); margin-top:1px; line-height:1.3; }
@@ -958,7 +961,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0w</div>
+    <div class="test-ver">🧪 TEST · v2.8.0x</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3620,7 +3623,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0w (test)";
+const RATE_VER = "2.8.0x (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5254,11 +5257,11 @@ function renderPlan(app, tabsHtml){
   const plansInner = `<input class="plan-name" id="planSaveName" maxlength="50" placeholder="Name this plan (optional)" aria-label="Name this plan" value="">
     <div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planSaveBtn">💾 Save this plan</button></div>
     ${p.plansMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.plansMsg)}</div>` : ""}
-    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b>${planSub(x)}</button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No saved plans yet.</div>'}
+    ${myPlans.length ? myPlans.map(x => `<div class="plan-saved"><button class="plan-saved-go" data-plan-load="${esc(x.id)}"><b>${esc(x.name)}</b>${planSub(x)}</button><button class="plan-saved-x plan-saved-open" data-plan-load="${esc(x.id)}" aria-label="Open ${esc(x.name)}">Open</button><button class="plan-saved-x" data-plan-del="${esc(x.id)}">${p.plansDel === x.id ? "Tap again" : "Delete"}</button></div>`).join("") : '<div class="note" style="margin-bottom:8px;">No plans saved in this browser yet. To bring one over, paste its link below. To bring them all, use Settings, Back up &amp; restore.</div>'}
     <div class="plan-name-lbl">Load a plan from a link</div>
     <input class="plan-name" id="planLoadLink" placeholder="Paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
     <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div>
-    ${planMore("planshow", "What gets saved", `<div class="note">The place, date, time, Subject, height and things in the way. It stays on this device, so you can open it again later.</div>`)}`;
+    ${planMore("planshow", "What gets saved", `<div class="note">The place, date, time, Subject, height and things in the way. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
   html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, load, paste a link") + "</span>", plansInner, !!p.plansMsg);
   html += foldBody("tools", "Share, calendar &amp; print", (parts.share || "") + (parts.cal || ""), !!p.shareMsg);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
@@ -5399,6 +5402,7 @@ function renderPlan(app, tabsHtml){
       const layout = () => {
         const sz = map.getSize(), W = sz.x, H = sz.y, mx = 46, my = 16, fsp = map.getContainer().parentNode.querySelector(".map-fs-panel"), crd = map.getContainer().querySelector(".leaflet-control-attribution"), myb = fsp && fsp.offsetHeight ? fsp.offsetHeight + (crd && crd.offsetHeight || 17) + 25 : 30;   // in full screen the time panel and map credit cover the bottom of the map: keep labels above them
         if(fsp && fsp.offsetHeight) map.getContainer().parentNode.style.setProperty("--fsp", fsp.offsetHeight + "px");
+        const labels = p.full || W >= 600;   // 2.8.0x: the small map has room for all the labels on a tablet or computer
         const R = Math.max(38, Math.min(120, Math.round(Math.min(W, H) * 0.3), p.full && W < 345 ? Math.round((W - 132) / 2 - 20) : 120));   // 2.8.0s: very narrow window: fit between the two columns of buttons
         if(R !== ringR){
           ringR = R;
@@ -5415,7 +5419,7 @@ function renderPlan(app, tabsHtml){
           const tx = g.d.x > 0 ? (W - mx - g.o.x) / g.d.x : g.d.x < 0 ? (mx - g.o.x) / g.d.x : Infinity;
           const ty = g.d.y > 0 ? (H - myb - g.o.y) / g.d.y : g.d.y < 0 ? (my - g.o.y) / g.d.y : Infinity;
           const t = Math.min(tx, ty);
-          if(!p.full || !isFinite(t) || t < R + 26){ st.mk.setOpacity(0); st.pt = null; return; }   // small map: only the subject label; the rest show in full screen
+          if(!labels || !isFinite(t) || t < R + 26){ st.mk.setOpacity(0); st.pt = null; return; }   // small map on a phone: only the subject label; the rest show in full screen
           st.mk.setOpacity(1);
           st.pt = g.o.add(g.d.multiplyBy(t)); st.az2 = st.az; st.side = tx <= ty; put.push(st);
         });
@@ -5429,7 +5433,7 @@ function renderPlan(app, tabsHtml){
           const tx = g.d.x > 0 ? (W - mx - g.o.x) / g.d.x : g.d.x < 0 ? (mx - g.o.x) / g.d.x : Infinity;
           const ty = g.d.y > 0 ? (H - myb - g.o.y) / g.d.y : g.d.y < 0 ? (my - g.o.y) / g.d.y : Infinity;
           const t = Math.min(tx, ty);
-          if(!p.full || !isFinite(t) || t < R + 26){ lv.lm.setOpacity(0); return; }
+          if(!labels || !isFinite(t) || t < R + 26){ lv.lm.setOpacity(0); return; }
           lv.lm.setOpacity(1);
           put.push({ mk: lv.lm, pt: g.o.add(g.d.multiplyBy(t)), w: txt.length * 6.4 + 18, side: tx <= ty });
         });
