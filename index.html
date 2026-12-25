@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.1d -->
+<!-- Afterglow v2.8.1e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -970,7 +970,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.1d</div>
+    <div class="test-ver">🧪 TEST · v2.8.1e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1092,7 +1092,7 @@ timesApply();
     <div class="pt-seg" role="group" aria-label="Aim with"><button type="button" id="ptTop" class="on">Top edge</button><button type="button" id="ptBack">Back camera</button></div>
     <div class="pt-dial"><svg viewBox="0 0 220 220" aria-hidden="true">
       <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
-      <text x="110" y="22" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".6">N</text>
+      <g id="ptN" style="transform-origin:110px 110px;transition:transform .12s linear;"><text x="110" y="23" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor" fill-opacity=".7">N</text></g>
       <g id="ptArrow" style="transform-origin:110px 110px;transition:transform .12s linear;"><path d="M110 28 L140 98 L118 98 L118 178 L102 178 L102 98 L80 98 Z" fill="#F2B84B"/></g>
       <circle id="ptHit" cx="110" cy="110" r="46" fill="none" stroke="#7fd99a" stroke-width="5" opacity="0"/>
     </svg></div>
@@ -3637,7 +3637,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.1d (test)";
+const RATE_VER = "2.8.1e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6371,6 +6371,9 @@ function ptDown(which, when, alt){
   PT_DOWN.key = key; PT_DOWN.v = v;
   return v;
 }
+// 2.8.1e: turn a dial part the short way round, so it doesn't spin back when it crosses straight behind you
+const PT_ROT = {};
+function ptTurn(id, deg){ const p = PT_ROT[id] == null ? 0 : PT_ROT[id]; PT_ROT[id] = p + ((deg - p) % 360 + 540) % 360 - 180; $(id).style.transform = "rotate(" + PT_ROT[id].toFixed(1) + "deg)"; }
 function ptDraw(){
   if(!ptBackdrop.classList.contains("open")) return;
   const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun";
@@ -6387,25 +6390,29 @@ function ptDraw(){
     const turn = onAz ? "" : "turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "°";
     const tilt = onAlt ? "" : "tilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "°";
     const below = !up && PT.mode === "top";   // the top edge cannot point below the horizon, so only the direction is useful
-    const on = below ? onAz : onAz && onAlt;
+    // 2.8.1e: near the horizon, held like a compass, only the direction matters (tilt used to flip the arrow backwards just as you faced the right way)
+    const low = !below && PT.mode === "top" && T.alt < 5, evt = PT.ev && PT.at === PT.ev.at && PT.body === "sun" ? PT.ev.what : "";
+    const on = below || low ? onAz : onAz && onAlt;
     line.textContent = below
       ? (onAz ? "You are facing where the " + nm + " is, but it is below the horizon" : nm + " is below the horizon: " + turn + " to face its direction")
-      : on ? "You are pointing at the " + nm : nm + ": " + [turn, tilt].filter(Boolean).join(", ");
+      : low ? (onAz ? "You are facing the " + (evt || nm) : turn.charAt(0).toUpperCase() + turn.slice(1) + " to face the " + (evt || nm))
+      : on ? "You are pointing at the " + (evt || nm) : nm + ": " + [turn, tilt].filter(Boolean).join(", ");
     line.classList.toggle("hit", on);
     hit.style.opacity = on ? 1 : 0;
-    arrow.style.transform = "rotate(" + (onAz ? (below || dAlt > 0 ? 0 : 180) : dAz) + "deg)";
-    arrow.style.opacity = on ? 0.25 : 1;
+    ptTurn("ptArrow", onAz ? (PT.mode === "back" && !onAlt && dAlt < 0 ? 180 : 0) : dAz);   // held flat: turn only. Back camera, held upright: up or down once you face it
+    ptTurn("ptN", -PT.hdg); $("ptN").style.opacity = 1;
+    arrow.style.opacity = on && !low && !below ? 0.25 : 1;
     if(!up) note = PT.mode === "top" ? nm + " is below the horizon now. Pick another time on Plan, or use Back camera to aim down." : nm + " is below the horizon now, so aim below the horizon line.";
     else if(PT.mode === "back" && Math.abs(PT.elev) > 70) note = "Aiming the back camera this high, the heading is not reliable. Try Top edge.";
   } else {
-    line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; arrow.style.transform = "rotate(0deg)";
+    line.classList.remove("hit"); hit.style.opacity = 0; arrow.style.opacity = 0.25; ptTurn("ptArrow", 0); $("ptN").style.opacity = 0;   // no compass: nothing to turn with
     $("ptPV").textContent = "no compass";
     if(PT.state === "denied"){ line.textContent = "The compass is turned off for this page."; note = "To use it, close this window, then allow Motion & Orientation for the site in your browser settings (on an iPhone: Settings, Safari, Motion & Orientation Access), and try again. You can still use the bearing and height above."; }
     else if(PT.state === "none"){ line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "This device has no compass that the page can read (most computers don't). Use the bearing above with a compass or a map."; }
     else if(PT.state === "wait"){ line.textContent = "Waiting for the compass…"; note = "If nothing happens, move the phone in a figure of eight to wake it up."; }
     else { line.textContent = nm + ": face " + compassDir(T.az) + ", " + (up ? Math.round(T.alt) + "° up" : "below the horizon"); note = "Tap Start compass to turn on live pointing."; }
   }
-  if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo and aim the back of it. " : "Hold it like a compass, screen facing you, and tilt up until the top edge points at it. ") + "Compasses can be off a few degrees; keep away from metal and wave the phone in a figure of eight if it looks wrong.";
+  if(PT.state === "live") note = (note ? note + " " : "") + (PT.mode === "back" ? "Hold the phone upright like taking a photo and aim the back of it. " : (T.alt >= 0 && T.alt < 5 ? "Hold it like a compass and turn until the arrow points straight ahead. " : "Hold it like a compass, screen facing you, and tilt up until the top edge points at it. ")) + "Compasses can be off a few degrees; keep away from metal and wave the phone in a figure of eight if it looks wrong.";
   // 2.6.2a: not up yet, or already set: say so, with the next rise
   const dn = ptDown(PT.body, T.when, T.alt);
   if(dn && PT.state !== "denied" && PT.state !== "wait"){
@@ -6424,7 +6431,7 @@ function ptOpen(kind, btn){
     if(isFinite(t0)){
       at = t0;   // at the listed time only the Sun's top edge is still up, so step to the nearest minute its middle is on the horizon
       for(let i = 0; i < 20 && bodyHorizontal(Astronomy.Body.Sun, new Date(at), loc.lat, loc.lon).alt < 0; i++) at += eve ? -60000 : 60000;
-      PT.planAt = at; PT.ev = { at, label: (btn.dataset.day ? btn.dataset.day + " " : "") + (btn.dataset.day ? (eve ? "sunset" : "sunrise") : (eve ? "Sunset" : "Sunrise")) + ", " + fmtTime(btn.dataset.iso) };
+      PT.planAt = at; PT.ev = { at, what: eve ? "sunset" : "sunrise", label: (btn.dataset.day ? btn.dataset.day + " " : "") + (btn.dataset.day ? (eve ? "sunset" : "sunrise") : (eve ? "Sunset" : "Sunrise")) + ", " + fmtTime(btn.dataset.iso) };
     }
     PT.body = "sun";
   }
