@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0v -->
+<!-- Afterglow v2.8.0w -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -636,7 +636,7 @@ timesApply();
   .pt-seg button.on{ color:var(--ink); background:var(--gold); border-color:var(--gold); font-weight:600; }
   .pt-dial{ position:relative; width:min(150px, 17vh); aspect-ratio:1; margin:2px auto 0; }
   .pt-dial svg{ width:100%; height:100%; display:block; }
-  .pt-line{ font-family:Georgia,serif; font-size:17px; line-height:1.2; margin:4px 0 2px; min-height:41px; }
+  .pt-line{ font-weight:600; font-size:16px; line-height:1.2; margin:4px 0 2px; min-height:41px; }
   .pt-line.hit{ color:#7fd99a; }
   .pt-read{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; text-align:left; }
   .pt-read > div{ border:1px solid var(--line); border-radius:10px; padding:5px 9px; background:var(--card); min-width:0; }
@@ -657,10 +657,10 @@ timesApply();
   .ar-top{ position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:calc(env(safe-area-inset-top) + 10px) 12px 0; }
   .ar-seg{ display:flex; gap:6px; }
   #arX{ width:44px; height:44px; padding:0; font-size:20px; line-height:1; }
-  .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-family:Georgia,serif; font-size:19px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
+  .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-weight:600; font-size:18px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
   .ar-line.hit{ color:#7fd99a; }
   .ar-down{ position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 62px); width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center; padding:12px 18px; border-radius:16px; background:rgba(20,22,40,.78); border:1px solid rgba(255,255,255,.25); }   /* 2.6.2a: the Sun or Moon is not up */
-  .ar-down b{ display:block; font-family:Georgia,serif; font-weight:600; font-size:19px; line-height:1.25; }
+  .ar-down b{ display:block; font-weight:600; font-size:18px; line-height:1.25; }
   .ar-down span{ display:block; margin-top:3px; font-size:15px; line-height:1.35; }
   #arView .ar-down button{ margin-top:10px; background:#F2B84B; color:#14172c; border-color:#F2B84B; font-weight:600; min-height:44px; }
   .ar-down[hidden], .ar-down button[hidden]{ display:none; }
@@ -897,6 +897,11 @@ timesApply();
     html[data-theme="light"] .day-dock::before, html[data-theme="light"] .plan-dock::before{ box-shadow:0 2px 14px rgba(30,35,70,0.16); }
     .map-wrap:not(.full){ height:clamp(300px, 42vh, 420px); }
   }
+  /* 2.8.0w: on a wide monitor a full-width bar is a long empty stripe, so it stops just past the cards, as a rounded panel */
+  @media (min-width:1400px){
+    .day-dock, .plan-dock, html[data-theme="light"] .day-dock, html[data-theme="light"] .plan-dock{ border-radius:14px; }
+    .day-dock::before, .plan-dock::before{ left:0; width:100%; box-sizing:border-box; bottom:0; border:1px solid var(--line); border-radius:14px; }
+  }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   html[data-theme="light"] .modal, html[data-theme="light"] .map-info-card, html[data-theme="light"] .set-panel, html[data-theme="light"] .theme-panel{ --ink-2:#f7f1e7; --panel:#f7f1e7; }   /* 2.8.0l: pop-ups in the page's cream (their Close strip follows), not near-white */
@@ -953,7 +958,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0v</div>
+    <div class="test-ver">🧪 TEST · v2.8.0w</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3615,7 +3620,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0v (test)";
+const RATE_VER = "2.8.0w (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
