@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0q -->
+<!-- Afterglow v2.8.0r -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -797,7 +797,7 @@ timesApply();
   .set-seg button{ background:transparent; border:0; color: var(--slate); font:inherit; font-size:13.5px; padding: 7px 12px; cursor:pointer; }
   .set-seg button + button{ border-left:1px solid var(--line); }
   .set-seg button.on{ background: var(--sand); color: var(--ink); font-weight:600; }
-  .newbar{ display:flex; align-items:flex-start; gap:10px; margin:10px auto 0; max-width:620px; width:calc(100% - 40px); box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--sand); font-size:13px; line-height:1.4; }
+  .newbar{ display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--sand); font-size:13px; line-height:1.4; }
   .newbar b{ color:var(--sand); }
   .newbar a{ color:inherit; text-decoration:underline; white-space:nowrap; }
   .newbar .nb-x{ margin-left:auto; flex:none; background:none; border:0; color:var(--slate); font-size:20px; line-height:1; padding:0 4px; cursor:pointer; }
@@ -888,7 +888,8 @@ timesApply();
     .map-wrap:not(.full){ height:clamp(300px, 42vh, 420px); }
     /* Settings scrolls inside itself when the screen is short, with Done always in view */
     .set-panel{ max-height:calc(100vh - 126px); max-height:calc(100dvh - 126px - env(safe-area-inset-top, 0px)); overflow-y:auto; overscroll-behavior:contain; }
-    .set-panel .set-done{ position:sticky; bottom:0; background:var(--panel); z-index:1; }
+    .set-panel .set-done{ position:sticky; bottom:6px; margin-top:20px; background:var(--panel); z-index:1; box-shadow:0 0 0 8px var(--panel); }
+    .set-panel .set-done::before{ content:""; position:absolute; left:-8px; right:-8px; top:-34px; height:26px; background:linear-gradient(transparent, var(--panel)); pointer-events:none; }
   }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
@@ -946,7 +947,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0q</div>
+    <div class="test-ver">🧪 TEST · v2.8.0r</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2991,7 +2992,7 @@ function moonMoreHTML(m){
    shot outright. Unlike the sunrise/sunset score (a single instant), this
    is a window, so it reports the best contiguous stretch rather than one
    number. */
-function findMoonUpWindow(dayStart, lat, lon){
+function findMoonUpWindows(dayStart, lat, lon){
   const dayEnd = new Date(dayStart.getTime() + 24 * 3600000);
   const events = findMoonEvents(dayStart, lat, lon);
 
@@ -2999,7 +3000,7 @@ function findMoonUpWindow(dayStart, lat, lon){
   const upAtEnd = moonHorizontal(dayEnd, lat, lon).alt > MOON_UP_ALT;
 
   // Up to two stretches in one day: up from midnight until a morning set, and
-  // up again from a later rise until a later set or the end of the day. Use the longer.
+  // up again from a later rise until a later set or the end of the day. Longest first.
   const segs = [];
   if(upAtStart){
     const e = events.set || (upAtEnd ? dayEnd : null);
@@ -3010,7 +3011,7 @@ function findMoonUpWindow(dayStart, lat, lon){
     if(e) segs.push({ start: events.rise, end: e });
   }
   segs.sort((a, b) => (b.end - b.start) - (a.end - a.start));
-  return segs.length ? segs[0] : null;
+  return segs;
 }
 
 function timelapseHourScore(cloudPct, windMph){
@@ -3044,11 +3045,11 @@ function scanTimelapseOne(win, hourly, real, fromMs, keep){
   // 2.4.9b: on today, hours already gone by are left out, so the best window is one you can still shoot. fromMs is 'now' (null for other days).
   const trimmed = fromMs != null && win.start.getTime() < fromMs;
   const over = fromMs != null && win.end.getTime() <= fromMs;
-  const points = []; let lit = 0;
+  const points = []; let lit = 0, gone = false;
   hourly.time.forEach((t, i) => {
     const ti = real(new Date(t)).getTime();
     if(ti < win.start.getTime() || ti > win.end.getTime()) return;
-    if(fromMs != null && ti <= fromMs - 3600000) return;
+    if(fromMs != null && ti <= fromMs - 3600000){ if(!keep || keep(ti)) gone = true; return; }
     // 2.5.1g: keep (optional) drops hours that do not suit the shot; the Moon scan keeps only hours after dark.
     if(keep && !keep(ti)){ lit++; return; }
     const lo = hourly.cloud_cover_low ? (hourly.cloud_cover_low[i] ?? 0) : 0, mi = hourly.cloud_cover_mid[i] ?? 0, hi = hourly.cloud_cover_high[i] ?? 0;
@@ -3056,7 +3057,7 @@ function scanTimelapseOne(win, hourly, real, fromMs, keep){
     const wind = Array.isArray(hourly.wind_speed_700hPa) ? (hourly.wind_speed_700hPa[i] ?? null) : null;
     points.push({ ms: ti, time: new Date(t), score: timelapseHourScore(cloud, wind), cloud, wind });
   });
-  if(points.length === 0) return { win, points, bestRun: null, avgCloud: null, over: over || trimmed, trimmed, daylightOnly: lit > 0 };
+  if(points.length === 0) return { win, points, bestRun: null, avgCloud: null, over: over || trimmed, trimmed, daylightOnly: lit > 0 && !gone };
   // Longest/strongest contiguous run of "workable or better" hours.
   const THRESH = 45;
   let bestRun = null, curRun = [];
@@ -3075,10 +3076,15 @@ function scanTimelapseOne(win, hourly, real, fromMs, keep){
 function scanTimelapseWindow(dayStart, lat, lon, hourly, toReal, sunriseIso, sunsetIso){
   // toReal (optional): turns the place's wall-clock moments (dayStart, the hourly times) into real ones. Without it they are used as they are.
   const real = toReal || (x => x);
-  const moonWin = findMoonUpWindow(real(dayStart), lat, lon);
+  const moonWins = findMoonUpWindows(real(dayStart), lat, lon);
   const sunWin = (sunriseIso && sunsetIso) ? { start: real(new Date(sunriseIso)), end: real(new Date(sunsetIso)) } : null;
   const t0 = real(dayStart).getTime(), nowMs = Date.now(), fromMs = (nowMs >= t0 && nowMs < t0 + 24 * 3600000) ? nowMs : null;
-  const sun = scanTimelapseOne(sunWin, hourly, real, fromMs), moon = scanTimelapseOne(moonWin, hourly, real, fromMs, ms => solarHorizontal(new Date(ms), lat, lon).alt < -6);
+  const sun = scanTimelapseOne(sunWin, hourly, real, fromMs);
+  // 2.8.0r: the Moon can be up twice in a day (until a morning set, and again from an evening rise). Look at both and use the one with a better run after dark;
+  // it used to look only at the longer one, so an evening Moon was missed once the morning one had set.
+  const scans = moonWins.map(w => scanTimelapseOne(w, hourly, real, fromMs, ms => solarHorizontal(new Date(ms), lat, lon).alt < -6)).filter(Boolean);
+  const live = scans.filter(x => x.points.length), rank = x => x.bestRun ? 1000 + x.bestRun.avg : x.points.length;
+  const moon = live.length ? live.reduce((a, b) => rank(b) > rank(a) ? b : a) : scans.find(x => !x.daylightOnly && x.over) || scans[0] || null;
   if(sun) sun.isSun = true;
   return { sun, moon, toReal: real, windAvailable: Array.isArray(hourly.wind_speed_700hPa) };
 }
@@ -3594,7 +3600,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0q (test)";
+const RATE_VER = "2.8.0r (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4253,6 +4259,8 @@ function computePlan(p){
     gMorn, gEve, polar
   };
   const moon = computeMoonInfo(t0, lat, lon, (sr || t0).toISOString(), (ss || t0).toISOString(), t1);
+  // 2.8.0r: the moonset of the day you picked, like Today. It used to be the set after that day's moonrise, often the next morning's, under the wrong date.
+  moon.moonset = moon.daySet; moon.moonsetAz = moon.daySetAz; moon.moonsetNextDay = false;
   const sunPts = [], moonPts = [];
   for(let ms = t0.getTime(); ms < t1.getTime(); ms += 10 * 60000){
     const dt = new Date(ms);
@@ -5126,7 +5134,7 @@ function renderPlan(app, tabsHtml){
   let i0 = html.length;
   const jumps2 = jumps.slice(); if(moon.moonset) jumps2.push(["Moonset", moon.moonset]);
   const dockDay = parseLocalDate(p.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
-  const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
+  const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.floor((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
   html = html.replace("<!--FSPANEL-->", fsPanel);
   i0 = html.length;   // the replace above can change the length, so mark the start of the dock after it
   html += `<div class="plan-dock"><div class="dock-date"><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><div class="dock-datelbl" id="dockDateBtn"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></div><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
@@ -5135,7 +5143,7 @@ function renderPlan(app, tabsHtml){
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
   cap("time", i0);
   i0 = html.length;
-  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot</div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.round((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><button type="button" class="pt-open" data-pt="plan">📱 Point your phone</button><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
+  html += `<div class="card" style="margin-bottom:10px;"><div class="hz-head"><div class="label">View from your spot</div><span class="hz-face" id="planHzFace"></span></div><div class="plan-seg hz-jumps" aria-label="Jump to">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.floor((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div><div id="planHz"></div><div id="planReadout"></div><button type="button" class="pt-open" data-pt="plan">📱 Point your phone</button><div class="map-note" style="margin-top:2px;">Flat horizon, no buildings or terrain. Moves with the time bar.</div></div>`;
   cap("hz", i0);
   i0 = html.length;
   cap("jump", i0);
