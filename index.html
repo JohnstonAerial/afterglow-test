@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0za -->
+<!-- Afterglow v2.8.0zb -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,7 +326,7 @@ timesApply();
   details.rc-card > summary::-webkit-details-marker{ display:none; }
   details.rc-card > summary::after{ content:"▾"; position:absolute; right:0; top:-1px; color: var(--slate); font-size:14px; transition: transform .15s; }
   details.rc-card[open] > summary::after{ transform: rotate(180deg); }
-  .rc-sum{ margin-top:8px; font-size:13.5px; line-height:1.4; color: var(--sand); }
+  .rc-sum{ margin:8px 0; font-size:13.5px; line-height:1.4; color: var(--sand); }
   details.rc-card[open] .rc-sum{ display:none; }
   .rc-skel > summary{ pointer-events:none; }
   .rc-skel .rc-sum{ background: var(--line); border-radius:6px; animation: rcPulse 1.4s ease-in-out infinite; }
@@ -965,7 +965,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0za</div>
+    <div class="test-ver">🧪 TEST · v2.8.0zb</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3585,10 +3585,11 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
   const how = `<div class="rc-note">This compares the forecast with what is being reported right now. Airports give cloud in steps (few, scattered, broken, overcast), so their percentages are approximate, and they only see cloud below 12,000 ft. ${sat ? "The satellite sees high cloud, where most of the color comes from, but only as of its last scan, and NOAA still calls it beta. " : ""}Gold marks a reading that disagrees with the forecast. The score moves toward these reports, more and more as the time gets closer.</div>`;
   const more = (key, label, inner) => inner ? `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${fold[key] ? "true" : "false"}">${label}</button><div data-hero-body="${key}"${fold[key] ? "" : " hidden"}>${inner}</div>` : "";
   const cls = nb || fb || sNear || sFar || hiBad ? "rc-differs" : near || far ? "rc-ok" : "rc-none";
-  return `<details class="rc-card ${cls}" data-fold="rc"${fold.rc === false ? "" : " open"}><summary><div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div><div class="rc-sum">${hl}${sat && !hiBad ? ` · High cloud ${sat.high}%` : ""}</div></summary>`
+  return `<details class="rc-card ${cls}" data-fold="rc"${fold.rc ? " open" : ""}><summary><div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div><div class="rc-sum">${hl}${sat && !hiBad ? ` · High cloud ${sat.high}%` : ""}</div></summary>`
     + `<div class="rc-verdict">${hl}</div>${tip ? `<div class="rc-sub">${tip}</div>` : ""}${secs}`
     + `<div class="sb-more">${more("rcapt", `Airports used (${list.length})`, rows)}${more("rcsat", "Satellite by distance", satHtml(sat, dirTxt))}${more("rchow", "How this check works", how)}</div></details>`;
 }
+// 2.8.0zb: the Reality check starts closed; its one-line answer is on the title. Opening it lasts while the page is open.
 function rcSkelHtml(mode, minsLeft, where){
   const ob = Math.floor(Date.now() / 1000), sky = { pct: 0, code: "CLR", base: null };
   // The real card with dummy readings, so the placeholder is as tall as the card that replaces it.
@@ -3627,7 +3628,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0za (test)";
+const RATE_VER = "2.8.0zb (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3680,7 +3681,7 @@ function rateSlot(){
     const done = rateLsGet("ag-rated"), isDone = !!(done && done.key === key);
     let folded = null; try{ folded = localStorage.getItem(RATE_MIN_KEY); }catch(e){}
     if(folded === key){
-      el.innerHTML = `<button type="button" class="rate-slim" id="rateOpen" aria-expanded="false"><span class="rate-q">How was ${lbl}?<small>${isDone ? "You rated it " + done.band : "Tap to rate"}</small></span></button>`;
+      el.innerHTML = `<button type="button" class="rate-slim" id="rateOpen" aria-expanded="false"><span class="rate-q">How was ${lbl}?<small>${isDone ? "You rated it " + done.band + ". Thanks!" : "Tap to rate"}</small></span></button>`;
       $("rateOpen").addEventListener("click", () => { try{ localStorage.removeItem(RATE_MIN_KEY); }catch(e){} rateSlot(); });
       return;
     }
@@ -3692,17 +3693,22 @@ function rateSlot(){
     }
     el.innerHTML = `<div class="rate-card">${rateHead(`How was ${lbl}?`)}
       <div class="rate-bands" role="group" aria-label="Your rating">${RATE_BANDS.map(b => `<button type="button" data-band="${b}" aria-pressed="false">${b}</button>`).join("")}</div>
-      <input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
+      <div id="rateMore" hidden><input class="rate-note" id="rateNote" type="text" maxlength="160" placeholder="Optional: what did the sky do?" autocomplete="off">
       <button type="button" class="rate-send" id="rateSend" disabled>Send my rating</button>
       <div class="rate-fine" id="rateFine">Sends your rating, note, rounded location and what the app showed. No name, no account.</div>
-      ${planMore("ratewhat", "What gets sent", `<div class="rate-fine" style="margin-top:0">Your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km.</div><div class="rate-fine" style="margin-bottom:6px">${RATE_SET}</div>`)}</div>`;
+      ${planMore("ratewhat", "What gets sent", `<div class="rate-fine" style="margin-top:0">Your rating, your note, and what the app showed for ${lbl}: the scores, cloud numbers and airport and satellite readings. Your place is rounded to about 1 km.</div><div class="rate-fine" style="margin-bottom:6px">${RATE_SET}</div>`)}</div></div>`;
     fold();
+    // 2.8.0zb: just the question and the five buttons until one is picked; tapping it again un-picks it. The pick and note are kept if the page redraws.
     let band = null;
-    el.querySelectorAll(".rate-bands button").forEach(b => b.addEventListener("click", () => {
-      band = b.dataset.band;
-      el.querySelectorAll(".rate-bands button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-      $("rateSend").disabled = false;
-    }));
+    const choose = b => {
+      band = b;
+      el.querySelectorAll(".rate-bands button").forEach(x => x.setAttribute("aria-pressed", x.dataset.band === b ? "true" : "false"));
+      $("rateSend").disabled = !b; $("rateMore").hidden = !b;
+      state.ratePick = b ? { key, band: b, text: $("rateNote").value } : null;
+    };
+    el.querySelectorAll(".rate-bands button").forEach(b => b.addEventListener("click", () => choose(b.dataset.band === band ? null : b.dataset.band)));
+    $("rateNote").addEventListener("input", () => { if(state.ratePick) state.ratePick.text = $("rateNote").value; });
+    if(state.ratePick && state.ratePick.key === key){ $("rateNote").value = state.ratePick.text || ""; choose(state.ratePick.band); }
     $("rateSend").addEventListener("click", async () => {
       if(!band) return;
       const btn = $("rateSend"), fine = $("rateFine"); btn.disabled = true; btn.textContent = "Sending…";
@@ -3718,7 +3724,8 @@ function rateSlot(){
         if(!res.ok) throw new Error("status " + res.status);
         const ans = await res.json().catch(() => null);
         if(!ans || ans.ok !== true) throw new Error("not stored");   // an old Worker answers any path with a plain 200; only a stored rating says Thanks
-        rateLsSet("ag-rated", { key, band });
+        rateLsSet("ag-rated", { key, band }); state.ratePick = null;
+        try{ localStorage.setItem(RATE_MIN_KEY, key); }catch(e){}   // one line once it is sent
         rateSlot();
       }catch(e){
         btn.disabled = false; btn.textContent = "Send my rating";

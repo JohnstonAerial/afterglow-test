@@ -31,6 +31,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Simpler Sky breakdown.** A one-line verdict, then a bar each for high, mid and low cloud, with the best range for high cloud (30 to 60%) shaded. Cloud **overhead** and cloud **toward the sunrise or sunset** (about 110 miles out, where the low light comes from) are now listed separately, with "Dimmed" when some light still gets through and "Blocked" when hardly any does. Gold marks only what matters most. **Sketch of the sky** and **How this is scored** open with a tap.
 - **Reality check matches.** The same two headings as Sky breakdown, with forecast, airports and satellite as bars, so you can see whether they agree. Gold marks only a reading that disagrees. The airport list, the satellite by distance and the explanation open with a tap.
 - **Timelapse & Moon is one plain card.** Timelapse windows come first, then where the Moon is, its times and its path. The labels on the path no longer sit on the curve. The fist tip now says how to hold your fist (thumb on top), and it and the notes on accuracy open with a tap.
+- **Reality check starts closed.** The answer is on its title line, like "Agrees with the forecast"; tap it for the details.
 - **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
 - **Outlook matches.** Plain lettering and even numbers, a **Best** tag on the best one of the next 7 days, and every Flat or Fair day now has a reason.
 - **Plan matches too.** Plain lettering, an even clock, and sunrise listed before sunset. The map is a little taller so its buttons no longer cover the map credits.
@@ -38,7 +39,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Full-screen map.** The way out is now a clear **✕ Close** button, the map credits are no longer behind the time panel, your spot opens in the middle of the part you can see, and the subject's label no longer hides under its pin or the buttons.
 - **Settings keeps Done in view** at every size; the list scrolls behind it.
 - **Tidier on tablets and computers.** The pinned day and time bars run the full width on a tablet and stop near the cards on a wide monitor, and the Plan map is taller. The full-screen map also fits a narrow split-screen window.
-- **A shorter rating card.** The **How was the sky?** card has one title, plain lettering and a one-line note on what it sends; the full list opens with a tap. It folds with an arrow, like the other cards. What it sends has not changed.
+- **A shorter rating card.** The **How was the sky?** card has one title, plain lettering and a one-line note on what it sends; the full list opens with a tap. It folds with an arrow, like the other cards. It starts as the question and five buttons; the note and **Send** appear once you pick one, and it folds to one line after you send. What it sends has not changed.
 - **Pop-ups match the light theme.** They now use the page's cream instead of near-white.
 - **Reality check leads with what matters.** When the satellite sees much more high cloud than the forecast, and nothing extra is in the way, that is the headline. Airports that can't see mid cloud are no longer counted as agreeing.
 - **The line beside the score** says "mute the color" only when there is cloud in the way.
