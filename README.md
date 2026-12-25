@@ -47,6 +47,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **State names match.** Places saved a while ago now read "Asheville, NC", like new ones, instead of "Asheville, North Carolina".
 - **Fixed:** on days when the Moon is up both in the morning and again in the evening, Timelapse & Moon could say it was up only in daylight. It now checks both.
 - **A Now button on Today.** After looking at other days, one tap takes you back to the next sunrise or sunset.
+- **Your subject's card on Plan starts closed,** with the light at sunrise and sunset on its title. Tap it for the angles and the Moon.
 - **My plans is clearer.** Saving, opening, copying a link and pasting one are now all in that card. Each saved plan has an **Open** button, and an empty list says how to bring plans over from another browser. The other card is now **Calendar & shoot card**.
 - **More labels on the Plan map** on tablets and computers: Sun, Moon, sunrise, sunset, moonrise and moonset, without going full screen.
 - **Even score numbers** in Chrome and on Windows.
