@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0zf -->
+<!-- Afterglow v2.8.0zg -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -968,7 +968,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0zf</div>
+    <div class="test-ver">🧪 TEST · v2.8.0zg</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3635,7 +3635,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0zf (test)";
+const RATE_VER = "2.8.0zg (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3838,6 +3838,7 @@ setInterval(markNowRows, 30000);
 new MutationObserver(markNowRows).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(rcTick, 60000);
 setInterval(moonTick, 60000);
+setInterval(() => { try{ if(state.planTick) state.planTick(); }catch(e){} }, 20000);
 // 2.5.7c: reopening the app after more than 15 minutes does what the Refresh button does (forecast, score, text, Moon card, "Updated" time).
 // Not on the Plan tab (the person may be mid-edit); at most one try every 2 minutes; the page keeps its scroll position.
 const AUTO_REFRESH_MIN = 15;
@@ -3853,7 +3854,7 @@ function autoRefreshIfOld(){
     return true;
   }catch(e){ state.autoRefreshing = false; return false; }
 }
-document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); } } });
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); } try{ if(state.planTick) state.planTick(); }catch(e){} } });
 window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); });
 function renderToday(app, tabsHtml){
   state.fold = state.fold || {};
@@ -5168,7 +5169,7 @@ function renderPlan(app, tabsHtml){
   if(p.minKey !== plKey){ p.minKey = plKey; p.minSet = false; }
   if(p.linkMin != null){ p.min = p.linkMin; p.minSet = true; p.linkMin = null; }
   if(!p.minSet){
-    p.min = (p.date === planToday(tz)) ? Math.round((Date.now() - pl.t0.getTime()) / 60000)
+    p.min = (p.date === planToday(tz)) ? Math.floor((Date.now() - pl.t0.getTime()) / 60000)
           : sun.set ? Math.round((sun.set - pl.t0) / 60000) : Math.round(dayMin / 2);
   }
   p.min = Math.max(0, Math.min(dayMin - 1, p.min)); p.t0ms = pl.t0.getTime();
@@ -5562,6 +5563,7 @@ function renderPlan(app, tabsHtml){
       }).catch(() => { if($("sunMap") === mapEl) mapEl.innerHTML = '<div class="loading" style="padding-top:40%;">Map tiles unavailable — the sky view below still works.</div>'; });
     }
   }
+  function nowMin(){ return Math.max(0, Math.min(dayMin - 1, Math.floor((Date.now() - pl.t0.getTime()) / 60000))); }
   function applyTime(min, touched){
     if(touched) p.minSet = true;
     p.min = min;
@@ -5571,6 +5573,8 @@ function renderPlan(app, tabsHtml){
     const S = bodyHorizontal(Astronomy.Body.Sun, t, la, lo), M = bodyHorizontal(Astronomy.Body.Moon, t, la, lo);
     const desc = h => h.alt >= 0 ? `${Math.round(h.az)}° ${compassDir(h.az)} · ${Math.round(h.alt)}° up` : "below the horizon";
     const clock = $("planTime"); if(clock) clock.textContent = fmtZ(t, tz);
+    const isNow = p.date === planToday(tz) && Math.abs(min - nowMin()) <= 1, n1 = $("planNow"), n2 = $("planNowF");   // 2.8.0zg: Now only shows when the bar is somewhere else, as on Today
+    if(n1) n1.hidden = isNow; if(n2) n2.style.visibility = isNow ? "hidden" : "";   // full screen keeps its place, so the panel stays the same height
     const clockF = $("planTimeF"); if(clockF) clockF.textContent = fmtZ(t, tz);
     const slF = $("planSliderF"); if(slF && +slF.value !== min) slF.value = min;
     const clock2 = $("planTime2"); if(clock2) clock2.textContent = fmtZ(t, tz);
@@ -5619,8 +5623,10 @@ function renderPlan(app, tabsHtml){
   const nowFn = () => {
     const today = planToday(p.loc.tz);
     if(p.date !== today){ p.date = today; p.minSet = false; p.msg = ""; render(); return; }
-    applyTime(Math.max(0, Math.min(dayMin - 1, Math.round((Date.now() - pl.t0.getTime()) / 60000))), true);
+    p.minSet = false; saveUi(); applyTime(nowMin(), false);
   };
+  // 2.8.0zg: until you move it, the bar follows the clock; once you have, only the Now button is checked
+  state.planTick = () => { if(state.view !== "plan" || state.plan !== p || !$("planTime")) return; applyTime(!p.minSet && p.date === planToday(tz) ? nowMin() : p.min, false); };
   $("planNow").addEventListener("click", nowFn);
   const nowF = $("planNowF"); if(nowF) nowF.addEventListener("click", nowFn);
   applyTime(p.min, false);
