@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0s -->
+<!-- Afterglow v2.8.0t -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -951,7 +951,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0s</div>
+    <div class="test-ver">🧪 TEST · v2.8.0t</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2875,6 +2875,13 @@ function fistTip(m){
   return `The Moon is ${Math.round(N.alt)}° up now, about ${t}. ` + how;
 }
 // 2.5.9a: the Moon path card: the Moon's height across the day, with rise/set markers, night and golden-hour bands, and a dot for right now.
+// 2.8.0t: on today, which golden hours are already over? A note about one that has passed is old news. (Same band as the graph: the Sun from 4° below to 6° above the horizon.)
+function moonGoldDone(m){
+  const P = m.path; if(!m.nowPos || !P || !P.sun) return { morn: false, eve: false };
+  const ni = (m.nowPos.at - P.dayStart) / 600000, noon = (P.sunrise.getTime() + P.sunset.getTime()) / 2;
+  let a = -1, b = -1; P.sun.forEach((h, i) => { if(h >= -4 && h < 6){ if(P.dayStart.getTime() + i * 600000 < noon) a = i; else b = i; } });
+  return { morn: a >= 0 && ni > a + 1, eve: b >= 0 && ni > b + 1 };
+}
 function moonPathHTML(m){
   const P = m.path; if(!P || !P.alts || P.alts.length < 6) return "";
   // 2.5.9e: draw at the screen's own size (1 unit = 1 px) so text stays the same size on a phone and on a wide Mac window; max-width keeps it inside the card.
@@ -2940,15 +2947,17 @@ function moonPathHTML(m){
   const upTxt = upMin ? `Up ${Math.floor(upMin / 60)} h ${upMin % 60} m` : "Not up today";
   // one line: what the Moon is doing at the golden hours
   const at = d => P.alts[Math.round(idxOf(d))];
-  const eveUp = at(P.sunset) > 0, mornUp = at(P.sunrise) > 0;
-  const note = eveUp ? "The Moon is up at sunset, so it sits in the sky during evening golden hour."
-    : mornUp ? "The Moon is still up at sunrise, so it sits in the sky during morning golden hour."
-    : "The Moon is below the horizon at both sunrise and sunset today.";
+  const eveUp = at(P.sunset) > 0, mornUp = at(P.sunrise) > 0, done = moonGoldDone(m), am = mornUp && !done.morn, pm = eveUp && !done.eve;
+  const note = am && pm ? "The Moon is up at sunrise and at sunset, so it sits in the sky during both golden hours."
+    : pm ? "The Moon is up at sunset, so it sits in the sky during evening golden hour."
+    : am ? "The Moon is still up at sunrise, so it sits in the sky during morning golden hour."
+    : !eveUp && !mornUp && !done.morn ? "The Moon is below the horizon at both sunrise and sunset today." : "";
   return `<div class="tm-row" style="padding-bottom:0"><span>Height ${m.nowPos ? "today" : "on " + (m.dayName || "this day")}</span><b><small>${upTxt}</small></b></div>
     ${svg}
     <div class="tm-note" style="font-size:12px"><b style="color:var(--sun);">▌</b> golden hour</div>
-    ${m.alignment ? "" : `<div class="tm-note">${note}</div>`}`;
+    ${!note || (m.alignment && !alignOver(m)) ? "" : `<div class="tm-note">${note}</div>`}`;
 }
+function alignOver(m){ const d = moonGoldDone(m); return m.alignment.type === "moonrise-sunset" ? d.eve : d.morn; }
 function moonCardHTML(m){
   // 2.5.11a: moonrise and moonset are both from this calendar day, and the one that comes next is shown first (today); past ones are dimmed. A day with no rise or no set says so.
   const evs = [
@@ -2959,7 +2968,7 @@ function moonCardHTML(m){
   const rank = e => !e.t ? 3 : (nowAt && e.t < nowAt ? 2 : 1);
   evs.sort((a, b) => rank(a) - rank(b) || (a.t && b.t ? a.t - b.t : 0));
   const row = e => `<div class="tm-row${nowAt && e.t && e.t < nowAt ? " past" : ""}"><span>${e.lbl}${e.t ? ` <small>${compassDir(e.az)}</small>` : ""}</span><b>${e.t ? fmt(e.t) : e.none}</b></div>`;
-  const alignNote = m.alignment
+  const alignNote = m.alignment && !alignOver(m)
     ? (m.alignment.type === "moonrise-sunset"
         ? `Moonrise lands within ${m.alignment.minutes} min of sunset — good odds of a big, warm Moon low over the horizon.`
         : `Moonset lands within ${m.alignment.minutes} min of sunrise — worth watching the west as the sun comes up.`)
@@ -3604,7 +3613,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0s (test)";
+const RATE_VER = "2.8.0t (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
