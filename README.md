@@ -30,6 +30,8 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **First and last light** are the two ends of blue hour, so they are on the bar and no longer repeat in the list.
 - **Simpler Sky breakdown.** A one-line verdict, then a bar each for high, mid and low cloud, with the best range for high cloud (30 to 60%) shaded. Cloud **overhead** and cloud **toward the sunrise or sunset** (about 110 miles out, where the low light comes from) are now listed separately, with "Dimmed" when some light still gets through and "Blocked" when hardly any does. Gold marks only what matters most. **Sketch of the sky** and **How this is scored** open with a tap.
 - **Reality check matches.** The same two headings as Sky breakdown, with forecast, airports and satellite as bars, so you can see whether they agree. Gold marks only a reading that disagrees. The airport list, the satellite by distance and the explanation open with a tap.
+- **Timelapse & Moon is one plain card.** Timelapse windows come first, then where the Moon is, its times and its path. The labels on the path no longer sit on the curve. The fist tip and the notes on accuracy open with a tap.
+- **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
 - **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
 - **Fixed:** on a fast connection, the Reality check could leave out the airports toward the sun for up to 10 minutes, which also left them out of the live score.
 - **Fixed:** around sunset, Today could fail to load when the only good timelapse window was right at sunset. Scoring unchanged.
