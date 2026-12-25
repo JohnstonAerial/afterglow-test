@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0zc -->
+<!-- Afterglow v2.8.0zd -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -464,12 +464,10 @@ timesApply();
   .ob-lbl{ flex:0 0 72px; }
   .plan-btn:disabled{ opacity:.35; cursor:default; }
   .dock-date{ display:flex; align-items:center; gap:8px; }
-  .dock-datelbl{ position:relative; overflow:hidden; background:none; border:0; font-family:inherit; margin:0; flex:1 1 auto; min-width:0; text-align:center; font-weight:600; font-size:15px; color: var(--sand); text-decoration: underline dotted; text-underline-offset:4px; padding:6px 4px; cursor:pointer; }
+  .dock-datelbl{ position:relative; overflow:hidden; background:none; border:0; font-family:inherit; margin:0; flex:1 1 auto; min-width:0; text-align:center; font-weight:600; font-size:16px; white-space:nowrap; color: var(--sand); text-decoration: underline dotted; text-underline-offset:4px; padding:6px 4px; cursor:pointer; }
   .dock-dateinp{ position:absolute; left:0; top:0; width:100%; height:100%; min-width:0; max-width:100%; opacity:0; border:0; padding:0; margin:0; -webkit-appearance:none; appearance:none; font-size:16px; cursor:pointer; }
   .plan-dock .dock-top{ margin-top:2px; justify-content:space-between; }
   .dock-hint{ text-align:right; }
-  .dock-date .dock-day{ width:34px; min-width:34px; flex:0 0 34px; height:34px; font-size:18px; line-height:1; }
-  .dock-date .dock-day:disabled{ opacity:.35; }
   .plan-btn.round{ width:36px; min-width:36px; flex:0 0 36px; height:36px; padding:0; border-radius:50%; font-size:16px; }
   .plan-saved-note{ margin:0 0 8px; font-size:13px; }
   .plan-place{ flex:1; min-width:0; text-align:left; display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
@@ -724,7 +722,7 @@ timesApply();
   .map-wrap{ height: clamp(240px, 30vh, 260px); }   /* 2.8.0j: tall enough for the five buttons to clear the map credits */
   @media (max-width:340px){ .map-wrap{ height:258px; } }
   .map-pinhint{ position:absolute; left:52px; right:58px; top:10px; z-index:1001; padding:5px 10px; border-radius:12px; background:rgba(10,11,22,0.82); border:1px solid var(--line); color: var(--sand); font-size:12.5px; line-height:1.3; text-align:center; pointer-events:none; }
-  .plan-dock{ position: sticky; top: 0; z-index: 1100; margin: 0 -20px 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; background: rgb(20,23,44); border-top: 1px solid var(--line); box-shadow: 0 0 16px rgba(0,0,0,0.4); }
+  .plan-dock{ position: sticky; top: 0; z-index: 1100; margin: 0 -20px 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 0 16px rgba(0,0,0,0.4); }
   .dock-top{ display:flex; align-items:center; gap:10px; }
   .dock-lbl{ font-size:12.5px; color: var(--slate); line-height:1.25; }
   .dock-main{ min-width:0; }
@@ -752,7 +750,7 @@ timesApply();
   .day-step{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background: rgba(10,11,22,0.35); color: var(--sand); font-size:20px; line-height:1; cursor:pointer; }
   .day-step:disabled{ opacity:0.3; cursor:default; }
   /* 2.5.13b: one control bar (day arrows + date, then Sunrise | Sunset) under the tabs. It sticks to the top as you scroll, like the Plan time dock. Tap the date to jump back to today. */
-  .day-dock{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1100; margin: 0 -20px 14px; padding: 8px 20px 9px; background: rgb(20,23,44); border-bottom: 1px solid var(--line); box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
+  .day-dock{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1100; margin: 0 -20px 14px; padding: 8px 20px 9px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
   .day-dock .dd-top{ display:flex; align-items:center; gap:8px; }
   .day-dock .dd-date{ flex:1; min-width:0; text-align:center; background:none; border:0; color: var(--sand); font:inherit; font-size:16px; font-weight:600; padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; }
   .day-dock .dd-date .wd-l{ display:none; }
@@ -760,7 +758,8 @@ timesApply();
   .day-dock .dd-date.home{ cursor:pointer; }
   /* 2.8.0za: Now, as on Plan: back to the next sunrise or sunset. Only there when you are looking at something else. */
   .dd-now{ flex:none; height:38px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--slate); font-family:inherit; font-size:14px; cursor:pointer; }
-  @media (max-width:345px){ .day-dock .dd-top{ gap:4px; } .dd-now{ padding:0 9px; } .day-dock .dd-date{ padding:6px 0; } }
+  @media (max-width:345px){ .day-dock .dd-top, .plan-dock .dock-date{ gap:4px; } .dd-now{ padding:0 9px; } .day-dock .dd-date, .dock-datelbl{ padding:6px 0; } }
+  /* 2.8.0zd: the day row on Plan uses the same arrows and Now button as Today, in the same order; Now sits inside so the next arrow never moves */
   .day-dock .toggle-row{ margin: 7px 0 0; }
   .day-dock .toggle-btn{ padding: 8px; }
   .ag-day{ flex-direction:column; align-items:flex-start; justify-content:center; line-height:1.15; }
@@ -888,7 +887,7 @@ timesApply();
   /* The sky card and the map overlays keep their dark look in both themes */
   html[data-theme="light"] .hero{ --sand:#F5E6D3; --slate:#a2abc1; --gold:#F2B84B; --line: rgba(245,230,211,0.14); --card: rgba(245,230,211,0.05); color:#F5E6D3; }
   html[data-theme="light"] .day-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
-  html[data-theme="light"] .day-dock .day-step{ background: transparent; }
+  html[data-theme="light"] .day-dock .day-step, html[data-theme="light"] .plan-dock .day-step{ background: transparent; }
   html[data-theme="light"] .plan-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
   html[data-theme="light"] .plan-date{ color-scheme: only light; }
   /* 2.8.0s: at every size. Settings scrolls inside itself when the screen is short, with Done always in view */
@@ -965,7 +964,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0zc</div>
+    <div class="test-ver">🧪 TEST · v2.8.0zd</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3628,7 +3627,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0zc (test)";
+const RATE_VER = "2.8.0zd (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5177,7 +5176,7 @@ function renderPlan(app, tabsHtml){
   const fsPanel = p.full ? `<div class="map-fs-panel"><div class="map-fs-tap" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div><div class="dock-top"><div class="dock-main"><div class="plan-clock" id="planTimeF">&nbsp;</div><div class="dock-lbl">${dockDay} · drag to move the sun</div></div><button class="plan-seg-b jump" id="planNowF">Now</button></div><input type="range" class="plan-range" id="planSliderF" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}"><div class="map-fs-jumps">${jumps2.map(j => `<button class="plan-seg-b jump" data-jump="${Math.floor((j[1] - pl.t0) / 60000)}">${j[0]}<small>${fmtZ(j[1], tz)}</small></button>`).join("")}</div></div>` : "";
   html = html.replace("<!--FSPANEL-->", fsPanel);
   i0 = html.length;   // the replace above can change the length, so mark the start of the dock after it
-  html += `<div class="plan-dock"><div class="dock-date"><button class="plan-btn round dock-day" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><div class="dock-datelbl" id="dockDateBtn"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></div><button class="plan-btn round dock-day" id="dockNext" aria-label="Next day">›</button><button class="plan-seg-b jump" id="planNow">Now</button></div>
+  html += `<div class="plan-dock"><div class="dock-date"><button class="day-step" id="dockPrev" aria-label="Previous day"${p.date <= planToday(tz) ? " disabled" : ""}>‹</button><div class="dock-datelbl" id="dockDateBtn"><span id="dockDateTxt">${dockDay}</span><input class="dock-dateinp" type="date" id="planDate" value="${p.date}" min="${planToday(tz)}" max="2100-12-31" aria-label="Pick a date"></div><button class="dd-now" id="planNow">Now</button><button class="day-step" id="dockNext" aria-label="Next day">›</button></div>
     <div class="dock-top"><div class="plan-clock" id="planTime">&nbsp;</div><div class="dock-lbl dock-hint">drag to change</div></div>
     <input type="range" class="plan-range" id="planSlider" min="0" max="${dayMin - 1}" step="1" value="${p.min}" aria-label="Time of day" style="--track:${track}">
     <div class="plan-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div></div>`;
