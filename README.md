@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.9.0 (testing)**
+- **Point your phone at the sunset, right from Today.** A button under the score opens **Point your phone** on the Sun, set to the sunset or sunrise you are looking at, so you can see where it will go down or come up. **Use now** switches to where the Sun is this minute. The Moon's button is still in **Timelapse & Moon**.
+
 **Fixed in 2.8.1 (testing)**
 - **Today stays on the sunrise until morning golden hour is over.** When you opened the app or tapped **Now** in the last 15 minutes before sunrise, it had already moved on to that evening's sunset.
 - **The rating card shows its Settings link again** without picking a rating first, for anyone who wants to turn the card off. Scoring unchanged.

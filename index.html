@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.1b -->
+<!-- Afterglow v2.8.1c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -626,6 +626,7 @@ timesApply();
 
   /* 2.5.32a: Point your phone */
   .pt-open{ display:block; width:100%; margin-top:10px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background: var(--card); color: var(--gold); font: inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
+  .pt-ev{ color: var(--sand); margin:12px 0 0; text-wrap:balance; }   /* 2.8.1c: on Today, plain so gold stays with best light */
   #pointBackdrop .modal{ max-width:420px; text-align:center; padding:12px 14px; max-height:calc(100dvh - 24px); overflow-y:auto; }
   #pointBackdrop .modal h3{ margin:0 0 6px; font-size:18px; }
   #pointBackdrop.night .pt-actions{ background:#0b0000; }
@@ -968,7 +969,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.1b</div>
+    <div class="test-ver">🧪 TEST · v2.8.1c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3635,7 +3636,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.1b (test)";
+const RATE_VER = "2.8.1c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4021,6 +4022,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
       })()}
     </div>
   </div>
+  ${loc.lat != null ? `<button type="button" class="pt-open pt-ev" data-pt="event" data-iso="${eventIso}" data-mode="${mode}" data-day="${activeDay > 0 ? parseLocalDate(daily.time[activeDay]).toLocaleDateString([], { weekday: "short" }) : ""}">📱 Point your phone at the ${mode === "evening" ? "sunset" : "sunrise"}</button>` : ""}
   <div id="rcSlot"></div><div id="rateSlot"></div>`;
 
   // 2.5.1t: Sky breakdown as "how much is this helping the color" bars, with a one-line verdict on top.
@@ -6372,7 +6374,7 @@ function ptDraw(){
   if(!ptBackdrop.classList.contains("open")) return;
   const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun";
   const up = T.alt >= 0, azTxt = Math.round(T.az) + "° " + compassDir(T.az), altTxt = up ? Math.round(T.alt) + "° up" : Math.round(-T.alt) + "° below horizon";
-  $("ptTL").textContent = nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now");
+  $("ptTL").textContent = PT.ev && PT.at === PT.ev.at && PT.body === "sun" ? PT.ev.label : nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now");
   $("ptTV").textContent = azTxt + ", " + altTxt;
   $("ptNow").hidden = !PT.planAt || !PT.at;
   const line = $("ptLine"), arrow = $("ptArrow"), hit = $("ptHit");
@@ -6411,12 +6413,22 @@ function ptDraw(){
   }
   $("ptNote").textContent = note;
 }
-function ptOpen(kind){
+function ptOpen(kind, btn){
   let loc = null, at = null;
   if(kind === "plan" && state.plan){ loc = state.plan.loc; at = state.plan.curAt || null; PT.planAt = at; }
   else { loc = state.loc; PT.planAt = null; }
+  PT.ev = null;
+  if(kind === "event" && btn && loc && typeof loc.lat === "number"){   // 2.8.1c: from Today, the Sun at that sunrise or sunset
+    const eve = btn.dataset.mode === "evening", t0 = placeLocalToMs(btn.dataset.iso, state.tz);
+    if(isFinite(t0)){
+      at = t0;   // at the listed time only the Sun's top edge is still up, so step to the nearest minute its middle is on the horizon
+      for(let i = 0; i < 20 && bodyHorizontal(Astronomy.Body.Sun, new Date(at), loc.lat, loc.lon).alt < 0; i++) at += eve ? -60000 : 60000;
+      PT.planAt = at; PT.ev = { at, label: (btn.dataset.day ? btn.dataset.day + " " : "") + (btn.dataset.day ? (eve ? "sunset" : "sunrise") : (eve ? "Sunset" : "Sunrise")) + ", " + fmtTime(btn.dataset.iso) };
+    }
+    PT.body = "sun";
+  }
   if(!loc || typeof loc.lat !== "number") return;
-  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz; PT.at = at; PT.decl = null;
+  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz || (kind === "plan" ? loc.tz : state.tz); PT.at = at; PT.decl = null;
   if(kind === "today") PT.body = "moon";   // the button on Today sits in the Moon card
   $("ptSun").classList.toggle("on", PT.body === "sun"); $("ptMoon").classList.toggle("on", PT.body === "moon");
   ptBackdrop.classList.toggle("night", PT.night);
@@ -6426,7 +6438,7 @@ function ptOpen(kind){
   clearInterval(PT.tick); PT.tick = setInterval(ptDraw, 5000);   // keeps the Sun or Moon position moving when you stand still
 }
 function ptClose(){ if(typeof AR !== "undefined" && AR.open) arClose(); ptBackdrop.classList.remove("open"); ptStop(); clearInterval(PT.tick); AR.raw = null; AR.yawOff = null; AR.wch = null; }
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pt-open"); if(b) ptOpen(b.dataset.pt); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pt-open"); if(b) ptOpen(b.dataset.pt, b); });
 function ptMode(m){ PT.mode = m; PT.hdg = null; PT.elev = null; $("ptTop").classList.toggle("on", m === "top"); $("ptBack").classList.toggle("on", m === "back"); if(PT.state === "live") PT.state = "wait"; ptDraw(); }
 $("ptTop").addEventListener("click", () => ptMode("top"));
 $("ptBack").addEventListener("click", () => ptMode("back"));
