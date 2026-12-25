@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0j -->
+<!-- Afterglow v2.8.0k -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -361,6 +361,7 @@ timesApply();
   .lt-bar{ position:relative; height:24px; }
   .lt-seg{ position:absolute; top:0; bottom:0; border-radius:5px; overflow:hidden; display:flex; align-items:center; padding:0 8px; font-size:11.5px; font-weight:600; white-space:nowrap; }
   .lt-g{ background:#d08a45; color:#2a1604; } .lt-b{ background:#5672c4; color:#fff; padding:0; justify-content:center; }
+  html.bigt .lt-bar .lt-b{ font-size:0.66rem; letter-spacing:-.01em; } @media (max-width:340px){ .lt-b{ color:transparent; } }   /* rem: not enlarged again, so "Blue" stays clear of the gold outline */
   .lt-best{ position:absolute; top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:6px; box-shadow:0 0 0 1px rgba(10,11,22,.55); }
   .lt-tick{ position:absolute; top:-4px; bottom:0; width:2px; margin-left:-1px; background:#fff; }
   .lt-now{ position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; box-sizing:border-box; }
@@ -850,7 +851,7 @@ timesApply();
 
   /* ---------- Light theme (2.1.0) ---------- */
   html[data-theme="light"]{
-    color-scheme: light;
+    color-scheme: only light;   /* 2.8.0k: "only" keeps Safari's Adaptive Dark Mode from repainting the app's own light theme */
     --ink: #f7f1e7; --ink-2: #fffaf1; --sand: #262b45; --slate: #566079; --slate-dim: #78809a;
     --gold: #a35f08; --ember: #c4431a; --rose: #bf3a66;
     --line: rgba(30,35,70,0.18); --card: rgba(255,253,248,0.7); --panel: #fffaf1;
@@ -868,7 +869,7 @@ timesApply();
   html[data-theme="light"] .day-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
   html[data-theme="light"] .day-dock .day-step{ background: transparent; }
   html[data-theme="light"] .plan-dock{ background: var(--panel); box-shadow: 0 2px 14px rgba(30,35,70,0.16); }
-  html[data-theme="light"] .plan-date{ color-scheme: light; }
+  html[data-theme="light"] .plan-date{ color-scheme: only light; }
   html[data-theme="light"] .map-wrap.full .map-fs-panel{ background: rgba(255,250,241,0.96); }
   html[data-theme="light"] .theme-panel{ box-shadow: 0 12px 30px rgba(30,35,70,0.22); }
   html[data-theme="light"] .modal input{ background: rgba(255,255,255,0.8); }
@@ -924,7 +925,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0j</div>
+    <div class="test-ver">🧪 TEST · v2.8.0k</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2216,6 +2217,7 @@ function blurb(s, mode){
   // so they read the actual values rather than inferring from the score.
   if(s.murk) return `Mid and high cloud are both heavily overcast at once — a thick, solid deck rather than a thin layer that can glow. Expect a diffuse, muted glow instead of clean color.`;
   if(s.beam != null && s.beam < 0.35) return `Cloud is sitting between you and the ${horizon} horizon, roughly ${fmtDist(SUN_PATH_SAMPLE_KM)} out along the sun's line. The low sun's light will likely be blocked before it ever reaches the sky above you — the limiting factor here is over there, not overhead.`;
+  if(s.cirrusBoost) return `The satellite shows much more high cloud than the forecast has, and that is the layer that catches color. ${s.fc ? `The forecast alone scores ${s.fc.score}. ` : ""}It could light up if the cloud is still there at ${time} and the low sun can reach it.`;
   if(s.high < 12 && s.mid < 20 && s.low < 20){
     // Clear sky: quote the actual numbers, say what would change it, and only talk about the air when it was measured.
     const pct = v => Math.round(v) + "%";
@@ -2237,15 +2239,19 @@ function blurb(s, mode){
   if(s.score >= 85) return `High cloud sitting right in the sweet spot to catch color, with a clear line to the ${horizon} horizon. Worth being in position early.`;
   if(s.score >= 70) return `Solid setup for ${time} color — enough high cloud to light up, without much in the way lower down.`;
   if(s.score >= 44) return `Workable but not a sure thing. The color may be short-lived.`;
+  if(s.score >= 26 && !cloudInWay(s)) return `Nothing is clearly blocking the light, but the cloud isn't set up well to catch it either. Some modest color is possible.`;
   if(s.score >= 26) return `Cloud is stacked in a way that'll more likely mute the color than light it up. Not worth a long drive.`;
   return `Conditions aren't lining up for much of a show — either too little cloud to scatter light off, or too much of it in the way.`;
 }
 
 // 2.8.0a: the same cases as blurb(), in a few words, for the line beside the score. The full text is behind "Why".
+// 2.8.0k: is there really cloud that dims the light? A middling score alone doesn't say so.
+function cloudInWay(s){ return s.low >= 35 || s.mid >= 50 || (s.beam != null && s.beam < 0.6); }
 function verdictShort(s, mode){
   const horizon = mode === "evening" ? "west" : "east";
   if(s.murk) return "Thick cloud, a muted glow at best";
   if(s.beam != null && s.beam < 0.35) return "Cloud blocks the light to the " + horizon;
+  if(s.cirrusBoost) return "Extra high cloud, color is possible";
   if(s.high < 12 && s.mid < 20 && s.low < 20) return s.score >= 44 ? "Clear sky, a clean glow low down" : "Clear sky, a soft gradient at best";
   if(s.low > 65) return "Low cloud blocks the " + horizon + " horizon";
   if(s.high < 20 && s.midCanvas < 15) return "Little high cloud, so color stays low";
@@ -2253,7 +2259,7 @@ function verdictShort(s, mode){
   if(s.score >= 85) return "High cloud in the sweet spot, clear horizon";
   if(s.score >= 70) return "Good high cloud, little in the way";
   if(s.score >= 44) return "Workable, but color may be brief";
-  if(s.score >= 26) return "Cloud more likely to mute the color";
+  if(s.score >= 26) return cloudInWay(s) ? "Cloud more likely to mute the color" : "A mixed sky, modest color at best";
   return "Not lining up for much of a show";
 }
 
@@ -3462,6 +3468,8 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
   };
   const near = judge(list.cmpNear || (beamSpot ? null : list.map(r => r.sky)), F.low, F.mid);
   const far = beamSpot ? judge(list.cmp || list.map(r => r.sky), F.bLow, F.bMid) : null;
+  // 2.8.0k: airports that show little cloud can't settle a forecast of mid cloud above 12,000 ft, so that is not "agrees".
+  const cantTell = (j, fMid) => !!(j && !j.bad && j.agg < 25 && (fMid || 0) - j.agg >= 30);
   // The satellite readings shown are the same two points the live score uses: overhead, and the one nearest the light-path spot.
   const satAt = km => { if(!sat) return undefined; let b = null; sat.pts.forEach(p => { if(b == null || Math.abs(p.km - km) < Math.abs(b.km - km)) b = p; }); return b ? b.lowmid : undefined; };
   const row = (label, v, on, about) => `<span>${label}</span><div class="rb-t" aria-hidden="true"><i${on ? ' class="on"' : ""} style="width:${Math.max(0, Math.min(100, v))}%"></i></div><b${on ? ' class="on"' : ""}>${about ? "~" : ""}${Math.round(v)}%</b>`;
@@ -3472,7 +3480,7 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
     const f = Math.max(fLow || 0, fMid || 0), satBad = satGap(sv, f, j) !== null;
     const notes = [];
     if(j && j.mix) notes.push(j.mix);
-    if(j && !j.bad && j.agg < 25 && (fMid || 0) - j.agg >= 30) notes.push("Airports only see cloud below 12,000 ft, so they can miss mid cloud.");
+    if(cantTell(j, fMid)) notes.push("Airports only see cloud below 12,000 ft, so they can miss mid cloud.");
     return `<div class="sb-h"><span>${title}</span><small>${side}</small></div><div class="rc-sub">Low and mid cloud</div><div class="rb">${row("Forecast", f)}`
       + (j ? row("Airports", j.agg, j.bad, j.agg > 0 && j.agg < 100) : none("Airports", rc === null ? "Unavailable right now" : noApt))
       + (sat ? (sv == null ? none("Satellite", "Hidden by high cloud") : row("Satellite", sv, satBad)) : none("Satellite", "Unavailable right now")) + `</div>`
@@ -3487,25 +3495,35 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
   let hl, tip = "";
   const sNear = satGap(satAt(0), Math.max(F.low || 0, F.mid || 0), near), sFar = beamSpot ? satGap(satAt(SUN_PATH_SAMPLE_KM), Math.max(F.bLow || 0, F.bMid || 0), far) : null;
   const nb = near && near.bad, fb = far && far.bad;
-  if(nb || fb){
+  const lmMore = (nb && near.dir === "more") || (fb && far.dir === "more") || sNear === "more" || sFar === "more";
+  const lmDiff = nb || fb || sNear || sFar;
+  if(hiMore && !lmMore){
+    // More high cloud is the news when nothing extra is in the way: it is what catches color.
+    hl = "More high cloud than forecast";
+    tip = (minsLeft > 0 ? `If it holds until ${evLc}, it could catch color.` : "It could be catching color now.")
+      + (lmDiff ? ` There is also less low and mid cloud${beamSpot ? (sFar || fb) ? " " + toward : " overhead" : ""}.` : "");
+  }
+  else if(nb || fb){
     // 2.4.5j: say which way they differ. More cloud than the forecast is a blocker the score may miss; less means the score may be low.
     const dirs = [nb ? near.dir : null, fb ? far.dir : null].filter(Boolean), w = (nb && fb) || !beamSpot ? "" : nb ? " overhead" : " " + toward;
     if(dirs.length === 2 && dirs[0] !== dirs[1]) hl = `${near.dir === "more" ? "More" : "Less"} cloud overhead than forecast, ${far.dir} ${toward}`;
     else { hl = `${dirs[0] === "more" ? "More" : "Less"} cloud${w} than forecast`; tip = dirs[0] === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast."; }
   }
   else if(sNear || sFar){
-    const d = sFar || sNear, w = sNear && sFar && sNear === sFar ? "" : sFar ? " " + toward : beamSpot ? " overhead" : "";
+    const d = sFar || sNear, w = sNear && sFar && sNear === sFar ? "" : sFar ? " " + toward : beamSpot ? " overhead" : "", j = sFar ? far : near;
     hl = `Satellite shows ${d} cloud${w} than forecast`;
-    tip = (sFar ? far : near) ? "The airports there agree with the forecast." : d === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast.";
+    tip = (d === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast.")
+      + (!j ? "" : cantTell(j, sFar ? F.bMid : F.mid) ? " The airports there can't confirm it." : " The airports there agree with the forecast.");
   }
-  else if(hiBad){ hl = `${hiMore ? "More" : "Less"} high cloud than forecast`; }
+  else if(hiBad){ hl = `${hiMore ? "More" : "Less"} high cloud than forecast`; tip = "There may be less up there to catch color."; }
   else if(rc === null) hl = sat ? "Satellite agrees with the forecast" : "Airport reports unavailable right now";
   else if(!near && !far && satAt(0) != null) hl = "Satellite agrees with the forecast";
   else if(!near && !far) hl = list.length ? "Can't check the forecast here" : "No airports reporting nearby";
+  else if((cantTell(near, F.mid) && satAt(0) == null) || (cantTell(far, F.bMid) && satAt(SUN_PATH_SAMPLE_KM) == null)) hl = "Nothing disagrees, but part of it can't be checked";
   else if(beamSpot && !far) hl = satAt(SUN_PATH_SAMPLE_KM) != null ? "Agrees with the forecast" : "Agrees overhead, can't check farther out";
   else if(beamSpot && !near) hl = `Agrees with the forecast ${toward}`;
   else hl = "Agrees with the forecast";
-  if(hiBad) tip = [tip, (nb || fb || sNear || sFar) ? `The satellite also shows ${hiMore ? "more" : "less"} high cloud than forecast.` : "", hiMore && fcHigh < 30 && !(nb || fb || sNear || sFar) ? (minsLeft > 0 ? `If it holds until ${evLc}, there could be more color than the score suggests.` : "There may be more color than the score suggests.") : !(nb || fb || sNear || sFar) ? "The sky may differ from what the score assumes." : ""].filter(Boolean).join(" ");
+  if(hiBad && (hiMore ? lmMore : lmDiff)) tip = [tip, `The satellite also shows ${hiMore ? "more" : "less"} high cloud than forecast.`].filter(Boolean).join(" ");
   const rows = list.map(r => {
     const code = r.sky.pct === 0 ? "Clear" : ({ FEW: "Few", SCT: "Scattered", BKN: "Broken", OVC: "Overcast", OVX: "Overcast", VV: "Overcast" }[r.sky.code] || r.sky.code) + (r.sky.base != null ? "<br><small>" + (Math.round(r.sky.base / 100) * 100).toLocaleString("en-US") + " ft</small>" : "");
     return `<div class="rc-row"><span>${rcEsc(r.name)} <small>${rcEsc(r.id)}</small><br><small>${fmtDist(r.km).split(" · ")[0]} ${compassDir(r.brg)} · ${fmt(frameN(new Date(r.obs * 1000)))}${r.spot ? " · checks the light path" : ""}</small></span><b style="text-align:right">${code}</b></div>`;
@@ -3555,7 +3573,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0j (test)";
+const RATE_VER = "2.8.0k (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
