@@ -33,6 +33,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Timelapse & Moon is one plain card.** Timelapse windows come first, then where the Moon is, its times and its path. The labels on the path no longer sit on the curve. The fist tip and the notes on accuracy open with a tap.
 - **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
 - **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
+- **Fixed:** with a pop-up open, a swipe near the edge could move the page behind it and leave the pop-up stuck. The page now stays still while a pop-up is open, and **Close** is always in view on the longer ones.
 - **Fixed:** on a fast connection, the Reality check could leave out the airports toward the sun for up to 10 minutes, which also left them out of the live score.
 - **Fixed:** around sunset, Today could fail to load when the only good timelapse window was right at sunset. Scoring unchanged.
 

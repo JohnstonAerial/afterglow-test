@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.0e -->
+<!-- Afterglow v2.8.0f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -132,8 +132,9 @@ timesApply();
   .tier:first-of-type{ border-top:0; padding-top:2px; }
   .tier.now{ background: rgba(245,230,211,0.07); margin:0 -10px; padding-left:10px; padding-right:10px; border-radius:10px; border-top-color:transparent; }
   .tier .th{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-  .tier .tn{ font-family: Georgia, serif; font-weight:600; font-size:17px; }
-  .tier .tr{ font-size:12px; color: var(--slate); }
+  .tier .th{ flex-wrap:wrap; }
+  .tier .tn{ font-weight:600; font-size:16px; }
+  .tier .tr{ font-size:13px; color: var(--slate); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .tier .ts{ font-size:14px; margin-top:2px; }
   .tier .tw{ font-size:13px; color: var(--slate); margin-top:3px; }
   html.t-no-gb .tl-row[data-help="golden"], html.t-no-gb .tl-row[data-help="blue"], html.t-no-best .tl-row[data-help="best"], html.t-no-na .tl-row[data-help="nautical"], html.t-no-na .tl-row[data-help="astro"]{ display:none; }   /* 2.7.0a */
@@ -169,7 +170,7 @@ timesApply();
   .view-tab{
     flex:1; padding: 11px; border-radius: 14px; border: 1px solid var(--line);
     background: transparent; color: var(--slate); font-size: 14px; cursor: pointer;
-    font-family: Georgia, serif; letter-spacing: 0.02em;
+    font-family: inherit;
   }
   .view-tab.active{ background: var(--card); color: var(--sand); border-color: var(--gold); font-weight: 600; }
 
@@ -664,8 +665,12 @@ timesApply();
   #arSlider::-moz-range-thumb{ width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid #14172c; }
   .modal-backdrop{ position:fixed; inset:0; background: rgba(10,11,22,0.7); display:none; align-items:center; justify-content:center; z-index: 5000; padding: 20px;}
   .modal-backdrop.open{ display:flex; }
+  /* 2.8.0f: while a pop-up is open the page behind it stays put (it used to take over the scrolling), and Close stays in view. */
+  html.pop-on{ overflow:hidden; }
+  .modal-backdrop .modal{ overscroll-behavior:contain; }
+  #scoreBackdrop .modal-actions, #lightBackdrop .modal-actions, #backupBackdrop .modal-actions{ position:sticky; bottom:-22px; margin:10px -22px -22px; padding:10px 22px 16px; background:var(--ink-2); border-top:1px solid var(--line); z-index:1; }
   .modal{ background: var(--ink-2); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
-  .modal h3{ margin: 0 0 12px; font-family: Georgia, serif; font-weight: 600; }
+  .modal h3{ margin: 0 0 12px; font-weight: 600; }
   .modal input{
     width:100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
@@ -917,7 +922,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.0e</div>
+    <div class="test-ver">🧪 TEST · v2.8.0f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3540,7 +3545,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.0e (test)";
+const RATE_VER = "2.8.0f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6487,10 +6492,24 @@ const LIGHT_HELP = {
   nautical: ["Nautical dusk / dawn", "Horizon hard to see.", "The sun is 12° below the horizon. Only the brightest stars and planets show, and the horizon is hard to make out. Landscapes are mostly dark shapes."],
   astro: ["Astronomical dusk / dawn", "Fully dark.", "The sun is 18° below the horizon. The sky is fully dark. Before this, a faint glow remains in the sky that washes out the faintest stars."]
 };
+// 2.8.0f: hold the page still while any pop-up is open, and only let a swipe scroll something inside the pop-up that can scroll.
+(() => {
+  const all = [...document.querySelectorAll(".modal-backdrop")];
+  const sync = () => document.documentElement.classList.toggle("pop-on", all.some(b => b.classList.contains("open")));
+  const mo = new MutationObserver(sync);
+  all.forEach(b => {
+    mo.observe(b, { attributes: true, attributeFilter: ["class"] });
+    b.addEventListener("touchmove", e => {
+      if(e.touches.length > 1 || (e.target.matches && e.target.matches("input[type=range], textarea, select"))) return;
+      for(let n = e.target; n && n !== b; n = n.parentElement){ if(n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return; }
+      if(e.cancelable) e.preventDefault();
+    }, { passive: false });
+  });
+})();
 const lightBackdrop = $("lightBackdrop");
 function openLightSheet(which, listEl){
   const rows = listEl ? [...listEl.querySelectorAll('.tl-row[data-help]')] : [];   // already in time order for the chosen sunrise or sunset
-  $("lightTiers").innerHTML = rows.map(r => { const k = r.dataset.help, t = LIGHT_HELP[k]; if(!t) return ""; const v = r.querySelector(".v"); const nm = r.querySelector(".k").firstChild.textContent.trim(); return `<div class="tier${k === which ? " now" : ""}"><div class="th"><span class="tn">${nm}</span><span class="tr">${v ? "today " + v.textContent : ""}</span></div><div class="ts">${t[1]}</div><div class="tw">${t[2]}</div></div>`; }).join("");
+  $("lightTiers").innerHTML = rows.map(r => { const k = r.dataset.help, t = LIGHT_HELP[k]; if(!t) return ""; const v = r.querySelector(".v"); const nm = r.querySelector(".k").firstChild.textContent.trim(); return `<div class="tier${k === which ? " now" : ""}"><div class="th"><span class="tn">${nm}</span><span class="tr">${v ? v.textContent : ""}</span></div><div class="ts">${t[1]}</div><div class="tw">${t[2]}</div></div>`; }).join("");
   lightBackdrop.classList.add("open");
 }
 document.addEventListener("click", (e) => { const r = e.target.closest && e.target.closest('.tl-row[data-help]'); if(r) openLightSheet(r.dataset.help, r.parentElement); });
