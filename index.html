@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.4b -->
+<!-- Afterglow v2.8.4c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -998,7 +998,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.4b</div>
+    <div class="test-ver">🧪 TEST · v2.8.4c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -2026,7 +2026,10 @@ async function osmSearch(query){
     const arr = await r.json();
     const out = (Array.isArray(arr) ? arr : []).map(x => {
       const a = x.address || {};
-      const nm = clean(x.name || String(x.display_name || '').split(',')[0]);
+      // a street address has no name of its own, and a street needs its town: "116 Bay State Road, Boston"
+      const town = a.city || a.town || a.village || a.hamlet || a.municipality || '', num = !x.name && a.house_number && a.road;
+      const base = num ? a.house_number + ' ' + a.road : (x.name || String(x.display_name || '').split(',')[0]);
+      const nm = clean(base + (town && (num || x.category === 'highway') && !base.includes(town) ? ', ' + town : ''));
       return { id: 'osm' + x.osm_id, name: nm, admin1: clean(a.state || a.region || a.province || a.county || ''), admin2: clean(a.county && a.state ? a.county : ''), country: clean(a.country || ''), country_code: String(a.country_code || '').toUpperCase(),
                latitude: parseFloat(x.lat), longitude: parseFloat(x.lon), timezone: null };
     }).filter(x => x.name && isFinite(x.latitude) && isFinite(x.longitude));
@@ -3689,7 +3692,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.4b (test)";
+const RATE_VER = "2.8.4c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
