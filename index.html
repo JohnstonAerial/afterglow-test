@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.4a -->
+<!-- Afterglow v2.8.4b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -718,6 +718,12 @@ timesApply();
   .mr-row .mr-st{ flex:none; width:30px; text-align:center; font-size:17px; color:var(--gold); }
   .mr-row button{ flex:none; min-width:40px; min-height:44px; padding:0; margin:0; border:0; background:none; color:var(--slate); font:inherit; font-size:15px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .mr-row button.mr-st{ min-width:30px; font-size:17px; color:var(--gold); }
+  .modal-result.mr-h{ cursor:default; color:var(--slate); font-size:12px; } .modal-result.mr-h:hover, .mr-edit:hover{ background:none !important; }
+  .mr-row .mr-all{ color:var(--gold); padding-left:34px; }
+  .mr-edit{ gap:6px; cursor:default; } .mr-edit input{ flex:1; min-width:0; height:42px; box-sizing:border-box; padding:0 10px; background:rgba(255,255,255,.08); color:inherit; border:1px solid var(--slate); border-radius:8px; font:inherit; font-size:16px; } .mr-row button.mr-ok{ min-width:56px; color:var(--gold); }
+  #planPlaces{ margin:4px 0 8px; } #planPlaces .modal-result{ padding-left:4px; }
+  .sp-pick{ display:block; min-height:44px; padding:0; border:0; background:none; color:var(--gold); font:inherit; font-size:14px; cursor:pointer; }
+  .sp-ck{ display:flex; align-items:center; gap:12px; min-height:44px; font-size:14.5px; cursor:pointer; } .sp-ck input{ flex:none; width:21px; height:21px; margin:0; accent-color:var(--gold); } .sp-ck span{ min-width:0; overflow-wrap:anywhere; } .sp-ck input:disabled + span{ opacity:.5; }
   .modal-actions{ display:flex; justify-content: space-between; margin-top: 10px; }
   .modal-actions button{
     background:none; border: none; color: var(--slate); font-size: 13px; cursor: pointer; padding: 6px;
@@ -992,7 +998,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.4a</div>
+    <div class="test-ver">🧪 TEST · v2.8.4b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1538,13 +1544,21 @@ function recentsFor(exceptLoc){
   return loadRecents().filter(x => !exceptLoc || Math.abs(x.lat - exceptLoc.lat) > 0.002 || Math.abs(x.lon - exceptLoc.lon) > 0.002);
 }
 
-// 2.5.27a (test): saved spots for the Compare card. Named places only (like Recent places), up to five, kept on this device and included in Back up and restore.
-const SPOTS_KEY = "afterglow_spots", SPOTS_MAX = 5;
+// 2.5.27a (test): saved spots for the Compare card. Shared by Today and Plan (2.8.4b), up to ten, kept on this device and included in Back up and restore.
+const SPOTS_KEY = "afterglow_spots", SPOTS_MAX = 10, CMP_MAX = 5;
 function loadSpots(){
   try{ const a = JSON.parse(localStorage.getItem(SPOTS_KEY)); if(Array.isArray(a)) return a.filter(x => x && isFinite(x.lat) && isFinite(x.lon) && x.name).slice(0, SPOTS_MAX).map(shortPlace); }catch(e){}
   return [];
 }
-function spotSame(a, b){ return Math.abs(a.lat - b.lat) < 0.002 && Math.abs(a.lon - b.lon) < 0.002; }
+function spotSame(a, b){ return Math.abs(a.lat - b.lat) < 0.0005 && Math.abs(a.lon - b.lon) < 0.0005; }   // about 180 ft, so two pins in one park can both be saved
+// Compare my spots reads the forecast for five at most. With more saved, the ones picked on the card (cmp 1), then any not yet asked about, oldest first.
+function cmpSpots(){
+  const a = loadSpots(); if(a.length <= CMP_MAX) return a;
+  const on = a.filter(x => x.cmp === 1).slice(0, CMP_MAX);
+  a.forEach(x => { if(x.cmp == null && on.length < CMP_MAX) on.push(x); });
+  return a.filter(x => on.includes(x));
+}
+const needsName = l => !l || !l.name || l.name === MYLOC || l.name === "Current location" || l.name === "Dropped pin" || /^-?\d{1,2}(\.\d+)?, ?-?\d{1,3}(\.\d+)?$/.test(l.name);
 function canSpot(loc){ return !!loc && !!loc.name && loc.name !== MYLOC && loc.name !== "Current location" && isFinite(loc.lat) && isFinite(loc.lon); }
 function isSpot(loc){ return !!loc && loadSpots().some(x => spotSame(x, loc)); }
 function writeSpots(a){ try{ localStorage.setItem(SPOTS_KEY, JSON.stringify(a.slice(0, SPOTS_MAX))); }catch(e){} }
@@ -3291,8 +3305,9 @@ function keepPlace(redraw){
 // 2.5.27a (test): Compare my spots. Same forecast-only score as the Sky forecast on Plan (scoreWindow), for the sunrise or sunset and day that are open on Today.
 function spotsFoldHtml(){
   const sp = loadSpots(); if(!sp.length) return "";
+  const many = sp.length > CMP_MAX;
   const evName = state.mode === "evening" ? "Sunset" : "Sunrise";
-  const inner = `<div class="note" style="margin-bottom:8px">${evName} on the day shown above. Forecast only for each spot, so it can differ from the live score on this page.${sp.length < 2 ? " Save one more spot to compare." : ""}</div><div id="spotsList"></div>`;
+  const inner = `<div class="note" style="margin-bottom:8px">${evName} on the day shown above. Forecast only for each spot, so it can differ from the live score on this page.${sp.length < 2 ? " Save one more spot to compare." : ""}</div><div id="spotsList"></div>${many ? '<div id="spotsPick"></div>' : ""}`;
   return uiFold("spots", `<span>★ Compare my spots</span> <span class="sub">${sp.length} saved · ${evName}</span>`, inner);
 }
 async function spotData(sp){
@@ -3307,9 +3322,22 @@ async function spotData(sp){
   const out = { at: Date.now(), daily: data.daily, hourly: data.hourly, sample };
   state.spotCache[key] = out; return out;
 }
-async function spotsFill(){
+// 2.8.4b: more than five saved: pick which five the card compares
+function spotsPickDraw(){
+  const box = $("spotsPick"); if(!box) return;
+  const all = loadSpots(), on = cmpSpots(), isOn = x => on.some(y => spotSame(x, y));
+  if(!state.spotPick){ box.innerHTML = `<button type="button" class="sp-pick" aria-expanded="false">Choose spots to compare (${on.length} of ${all.length})</button>`; }
+  else box.innerHTML = `<div class="note" style="margin:10px 0 2px">Compare up to five. Uncheck one to add another.</div>` + all.map((x, i) => `<label class="sp-ck"><input type="checkbox" data-cmp="${i}"${isOn(x) ? " checked" : (on.length >= CMP_MAX ? " disabled" : "")}><span>${escH(x.name)}</span></label>`).join("") + '<button type="button" class="sp-pick" aria-expanded="true">Done</button>';
+  box.querySelector(".sp-pick").onclick = () => { state.spotPick = !state.spotPick; spotsPickDraw(); };
+  box.querySelectorAll("[data-cmp]").forEach(c => c.onchange = () => {
+    const i = +c.dataset.cmp, a = loadSpots(); a.forEach((x, k) => { x.cmp = k === i ? (c.checked ? 1 : 0) : (isOn(x) ? 1 : 0); }); writeSpots(a);
+    spotsPickDraw(); const again = box.querySelector('[data-cmp="' + i + '"]'); if(again) again.focus({ preventScroll: true }); spotsFill(true);
+  });
+}
+async function spotsFill(noPick){
   const box = $("spotsList"); if(!box) return;
-  const sp = loadSpots(); if(!sp.length) return;
+  if(noPick !== true) spotsPickDraw();
+  const sp = cmpSpots(); if(!sp.length){ box.innerHTML = '<div class="note">No spots picked. Choose at least one.</div>'; state.spotsTok = (state.spotsTok || 0) + 1; return; }
   const tok = state.spotsTok = (state.spotsTok || 0) + 1;
   const mode = state.mode, date = state.daily && state.daily.time ? state.daily.time[state.activeDay] : null;
   const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -3374,7 +3402,7 @@ function syncLocLabel(){
   if(fc) fc.href = checklistLink(null);
   if(onPlan){ ln.textContent = ""; const sm = document.createElement("small"); sm.className = "loc-from"; sm.textContent = "Planning from"; ln.appendChild(sm); ln.appendChild(document.createTextNode(state.plan.loc.name)); }
   else ln.textContent = (state.loc && state.loc.name) || "Choose location";
-  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"); if(c) c.textContent = onPlan ? "Change ▾" : "Change or save ▾"; }   // 2.8.4a: spots are saved from Today and Outlook, not from Plan
+  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); }
 }
 function render(){
   const app = $("app");
@@ -3661,7 +3689,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.4a (test)";
+const RATE_VER = "2.8.4b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5197,8 +5225,7 @@ function renderPlan(app, tabsHtml){
     html += `<form class="plan-search" id="planForm"><input id="planQ" type="search" placeholder="Town, ZIP, or place" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button class="plan-btn" type="submit">Search</button></form>`;
     html += `<button type="button" class="plan-btn plan-res" id="planGps" style="margin-top:8px;"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>${p.loc.name === MYLOC ? "Update my location" : "My location"}</span></button>`;
     if(!p.results.length && !p.msg){
-      const rl = recentsFor(p.loc);
-      if(rl.length) html += `<div class="note" style="margin:8px 0 4px">Recent places</div>` + rl.map((r, i) => `<button type="button" class="plan-btn plan-res" data-recent="${i}">📍 ${esc(r.name)}</button>`).join("");
+      html += '<div id="planPlaces">' + placesHtml(p.loc, true) + "</div>";
     }
     html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(placeLabel(r))}${r.admin2 ? " · " + esc(r.admin2) : ""}</button>`).join("");
     if(!sameAsSaved) html += `<button type="button" class="plan-btn plan-res" id="planSaved">Back to ${esc(state.loc.name)}</button>`;
@@ -5861,13 +5888,12 @@ function renderPlan(app, tabsHtml){
   });
   const saved = $("planSaved");
   if(saved) saved.addEventListener("click", () => setPlace({ name: state.loc.name, lat: state.loc.lat, lon: state.loc.lon, tz: state.tz || null }));
-  document.querySelectorAll(".plan-res[data-recent]").forEach(b => b.addEventListener("click", () => {
-    const r = recentsFor(p.loc)[+b.dataset.recent];
-    if(!r) return;
+  const pp = $("planPlaces");
+  if(pp) placesBind(pp, p.loc, r => {
     if(r.tz){ setPlace({ name: r.name, lat: r.lat, lon: r.lon, tz: r.tz }); return; }
     p.msg = "Looking up the time zone…"; render();
     planTimeZoneFor(r.lat, r.lon).then(z => setPlace({ name: r.name, lat: r.lat, lon: r.lon, tz: z }));
-  }));
+  }, () => render(), n => { if(p.loc.name !== MYLOC && isSpot(p.loc)) p.loc = Object.assign({}, p.loc, { name: n }); });   // a dropped pin takes the name you gave it
   document.querySelectorAll(".plan-res[data-i]").forEach(b => b.addEventListener("click", () => {
     const r = p.results[+b.dataset.i];
     setPlace({ name: placeLabel(r), lat: r.latitude, lon: r.longitude, tz: r.timezone || null });
@@ -6257,8 +6283,8 @@ if(window.visualViewport){
   new MutationObserver(fitLocModal).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
 }
 $("locBtn").addEventListener("click", () => {
-  if(state.view === "plan" && state.plan){ const p = state.plan; p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching){ const q = $("planQ"); if(q) q.focus(); } return; }
-  backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); $("locInput").focus();
+  if(state.view === "plan" && state.plan){ const p = state.plan; spotReset(); p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching){ const q = $("planQ"); if(q) q.focus(); } return; }
+  spotReset(); backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); $("locInput").focus();
 });
 $("closeModal").addEventListener("click", () => backdrop.classList.remove("open"));
 backdrop.addEventListener("click", (e) => { if(e.target === backdrop) backdrop.classList.remove("open"); });
@@ -6984,65 +7010,74 @@ function renameSpot(i, name){
   const a = loadSpots(), nm = String(name).replace(/[<>&"'`]/g, "").trim().slice(0, 40);
   if(i >= 0 && i < a.length && nm){ a[i].name = nm; writeSpots(a); }
 }
-function showRecentPlaces(){
-  const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-  const spots = loadSpots(), list = recentsFor(state.loc).filter(x => !spots.some(y => spotSame(x, y)));   // a saved spot is not listed twice
+// 2.8.4b: one list for both tabs: save this spot, saved spots, recent places. Today and Outlook show it in the Change-or-save box, Plan under its search box.
+let spotAll = false, spotNaming = false, spotDraft = "";
+function spotReset(){ spotEdit = -1; spotFull = false; spotAll = false; spotNaming = false; spotDraft = ""; }
+function placeRecents(cur){ const sp = loadSpots(); return recentsFor(cur).filter(x => !sp.some(y => spotSame(x, y))); }   // a saved spot is not listed twice
+function placesHtml(cur, onPlan){
+  const esc = escH, spots = loadSpots(), list = placeRecents(cur);
+  const hd = t => `<div class="modal-result mr-h">${t}</div>`;
+  const nameRow = (v, lab) => `<div class="modal-result mr-row mr-edit"><input id="spotNameIn" type="text" maxlength="40" value="${esc(v)}" placeholder="Name this spot" autocomplete="off" enterkeyhint="done" aria-label="${lab}"><button type="button" class="mr-ok" data-spotok="1">Save</button><button type="button" data-spotno="1" aria-label="Cancel">✕</button></div>`;
   let h = "";
-  // 2.5.27a (test): save or remove the place on screen, then the saved spots.
-  if(canSpot(state.loc)){
-    if(isSpot(state.loc)) h += `<div class="modal-result" data-spotrm="1">★ Saved spot · tap to remove</div>`;
-    else if(spots.length >= SPOTS_MAX) h += `<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;white-space:normal;">Five spots are saved. Remove one to save this place.</div>`;
-    else h += `<div class="modal-result" data-spotsave="1">☆ Save this spot</div>`;
+  if(cur && isFinite(cur.lat) && isFinite(cur.lon)){
+    if(isSpot(cur)) h += `<div class="modal-result mr-row" data-spotrm="1" role="button" tabindex="0"><span class="mr-st" aria-hidden="true">★</span><span class="mr-n">Saved spot · tap to remove</span></div>`;
+    else if(spots.length >= SPOTS_MAX) h += `<div class="modal-result mr-h" style="white-space:normal;">Ten spots are saved. Remove one to save this place.</div>`;
+    else if(spotNaming) h += nameRow(spotDraft, "Name for this spot");
+    else h += `<div class="modal-result mr-row" data-spotsave="1" role="button" tabindex="0"><span class="mr-st" aria-hidden="true">☆</span><span class="mr-n">Save this spot</span></div>`;
   }
   if(spots.length){
-    h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Saved spots</div>' + spots.map((r, i) =>
-      i === spotEdit
-        ? `<div class="modal-result" data-spotrow="${i}" style="cursor:default;display:flex;align-items:center;gap:8px;"><input id="spotNameIn" type="text" maxlength="40" value="${esc(r.name)}" aria-label="Spot name" style="flex:1;min-width:0;background:rgba(255,255,255,.08);color:inherit;border:1px solid var(--slate);border-radius:8px;padding:6px 8px;font:inherit;"><span data-spotok="${i}" role="button" style="padding:0 6px;">Save</span><span data-spotno="1" role="button" aria-label="Cancel" style="color:var(--slate);padding:0 6px;">✕</span></div>`
-        : `<div class="modal-result mr-row" data-spot="${i}"><span class="mr-st" aria-hidden="true">★</span><span class="mr-n">${esc(r.name)}</span><button type="button" data-spotedit="${i}" aria-label="Rename ${esc(r.name)}">✎</button><button type="button" data-spotx="${i}" aria-label="Remove ${esc(r.name)}">✕</button></div>`).join("");
+    const cut = onPlan && !spotAll && spots.length > 5 ? 5 : spots.length;
+    h += hd("Saved spots") + spots.slice(0, cut).map((r, i) => i === spotEdit ? nameRow(spotDraft, "New name for " + esc(r.name))
+      : `<div class="modal-result mr-row" data-spot="${i}"><span class="mr-st" aria-hidden="true">★</span><span class="mr-n" role="button" tabindex="0">${esc(r.name)}</span><button type="button" data-spotedit="${i}" aria-label="Rename ${esc(r.name)}">✎</button><button type="button" data-spotx="${i}" aria-label="Remove ${esc(r.name)}">✕</button></div>`).join("");
+    if(cut < spots.length) h += `<div class="modal-result mr-row" data-spotall="1" role="button" tabindex="0"><span class="mr-n mr-all">Show all ${spots.length}</span></div>`;
   }
-  const full = spotFull; spotFull = false;
-  if(full) h += '<div class="modal-result" id="spotFullMsg" role="status" style="cursor:default;color:var(--gold);font-size:13px;white-space:normal;">Five spots are saved. Remove one to save another.</div>';
-  if(list.length) h += '<div class="modal-result" style="cursor:default;color:var(--slate);font-size:12px;">Recent places</div>' + list.map((r, i) =>
-    `<div class="modal-result mr-row" data-recent="${i}"><button type="button" class="mr-st" data-recsave="${i}" aria-label="Save ${esc(r.name)}">☆</button><span class="mr-n">${esc(r.name)}</span><button type="button" data-recx="${i}" aria-label="Clear ${esc(r.name)} from recent places">✕</button></div>`).join("");
-  $("locResults").innerHTML = h;
-  if(full){ const fm = $("spotFullMsg"), bx = $("locResults"); if(fm) bx.scrollTop += fm.getBoundingClientRect().top - bx.getBoundingClientRect().top; }
-  document.querySelectorAll(".modal-result[data-recent]").forEach(el => el.addEventListener("click", (e) => {
-    const bt = e.target && e.target.closest ? e.target.closest("[data-recsave],[data-recx]") : null, it = list[+el.dataset.recent];
-    if(bt){   // 2.8.4a: star saves it, X clears it from the list
-      if(bt.dataset.recx != null) removeRecent(it); else if(addSpot(it) === "full") spotFull = true;
-      spotEdit = -1; showRecentPlaces(); render(); return;
-    }
-    const r = list[+el.dataset.recent], loc = { name: r.name, lat: r.lat, lon: r.lon };
-    saveLoc(loc); backdrop.classList.remove("open"); boot(loc);
-  }));
-  const sv = document.querySelector(".modal-result[data-spotsave]");
-  if(sv) sv.addEventListener("click", () => { addSpot(state.loc); showRecentPlaces(); render(); });
-  const rm = document.querySelector(".modal-result[data-spotrm]");
-  if(rm) rm.addEventListener("click", () => { const k = loadSpots().findIndex(x => spotSame(x, state.loc)); if(k >= 0) removeSpot(k); showRecentPlaces(); render(); });
-  document.querySelectorAll(".modal-result[data-spot]").forEach(el => el.addEventListener("click", (e) => {
-    const x = e.target && e.target.closest ? e.target.closest("[data-spotx]") : null;
-    if(x){ const sp = loadSpots()[+x.dataset.spotx]; if(sp && !confirm('Remove "' + sp.name + '" from your saved spots?')) return; spotEdit = -1; removeSpot(+x.dataset.spotx); showRecentPlaces(); render(); return; }
-    const ed = e.target && e.target.closest ? e.target.closest("[data-spotedit]") : null;
-    if(ed){ spotEdit = +ed.dataset.spotedit; showRecentPlaces(); return; }
-    const r = spots[+el.dataset.spot]; if(!r) return;
-    const loc = { name: r.name, lat: r.lat, lon: r.lon, tz: r.tz || undefined };
-    saveLoc(loc); backdrop.classList.remove("open"); boot(loc);
-  }));
-  const inp = $("spotNameIn");
-  if(inp){
-    const done = (save) => { if(save) renameSpot(spotEdit, inp.value); spotEdit = -1; showRecentPlaces(); render(); };
-    inp.focus(); inp.select();
-    inp.addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); done(true); } else if(e.key === "Escape"){ e.preventDefault(); done(false); } });
-    const ok = document.querySelector("[data-spotok]"), no = document.querySelector("[data-spotno]");
-    if(ok) ok.addEventListener("click", () => done(true));
-    if(no) no.addEventListener("click", () => done(false));
-  }
+  if(spotFull) h += `<div class="modal-result mr-h" id="spotFullMsg" role="status" style="color:var(--gold);white-space:normal;">Ten spots are saved. Remove one to save another.</div>`;
+  if(list.length) h += hd("Recent places") + list.map((r, i) =>
+    `<div class="modal-result mr-row" data-recent="${i}"><button type="button" class="mr-st" data-recsave="${i}" aria-label="Save ${esc(r.name)}">☆</button><span class="mr-n" role="button" tabindex="0">${esc(r.name)}</span><button type="button" data-recx="${i}" aria-label="Clear ${esc(r.name)} from recent places">✕</button></div>`).join("");
+  return h;
+}
+function placesBind(box, cur, pick, redraw, named){
+  const list = placeRecents(cur), full = spotFull; spotFull = false;
+  if(full){ const m = box.querySelector("#spotFullMsg"); if(m){ if(box.scrollHeight > box.clientHeight + 2) box.scrollTop += m.getBoundingClientRect().top - box.getBoundingClientRect().top; else m.scrollIntoView({ block: "nearest" }); } }
+  const ask = n => confirm('Remove "' + n + '" from your saved spots?');
+  const save = (loc, name) => { if(addSpot(Object.assign({}, loc, name ? { name } : {})) === "full") spotFull = true; };
+  const act = t => {
+    const has = k => t.closest("[data-" + k + "]"); let e;
+    if((e = has("recsave"))){ save(list[+e.dataset.recsave]); spotEdit = -1; return redraw(); }
+    if((e = has("recx"))){ removeRecent(list[+e.dataset.recx]); return redraw(); }
+    if((e = has("spotx"))){ const i = +e.dataset.spotx, sp = loadSpots()[i]; if(!sp || !ask(sp.name)) return; spotEdit = -1; removeSpot(i); return redraw(); }
+    if((e = has("spotedit"))){ const i = +e.dataset.spotedit; spotNaming = false; spotEdit = i; spotDraft = (loadSpots()[i] || {}).name || ""; return redraw(); }
+    if(has("spotsave")){ if(needsName(cur)){ spotEdit = -1; spotNaming = true; spotDraft = ""; } else save(cur); return redraw(); }
+    if(has("spotrm")){ const k = loadSpots().findIndex(x => spotSame(x, cur)); if(k < 0 || !ask(loadSpots()[k].name)) return; removeSpot(k); return redraw(); }
+    if(has("spotall")){ spotAll = true; return redraw(); }
+    if(has("spotok")) return done(true);
+    if(has("spotno")) return done(false);
+    if((e = has("spot"))){ const r = loadSpots()[+e.dataset.spot]; if(r){ spotReset(); pick(r); } return; }
+    if((e = has("recent"))){ const r = list[+e.dataset.recent]; if(r){ spotReset(); pick(r); } }
+  };
+  const inp = box.querySelector("#spotNameIn");
+  const done = ok => {
+    const n = inp ? inp.value.replace(/[<>&"'`]/g, "").trim().slice(0, 40) : "";
+    if(ok && !n){ inp.focus(); return; }
+    if(ok){ if(spotEdit >= 0) renameSpot(spotEdit, n); else { save(cur, n); if(named) named(n); } }
+    spotEdit = -1; spotNaming = false; spotDraft = ""; redraw();
+  };
+  box.onclick = e => { if(e.target && e.target.closest && !(inp && e.target === inp)) act(e.target); };
+  box.onkeydown = e => {
+    if(inp && e.target === inp){ if(e.key === "Enter"){ e.preventDefault(); done(true); } else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } }
+    else if((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("role") === "button"){ e.preventDefault(); act(e.target); }
+  };
+  if(inp){ inp.oninput = () => { spotDraft = inp.value; }; inp.focus({ preventScroll: false }); try{ if(inp.value && inp.value === spotDraft && spotEdit >= 0 && !inp.dataset.s){ inp.dataset.s = 1; inp.select(); } }catch(e){} }
+}
+function showRecentPlaces(){
+  const box = $("locResults"); box.innerHTML = placesHtml(state.loc, false);
+  placesBind(box, state.loc, r => { const loc = { name: r.name, lat: r.lat, lon: r.lon, tz: r.tz || undefined }; saveLoc(loc); backdrop.classList.remove("open"); boot(loc); }, () => { showRecentPlaces(); render(); });
 }
 // 2.5.28: results of a place search. With nothing found, a "Search more places" row looks on OpenStreetMap when tapped (or on Return).
 const escH = (t) => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 let locEmptyQ = "";
 function showLocResults(results, q, afterOsm){
-  const box = $("locResults");
+  const box = $("locResults"); box.onclick = box.onkeydown = null;
   box.innerHTML = results.map(r =>
     `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${escH(placeLabel(r))}">
       ${escH(placeLabel(r))}${r.admin2 ? '<span style="display:block;font-size:12px;color:var(--slate);">' + escH(r.admin2) + '</span>' : ""}
@@ -7454,7 +7489,7 @@ function applyBigText(on){
       if(okLoc(o.loc) && o.loc.name !== MYLOC) localStorage.setItem("afterglow_loc", JSON.stringify({ name: o.loc.name.slice(0, 80), lat: o.loc.lat, lon: o.loc.lon, tz: o.loc.tz || null }));
       const rec = loadRecents(); (Array.isArray(o.recent) ? o.recent : []).slice(0, 6).reverse().forEach(x => { if(okLoc(x) && !rec.some(r => Math.abs(r.lat - x.lat) < 0.002 && Math.abs(r.lon - x.lon) < 0.002)) rec.push({ name: x.name.slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); });
       localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, RECENT_MAX)));
-      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(!okLoc(x)) return; if(sp.some(r => spotSame(r, x))){ hs++; return; } if(sp.length >= SPOTS_MAX){ full++; return; } ns++; sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); }); writeSpots(sp); }
+      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(!okLoc(x)) return; if(sp.some(r => spotSame(r, x))){ hs++; return; } if(sp.length >= SPOTS_MAX){ full++; return; } ns++; sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null, ...(x.cmp === 1 || x.cmp === 0 ? { cmp: x.cmp } : {}) }); }); writeSpots(sp); }
       if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
