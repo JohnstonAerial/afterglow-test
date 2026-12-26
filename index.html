@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.1e -->
+<!-- Afterglow v2.8.1f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -970,7 +970,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.1e</div>
+    <div class="test-ver">🧪 TEST · v2.8.1f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3637,7 +3637,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.1e (test)";
+const RATE_VER = "2.8.1f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4163,7 +4163,7 @@ function renderOutlook(app, tabsHtml){
       <div class="tm">${fmtTime(c.evt)}</div>${agWhy(c.sc)}
     </div>`;
   };
-  html += `<div class="ag-hint">Tap a day to open it.${cells.some(c => c.evt && new Date(c.evt).getTime() < Date.now()) ? " Faded is past." : ""}</div>`;
+  html += `<div class="ag-hint">Tap a day to open it in Today.${cells.some(c => c.evt && new Date(c.evt).getTime() < Date.now()) ? " Faded is past." : ""}</div>`;
   html += `<div class="ag-head"><span></span><span>Sunrise</span><span>Sunset</span></div>`;
   daily.time.slice(0, 10).forEach((t, i) => {
     const dow = i === 0 ? "Today" : parseLocalDate(t).toLocaleDateString([], { weekday: "short" });
