@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.2 (testing)**
+- **A Top button.** Scroll down on any tab and **↑ Top** shows at the bottom right. One tap takes you back up. Scoring unchanged.
+
 **Fixed in 2.8.1 (testing)**
 - **Point your phone, easier to find.** A button under the score on Today, **Point your phone at the sunset** (or sunrise), shows which way to face, set to that sunset or sunrise. **Use now** switches to where the Sun is this minute. The Moon's button is still in **Timelapse & Moon**.
 - **The Point your phone arrow no longer flips backwards** when you face something near the horizon. It shows which way to turn, and the **N** on the dial stays on north.
