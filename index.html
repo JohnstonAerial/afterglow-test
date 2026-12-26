@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.4c -->
+<!-- Afterglow v2.8.4d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -998,7 +998,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.4c</div>
+    <div class="test-ver">🧪 TEST · v2.8.4d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1062,7 +1062,7 @@ timesApply();
     <div class="loc-row"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
     <div class="modal-results" id="locResults"></div>
     <div class="modal-actions">
-      <button id="closeModal">Cancel</button>
+      <button id="closeModal">Close</button>
     </div>
   </div>
 </div>
@@ -3405,7 +3405,7 @@ function syncLocLabel(){
   if(fc) fc.href = checklistLink(null);
   if(onPlan){ ln.textContent = ""; const sm = document.createElement("small"); sm.className = "loc-from"; sm.textContent = "Planning from"; ln.appendChild(sm); ln.appendChild(document.createTextNode(state.plan.loc.name)); }
   else ln.textContent = (state.loc && state.loc.name) || "Choose location";
-  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); }
+  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"), op = onPlan && state.plan.searching; if(c) c.textContent = op ? "Close ▴" : "Change or save ▾"; lb.setAttribute("aria-expanded", String(!!op)); if(op) lb.setAttribute("aria-label", "Close the place list"); }
 }
 function render(){
   const app = $("app");
@@ -3692,7 +3692,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.4c (test)";
+const RATE_VER = "2.8.4d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6290,6 +6290,11 @@ $("locBtn").addEventListener("click", () => {
   spotReset(); backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); $("locInput").focus();
 });
 $("closeModal").addEventListener("click", () => backdrop.classList.remove("open"));
+document.addEventListener("keydown", e => {   // 2.8.4d: Esc closes the place list
+  if(e.key !== "Escape" || e.defaultPrevented) return;
+  if(backdrop.classList.contains("open")){ backdrop.classList.remove("open"); $("locBtn").focus(); }
+  else if(state.view === "plan" && state.plan && state.plan.searching && !state.plan.full){ state.plan.searching = false; state.plan.results = []; state.plan.msg = ""; spotReset(); render(); $("locBtn").focus({ preventScroll: true }); }
+});
 backdrop.addEventListener("click", (e) => { if(e.target === backdrop) backdrop.classList.remove("open"); });
 
 /* ---------- What the scores mean (2.5.16a): tap the score on Today ---------- */
