@@ -24,7 +24,11 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
-**2.8.2 (testing)**
+**Fixed in 2.8.3 (testing)**
+- **Back up & restore messages show where you tapped.** "Code copied" was at the bottom of the box, off the screen on a phone.
+- **Restore tells you everything it brought back,** saved spots too, and what was already on your device. Scoring unchanged.
+
+**2.8.2**
 - **A Top button.** Scroll down on any tab and **↑ Top** shows at the bottom right. One tap takes you back up. Scoring unchanged.
 
 **Fixed in 2.8.1 (testing)**

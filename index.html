@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.2a -->
+<!-- Afterglow v2.8.3a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -826,7 +826,7 @@ timesApply();
   .bk-ta{ width:100%; min-height:84px; background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-size:13px; font-family:ui-monospace, Menlo, monospace; margin:6px 0 8px; resize:vertical; }
   .bk-row{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   .bk-row button, .bk-file{ background:var(--card); border:1px solid var(--line); color:var(--sand); border-radius:12px; padding:9px 12px; font-size:14px; font-family:inherit; cursor:pointer; }
-  .bk-msg{ font-size:13.5px; color:var(--gold); margin:6px 0; overflow-wrap:anywhere; }
+  .bk-msg{ font-size:13.5px; color:var(--gold); margin:6px 0; overflow-wrap:anywhere; scroll-margin:90px 0 96px; } .bk-msg:empty{ display:none; }
   .bk-banner{ display:none; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; padding:10px 12px; border:1px solid var(--gold); border-radius:12px; background:rgba(201,162,74,.10); font-size:14px; line-height:1.4; }   /* 2.5.22d: back-up reminder, like the checklist's */
   body.bk-dirty .bk-banner{ display:flex; }
   .bk-banner span{ flex:1 1 220px; min-width:0; }
@@ -962,11 +962,11 @@ timesApply();
   .sb-more .hero-btn{ display:flex; width:100%; justify-content:space-between; color:var(--slate); }
   .sb-more .why{ border-top:0; margin:0; padding:0 0 10px; }
   .sb-more .hstrip{ margin:4px 0 10px; } .sb-more .hs-title{ display:none; } .sb-more .sky-pic{ margin-top:2px; }
-  /* 2.8.2a: Top button at the bottom right on every tab, once you have scrolled a little (same as the checklist app) */
+  /* 2.8.2: Top button at the bottom right on every tab, once you have scrolled a little (same as the checklist app) */
   .to-top{ position:fixed; right:calc(10px + env(safe-area-inset-right, 0px)); bottom:calc(34px + env(safe-area-inset-bottom, 0px)); z-index:1090; font-family:inherit; font-size:12px; font-weight:700; line-height:1.3; color:#1b1b1f; background:#F2B84B; border:1px solid rgba(0,0,0,0.18); border-radius:999px; padding:8px 13px; box-shadow:0 3px 12px rgba(0,0,0,0.35); cursor:pointer; opacity:0; pointer-events:none; transform:translateZ(0); will-change:opacity; transition:opacity .2s; }   /* faded, not removed: Safari on Mac and iPad does not always repaint a fixed button */
   .to-top.show{ opacity:1; pointer-events:auto; }
   .to-top:focus-visible{ outline:2px solid var(--sand); outline-offset:2px; }
-  html.map-full .to-top, html.pop-on .to-top{ opacity:0; pointer-events:none; }
+  html.map-full .to-top, html.pop-on .to-top, body:has(#restoredMsg) .to-top{ opacity:0; pointer-events:none; }
   @media print{ .to-top{ display:none; } }
 </style>
 <!-- Leaflet (free, keyless map tiles for the Plan tab's sun-direction view) is no longer loaded here: since 2.4.9m loadLeaflet() fetches it
@@ -976,7 +976,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.2a</div>
+    <div class="test-ver">🧪 TEST · v2.8.3a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1050,9 +1050,10 @@ timesApply();
     <h3 id="backupTitle">Back up &amp; restore</h3>
     <div class="tier-note" id="bkSummary" style="margin-top:0"></div>
     <div class="bk-row"><button type="button" id="bkCopy">Copy code</button><button type="button" id="bkSave">Save file</button><button type="button" id="bkShare" hidden>Share…</button></div>
+    <div class="bk-msg" id="bkMsgA" role="status"></div>
     <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
-    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans and things in the way to what is already here, and brings back your home place, units, text size, theme and sky rating card setting.</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here, and brings back your home place, units, text size, theme and sky rating card setting.</div>
     <textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
@@ -3643,7 +3644,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.2a (test)";
+const RATE_VER = "2.8.3a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7302,10 +7303,16 @@ function applyBigText(on){
     if(!o || o.app !== "afterglow" || typeof o !== "object") throw new Error("not a backup");
     return o;
   };
-  const say = (t, bad) => { const m = g("bkMsg"); m.textContent = t; m.style.color = bad ? "#e0775f" : ""; };
+  // 2.8.3a: the message shows under the buttons you tapped (it was only at the very bottom, off the screen on a phone), and scrolls into view if it has to
+  const say = (t, bad, top) => { const m = g(top ? "bkMsgA" : "bkMsg"), o = g(top ? "bkMsg" : "bkMsgA"); o.textContent = ""; m.textContent = t; m.style.color = bad ? "#e0775f" : ""; if(t) requestAnimationFrame(() => { try{ m.scrollIntoView({ block: "nearest" }); }catch(e){} }); };
+  const sayA = (t, bad) => say(t, bad, true);
+  const flash = (id, t) => { const b = g(id); if(!b.dataset.t) b.dataset.t = b.textContent; b.style.minWidth = b.offsetWidth + "px"; b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.t; b.style.minWidth = ""; }, 3000); };
+  const cnt = (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s")), OBW = ["thing in the way", "things in the way"];
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + (a.length > 2 ? "," : "") + " and " + a[a.length - 1];
   const fresh = () => {
-    const b = build(), np = b.plans.length, no = obstCount(b.obst);
-    g("bkSummary").textContent = "This device has " + np + " saved plan" + (np === 1 ? "" : "s") + ", " + no + " thing" + (no === 1 ? "" : "s") + " in the way" + (b.loc ? ", and your home place " + b.loc.name : "") + ". A backup holds all of that plus units, text size, theme, the times shown on Today and the sky rating card setting. It stays on your device unless you copy or save it.";
+    const b = build(), np = b.plans.length, no = obstCount(b.obst), ns = b.spots.length;
+    const have = [np ? cnt(np, "saved plan") : "", ns ? cnt(ns, "saved spot") : "", no ? cnt(no, ...OBW) : "", b.loc ? "your home place " + b.loc.name : ""].filter(Boolean);
+    g("bkSummary").textContent = (have.length ? "This device has " + list(have) + ". A backup holds all of that plus" : "A backup holds your saved plans, saved spots and things in the way, plus") + " recent places, units, text size, theme, the times shown on Today and the sky rating card setting. It stays on your device unless you copy or save it.";
     g("bkText").value = ""; say("");
   };
   // Back-up reminder, like the checklist's: shown after a plan or a thing in the way is saved, changed or removed; cleared by a finished backup or the X.
@@ -7332,7 +7339,7 @@ function applyBigText(on){
   document.addEventListener("keydown", e => { if(e.key === "Escape") bd.classList.remove("open"); });
   g("bkCopy").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.clipboard.writeText(code); bkClear(); say("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
+    try{ await navigator.clipboard.writeText(code); bkClear(); flash("bkCopy", "\u2713 Copied"); sayA("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
     catch(e){ g("bkText").value = code; g("bkText").select(); say("Couldn't copy by itself. The code is in the box below: select it and copy."); }
   });
   // Same ways of saving as the checklist's backup: a Save dialog on desktop Chrome and Edge, the share sheet on phones and tablets (choose Save to Files, AirDrop, email...), and a plain download as the fallback. Share... sends the code as text where it makes sense.
@@ -7350,8 +7357,8 @@ function applyBigText(on){
   if(HAS_SHARE) g("bkShare").hidden = false;
   g("bkShare").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.share({ text: code }); bkClear(); say("Shared. To restore it, paste the code here and tap Restore from code."); }
-    catch(e){ if(e && e.name === "AbortError") return; say("Sharing isn't available here. Use Copy code or Save file.", true); }
+    try{ await navigator.share({ text: code }); bkClear(); sayA("Shared. To restore it, paste the code here and tap Restore from code."); }
+    catch(e){ if(e && e.name === "AbortError") return; sayA("Sharing isn't available here. Use Copy code or Save file.", true); }
   });
   g("bkSave").addEventListener("click", async () => {
     const nd = new Date(), p2 = n => String(n).padStart(2, "0");
@@ -7361,25 +7368,26 @@ function applyBigText(on){
     if(window.showSaveFilePicker){
       try{
         const h = await window.showSaveFilePicker({ id: "afterglow-backup", startIn: "documents", suggestedName: name, types: [{ description: "Afterglow backup", accept: { "application/json": [".json"] } }] });
-        const w = await h.createWritable(); await w.write(file); await w.close(); bkClear(); say(done); return;
+        const w = await h.createWritable(); await w.write(file); await w.close(); bkClear(); flash("bkSave", "\u2713 Saved"); sayA(done); return;
       }catch(e){ if(e && e.name === "AbortError") return; }
     }
     let shareErr = null;
     try{
-      if(!HAS_SHARE && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); bkClear(); say(done); return; }
+      if(!HAS_SHARE && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); bkClear(); flash("bkSave", "\u2713 Saved"); sayA(done); return; }
     }catch(e){ if(e && e.name === "AbortError") return; shareErr = e; }
     try{
       const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      bkClear(); say(shareErr ? "The share sheet didn't open (" + (shareErr.name || "error") + "), so the file was downloaded instead. Tap Save file again to choose where to save it." : "Backup started. If your browser asks, choose where to save it. Restore it any time with Restore from file…");
-    }catch(e){ say("Couldn't save a file here. Use Copy code instead.", true); }
+      bkClear(); sayA(shareErr ? "The share sheet didn't open (" + (shareErr.name || "error") + "), so the file was downloaded instead. Tap Save file again to choose where to save it." : "Backup started. If your browser asks, choose where to save it. Restore it any time with Restore from file…");
+    }catch(e){ sayA("Couldn't save a file here. Use Copy code instead.", true); }
   });
   const okLoc = x => x && typeof x.name === "string" && isFinite(x.lat) && isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
   const restore = o => {
-    let np = 0, no = 0;
+    let np = 0, no = 0, ns = 0, hp = 0, ho = 0, hs = 0, full = 0;   // new ones, ones already here, and spots that did not fit
     const plans = loadPlans(), have = new Set(plans.map(x => x.link));
     (Array.isArray(o.plans) ? o.plans : []).slice(0, 60).forEach(x => {
-      if(!x || typeof x.link !== "string" || typeof x.name !== "string" || !/[?&]view=plan(&|$)/.test(x.link) || x.link.length > 6000 || have.has(x.link)) return;
+      if(!x || typeof x.link !== "string" || typeof x.name !== "string" || !/[?&]view=plan(&|$)/.test(x.link) || x.link.length > 6000) return;
+      if(have.has(x.link)){ hp++; return; }
       const clean = t => String(t || "").replace(/[<>]/g, "").slice(0, 80);
       plans.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: clean(x.name) || "Plan", link: x.link, place: clean(x.place), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null, ts: +x.ts || Date.now() });
       have.add(x.link); np++;
@@ -7391,7 +7399,8 @@ function applyBigText(on){
       const cur = Array.isArray(all[k]) ? all[k] : [], sig = z => [z.type, Math.round(z.a1), Math.round(z.a2), Math.round(z.d), Math.round(z.h)].join(",");
       const seen = new Set(cur.map(sig));
       inO[k].slice(0, 40).forEach(z => {
-        if(!z || !OB_TYPES.some(q => q[0] === z.type) || ![z.a1, z.a2, z.h, z.d].every(isFinite) || z.a1 < 0 || z.a1 > 360 || z.a2 < 0 || z.a2 > 360 || z.h <= 0 || z.h > 30000 || z.d <= 0 || z.d > 500000 || seen.has(sig(z))) return;
+        if(!z || !OB_TYPES.some(q => q[0] === z.type) || ![z.a1, z.a2, z.h, z.d].every(isFinite) || z.a1 < 0 || z.a1 > 360 || z.a2 < 0 || z.a2 > 360 || z.h <= 0 || z.h > 30000 || z.d <= 0 || z.d > 500000) return;
+        if(seen.has(sig(z))){ ho++; return; }
         cur.push({ name: String(z.name || "").replace(/[<>&"'`]/g, "").slice(0, 30) || "Obstacle", type: z.type, a1: z.a1, a2: z.a2, h: z.h, d: z.d }); seen.add(sig(z)); no++;
       });
       if(cur.length) all[k] = cur;
@@ -7401,19 +7410,21 @@ function applyBigText(on){
       if(okLoc(o.loc) && o.loc.name !== MYLOC) localStorage.setItem("afterglow_loc", JSON.stringify({ name: o.loc.name.slice(0, 80), lat: o.loc.lat, lon: o.loc.lon, tz: o.loc.tz || null }));
       const rec = loadRecents(); (Array.isArray(o.recent) ? o.recent : []).slice(0, 6).reverse().forEach(x => { if(okLoc(x) && !rec.some(r => Math.abs(r.lat - x.lat) < 0.002 && Math.abs(r.lon - x.lon) < 0.002)) rec.push({ name: x.name.slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); });
       localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, RECENT_MAX)));
-      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(okLoc(x) && sp.length < SPOTS_MAX && !sp.some(r => spotSame(r, x))) sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); }); writeSpots(sp); }
+      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(!okLoc(x)) return; if(sp.some(r => spotSame(r, x))){ hs++; return; } if(sp.length >= SPOTS_MAX){ full++; return; } ns++; sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); }); writeSpots(sp); }
       if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
       if(o.ratehide === "1") localStorage.setItem(RATE_OFF_KEY, "1"); else if(o.ratehide === "0") localStorage.removeItem(RATE_OFF_KEY);   // 2.5.25e: the Sky rating card switch; a backup from before this has no such field and leaves it alone
       if(o.times && typeof o.times === "object"){ const t = timesPrefs(); Object.keys(t).forEach(k => { if(o.times[k] === 0 || o.times[k] === 1) t[k] = o.times[k]; }); localStorage.setItem(TIMES_KEY, JSON.stringify(t)); }   // 2.7.0a
     }catch(e){}
-    return { np, no };
+    return { np, no, ns, hp, ho, hs, full, loc: okLoc(o.loc) };
   };
   const run = text => {
     let o; try{ o = fromText(text); }catch(e){ say(e && e.agMsg ? e.agMsg : "That doesn't look like an AfterGlow backup.", true); return; }
     const r = restore(o);
-    const done = "Restored: " + r.np + " new plan" + (r.np === 1 ? "" : "s") + " and " + r.no + " new thing" + (r.no === 1 ? "" : "s") + " in the way, plus your place and settings.";
+    // 2.8.3a: says what came back, saved spots too, and what was already here
+    const added = [r.ns ? cnt(r.ns, "saved spot") : "", r.np ? cnt(r.np, "saved plan") : "", r.no ? cnt(r.no, ...OBW) : ""].filter(Boolean), old = [r.hs ? cnt(r.hs, "saved spot") : "", r.hp ? cnt(r.hp, "saved plan") : "", r.ho ? cnt(r.ho, ...OBW) : ""].filter(Boolean);
+    const done = "Restored " + list(added.concat(r.loc ? ["your home place", "settings"] : ["your settings"])) + "." + (old.length ? " Already here: " + list(old) + "." : "") + (r.full ? " " + cnt(r.full, "saved spot") + " did not fit. You can keep " + SPOTS_MAX + "." : "");
     say(done + " Reloading…");
     // 2.5.25d (test): the page reloads to apply the restore and lands on Today, which used to wipe the message in about a second. Keep it and show it again after the reload.
     try{ sessionStorage.setItem("ag_restored_msg", done); }catch(e){}
@@ -7427,7 +7438,7 @@ function applyBigText(on){
   let msg = null; try{ msg = sessionStorage.getItem("ag_restored_msg"); sessionStorage.removeItem("ag_restored_msg"); }catch(e){}
   if(!msg) return;
   const show = () => {
-    const d = document.createElement("div"); d.setAttribute("role", "status");
+    const d = document.createElement("div"); d.id = "restoredMsg"; d.setAttribute("role", "status");
     d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;width:min(88%,360px);padding:14px 16px;border-radius:12px;background:#1b1b1f;color:#f3efe6;border:1px solid #c9a24a;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)";
     const m = document.createElement("div"); m.textContent = msg; m.style.marginBottom = "10px";
     const b = document.createElement("button"); b.type = "button"; b.textContent = "OK";
@@ -7522,7 +7533,7 @@ function applyBigText(on){
 </script>
 <button type="button" class="to-top" id="toTop" aria-label="Back to the top" tabindex="-1">↑ Top</button>
 <script>
-// 2.8.2a: the Top button
+// 2.8.2: the Top button
 (function () {
   var b = document.getElementById('toTop'), t = 0; if (!b) return;
   function pos() { return Math.max(window.pageYOffset || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
