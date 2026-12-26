@@ -24,7 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
-**Fixed in 2.8.3 (testing)**
+**2.8.3 (testing)**
+- **Expand all.** One link on Today and on Plan opens every card, and **Collapse all** closes them again.
+- **No more empty band above the date on Plan** in the Home Screen app.
 - **Back up & restore messages show where you tapped.** "Code copied" was at the bottom of the box, off the screen on a phone.
 - **Restore tells you everything it brought back,** saved spots too, and what was already on your device. Scoring unchanged.
 

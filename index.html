@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.3b -->
+<!-- Afterglow v2.8.3c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -728,7 +728,8 @@ timesApply();
   .map-wrap{ height: clamp(240px, 30vh, 260px); }   /* 2.8.0j: tall enough for the five buttons to clear the map credits */
   @media (max-width:340px){ .map-wrap{ height:258px; } }
   .map-pinhint{ position:absolute; left:52px; right:58px; top:10px; z-index:1001; padding:5px 10px; border-radius:12px; background:rgba(10,11,22,0.82); border:1px solid var(--line); color: var(--sand); font-size:12.5px; line-height:1.3; text-align:center; pointer-events:none; }
-  .plan-dock{ position: sticky; top: 0; z-index: 1100; margin: 0 -20px 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 0 16px rgba(0,0,0,0.4); }
+  /* 2.8.3c: sticks below the phone's clock, like the Today bar. The room for the clock was inside the bar, so it showed as an empty band until you scrolled (Home Screen app only) */
+  .plan-dock{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1100; margin: 0 -20px 10px; padding: 8px 20px 8px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 0 16px rgba(0,0,0,0.4); }
   .dock-top{ display:flex; align-items:center; gap:10px; }
   .dock-lbl{ font-size:12.5px; color: var(--slate); line-height:1.25; }
   .dock-main{ min-width:0; }
@@ -962,6 +963,15 @@ timesApply();
   .sb-more .hero-btn{ display:flex; width:100%; justify-content:space-between; color:var(--slate); }
   .sb-more .why{ border-top:0; margin:0; padding:0 0 10px; }
   .sb-more .hstrip{ margin:4px 0 10px; } .sb-more .hs-title{ display:none; } .sb-more .sky-pic{ margin-top:2px; }
+  /* 2.8.3c: Home Screen app: once you scroll, a plain strip behind the phone's clock, so the page does not show through it */
+  body:has(.to-top.show)::before{ content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top, 0px); z-index:1099; background:rgb(20,23,44); }
+  html[data-theme="light"] body:has(.to-top.show)::before{ background:var(--panel); }
+  @media print{ body::before{ display:none !important; } }
+  /* 2.8.3c: Expand all / Collapse all */
+  .fold-all{ flex:none; margin:0; padding:9px 4px; border:0; background:none; color:var(--gold); font-family:inherit; font-size:13px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; }
+  html[data-theme="light"] .fold-all{ color:#8a5a00; }
+  .upd-row .fold-all{ margin-right:auto; } .fold-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 4px; font-size:12.5px; color:var(--slate); }
+  @media print{ .fold-bar, .fold-all{ display:none; } }
   /* 2.8.2: Top button at the bottom right on every tab, once you have scrolled a little (same as the checklist app) */
   .to-top{ position:fixed; right:calc(10px + env(safe-area-inset-right, 0px)); bottom:calc(34px + env(safe-area-inset-bottom, 0px)); z-index:1090; font-family:inherit; font-size:12px; font-weight:700; line-height:1.3; color:#1b1b1f; background:#F2B84B; border:1px solid rgba(0,0,0,0.18); border-radius:999px; padding:8px 13px; box-shadow:0 3px 12px rgba(0,0,0,0.35); cursor:pointer; opacity:0; pointer-events:none; transform:translateZ(0); will-change:opacity; transition:opacity .2s; }   /* faded, not removed: Safari on Mac and iPad does not always repaint a fixed button */
   .to-top.show{ opacity:1; pointer-events:auto; }
@@ -976,7 +986,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.3b</div>
+    <div class="test-ver">🧪 TEST · v2.8.3c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3644,7 +3654,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.3b (test)";
+const RATE_VER = "2.8.3c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3843,6 +3853,23 @@ document.addEventListener("click", e => {
   document.querySelectorAll('[data-hero="' + k + '"]').forEach(x => x.setAttribute("aria-expanded", on ? "true" : "false"));
   markNowRows();
 });
+// 2.8.3c: one link that opens or closes every card on Today or Plan. It says Collapse all only when they are all open. Today counts "Why" and "All times" too.
+function foldAllSet(kind){
+  const q = s => [...document.querySelectorAll(s)];
+  return kind === "today" ? q("#app details[data-fold]").concat(q('#app [data-hero-body="why"], #app [data-hero-body="times"]')) : q("#app details.plan-fold");
+}
+const foldIsOpen = x => x.tagName === "DETAILS" ? x.open : !x.hidden;
+function foldAllSync(){
+  document.querySelectorAll("[data-foldall]").forEach(b => { const a = foldAllSet(b.dataset.foldall), t = a.length && a.every(foldIsOpen) ? "Collapse all" : "Expand all"; if(b.textContent !== t) b.textContent = t; });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-foldall]"); if(!b){ if(e.target.closest && e.target.closest("[data-hero]")) foldAllSync(); return; }
+  const a = foldAllSet(b.dataset.foldall), on = !a.every(foldIsOpen);
+  a.forEach(x => { if(foldIsOpen(x) === on) return; if(x.tagName === "DETAILS"){ x.open = on; return; } const k = x.dataset.heroBody; x.hidden = !on; (state.fold = state.fold || {})[k] = on; document.querySelectorAll('[data-hero="' + k + '"]').forEach(h => h.setAttribute("aria-expanded", on ? "true" : "false")); });
+  markNowRows(); foldAllSync();
+});
+document.addEventListener("toggle", foldAllSync, true);
+new MutationObserver(foldAllSync).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(markNowRows, 30000);
 new MutationObserver(markNowRows).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(rcTick, 60000);
@@ -3937,7 +3964,7 @@ function renderToday(app, tabsHtml){
     </div></div>`;
   }
 
-  html += `<div class="upd-row"><span id="updTime">${state.updatedAt ? "Updated " + new Date(state.updatedAt).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : ""}</span><button class="upd-btn" id="updBtn" aria-label="Refresh the forecast">↻ Refresh</button></div>`;
+  html += `<div class="upd-row"><button type="button" class="fold-all" data-foldall="today">Expand all</button><span id="updTime">${state.updatedAt ? "Updated " + new Date(state.updatedAt).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : ""}</span><button class="upd-btn" id="updBtn" aria-label="Refresh the forecast">↻ Refresh</button></div>`;
   html += tzNoteHtml();
 
   const bestLight = s.score >= 26 ? (() => { const e = new Date(eventIso).getTime(), m = 60000; return mode === "evening" ? tRange(fmt(new Date(e + 15*m)), fmt(new Date(e + 20*m))) : tRange(fmt(new Date(e - 20*m)), fmt(new Date(e - 15*m))); })() : "";
@@ -5279,6 +5306,7 @@ function renderPlan(app, tabsHtml){
   const vTitle = "Height &amp; things in the way<span class=\"sub\">" + (vDrone ? lenOut(vFt, planUnit()) : "From the ground") + " · " + (vObs ? vObs + " in the way" : "nothing in the way") + "</span>";
   html = html.replace("<!--DOCK-->", () => parts.time || "");
   html += (parts.hz || "") + (parts.sky || "");
+  html += '<div class="fold-bar"><span>More for this plan</span><button type="button" class="fold-all" data-foldall="plan">Expand all</button></div>';
   html += foldBody("view", vTitle, parts.view || "", false, "two");
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
