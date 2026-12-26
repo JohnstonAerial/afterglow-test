@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.3a -->
+<!-- Afterglow v2.8.3b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -976,7 +976,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.3a</div>
+    <div class="test-ver">🧪 TEST · v2.8.3b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3644,7 +3644,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.3a (test)";
+const RATE_VER = "2.8.3b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7339,7 +7339,7 @@ function applyBigText(on){
   document.addEventListener("keydown", e => { if(e.key === "Escape") bd.classList.remove("open"); });
   g("bkCopy").addEventListener("click", async () => {
     const code = toCode(build());
-    try{ await navigator.clipboard.writeText(code); bkClear(); flash("bkCopy", "\u2713 Copied"); sayA("Code copied. Paste it somewhere safe, like Notes or an email to yourself."); }
+    try{ await navigator.clipboard.writeText(code); bkClear(); flash("bkCopy", "\u2713 Copied"); sayA("Code copied to your clipboard."); g("bkMsgA").insertAdjacentHTML("beforeend", "<br><b>To keep it:</b> paste it into Notes or an email.<br><b>To move it:</b> paste it under Restore in your other browser or installed app."); }
     catch(e){ g("bkText").value = code; g("bkText").select(); say("Couldn't copy by itself. The code is in the box below: select it and copy."); }
   });
   // Same ways of saving as the checklist's backup: a Save dialog on desktop Chrome and Edge, the share sheet on phones and tablets (choose Save to Files, AirDrop, email...), and a plain download as the fallback. Share... sends the code as text where it makes sense.
