@@ -24,6 +24,13 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.5 (testing)**
+- **Help inside the app.** Tap the sliders, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
+- **Point your phone says which place it is for,** in the window and in the camera view. The camera view also opens with **Sunset** or **Sunrise** beside the time.
+- **One place list on Today, Outlook and Plan,** in the page instead of a pop-up. On a phone the keyboard waits until you tap the search box.
+- **An ✕ clears any text box,** and **Close** and **Expand all** float at the bottom when you scroll.
+- **Fixed:** in the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you, and the time slider started in the middle of the day. Scoring unchanged.
+
 **2.8.3 (testing)**
 - **Expand all.** One link on Today and on Plan opens every card, and **Collapse all** closes them again.
 - **No more empty band above the date on Plan** in the Home Screen app.

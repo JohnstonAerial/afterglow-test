@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5p -->
+<!-- Afterglow v2.8.5q -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -856,6 +856,7 @@ timesApply();
   .newbar{ display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--line); color:var(--sand); font-size:13px; line-height:1.4; }
   .newbar b{ color:var(--sand); }
   .newbar a{ color:inherit; text-decoration:underline; white-space:nowrap; }
+  .newbar .nb-l{ display:flex; flex-wrap:wrap; gap:0 22px; } .newbar .nb-l a{ display:inline-flex; align-items:center; min-height:40px; color:var(--gold); font-weight:600; text-decoration:none; }
   .newbar .nb-x{ margin-left:auto; flex:none; background:none; border:0; color:var(--slate); font-size:20px; line-height:1; padding:0 4px; cursor:pointer; }
   .set-link{ display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom:1px solid var(--line); color: var(--sand); text-decoration:none; font-size:15px; }
   .set-link:last-child{ border-bottom:0; }
@@ -1025,7 +1026,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5p</div>
+    <div class="test-ver">🧪 TEST · v2.8.5q</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3762,7 +3763,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5p (test)";
+const RATE_VER = "2.8.5q (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7337,7 +7338,7 @@ function applyBigText(on){
 // ---------- One-time "New" bar after an update (2.5.19a) ----------
 // Shown once per NEW_ID on each device, never to a first-time visitor (nobody with no saved place). Change NEW_ID only for a release with something people would not find on their own. RELEASE RULES: (1) A fix release never changes NEW_ID, the bar text or the README 'What's new' section heading; only the version number and cache version change. (2) Put fix notes in a 'Fixed in x.y.z' list at the bottom of the existing What's new section, so the bar's link still lands on the feature story. (3) Change NEW_ID only for a new feature; if a device may not have seen the earlier news yet, the bar text names both, never just the latest.
 (function(){
-  const NEW_ID = "2.8.0", NEW_KEY = "ag_newseen";
+  const NEW_ID = "2.8.5", NEW_KEY = "ag_newseen";
   const help = document.querySelector('#setPanel a.set-link[href*="github.com"]');
   const base = help ? (help.getAttribute("href") || "").replace(/#.*$/, "") : "";
   const wl = document.getElementById("whatsNewLink"); if(wl && base) wl.href = base + "#whats-new";
@@ -7351,9 +7352,9 @@ function applyBigText(on){
   }
   const app = document.getElementById("app"); if(!app || !app.parentNode || !base) return;
   const bar = document.createElement("div"); bar.className = "newbar"; bar.setAttribute("role", "status");
-  bar.innerHTML = '<span><b>New in 2.8: See the light at a glance</b> \uD83C\uDF05 A bar shows golden hour, best light and blue hour. Tap it for all the times. <a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new</a></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
+  bar.innerHTML = '<span><b>New: Help inside the app.</b> Scores, planning, alerts and backups, all explained.<span class="nb-l"><a href="#" data-help="1">Open Help \u203a</a><a href="' + base + '#whats-new" target="_blank" rel="noopener">What\u2019s new \u203a</a></span></span><button type="button" class="nb-x" aria-label="Dismiss">\u00d7</button>';
   bar.querySelector(".nb-x").addEventListener("click", () => { bar.remove(); try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
-  bar.querySelector("a").addEventListener("click", () => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(e){} });
+  bar.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { try{ localStorage.setItem(NEW_KEY, NEW_ID); }catch(x){} if(a.dataset.help){ e.preventDefault(); document.getElementById("helpFoot").click(); } setTimeout(() => bar.remove(), 0); }));
   app.parentNode.insertBefore(bar, app);
 })();
 // ---------- Back up & restore (2.5.22b): saved plans, things in the way, home place and settings, as a code or a file ----------
