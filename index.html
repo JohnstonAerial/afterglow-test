@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5h -->
+<!-- Afterglow v2.8.5i -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -699,6 +699,10 @@ timesApply();
     width:100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
   }
+  /* 2.8.5i: the x in every other text box */
+  :root { --xi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%233a3f63'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='%23f5e6d3' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); } html[data-theme="light"] { --xi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d5d3d0'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='%232a2a35' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .xt:not(:placeholder-shown):not(:disabled) { padding-right: 38px !important; background-image: var(--xi) !important; background-repeat: no-repeat !important; background-size: 20px 20px !important; background-position: right 11px center !important; }
+  textarea.xt:not(:placeholder-shown):not(:disabled) { background-position: right 11px top 11px !important; }
   /* 2.8.5a: an x inside a search box, only while something is typed */
   .cx{ position:relative; display:flex; flex:1 1 auto; min-width:0; }
   .cx input{ flex:1 1 auto; width:100%; min-width:0; padding-right:44px !important; -webkit-appearance:none; appearance:none; }
@@ -1001,7 +1005,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5h</div>
+    <div class="test-ver">🧪 TEST · v2.8.5i</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3694,7 +3698,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5h (test)";
+const RATE_VER = "2.8.5i (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7594,6 +7598,19 @@ function applyBigText(on){
   });
   window.addEventListener('scroll', soon, { passive: true }); ['resize', 'load', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
   setInterval(tick, 500);
+})();
+// 2.8.5i: every one-line text box, and the notes boxes, get an x at the right end while there is something in them. It is drawn in the box itself, so no layout changes. Search and paste boxes have their own button.
+(function () {
+  var SEL = 'input[type=text], input:not([type]), textarea', Z = 40;
+  function mark(root) { [].slice.call((root || document).querySelectorAll(SEL)).forEach(function (i) { if (i.classList.contains('xt') || i.readOnly || i.closest('.cx')) return; if (!i.placeholder) i.placeholder = ' '; i.classList.add('xt'); }); }
+  function onX(e) { var i = e.target; if (!i || !i.classList || !i.classList.contains('xt') || !i.value || i.disabled) return null; var r = i.getBoundingClientRect(); return e.clientX > r.right - Z && e.clientX <= r.right && (i.tagName !== 'TEXTAREA' || e.clientY < r.top + Z) ? i : null; }
+  mark(); new MutationObserver(function () { mark(); }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', function (e) {
+    var i = onX(e); if (!i) return; e.preventDefault(); e.stopPropagation();
+    if (i.tagName === 'TEXTAREA' && i.value.trim().length > 12 && !confirm('Clear this text?')) return;
+    i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); if (i.isConnected) i.dispatchEvent(new Event('change', { bubbles: true })); if (i.isConnected) i.focus();
+  }, true);
+  document.addEventListener('mousemove', function (e) { var i = e.target; if (i && i.classList && i.classList.contains('xt')) i.style.cursor = onX(e) ? 'pointer' : ''; }, { passive: true });
 })();
 </script>
 </body>
