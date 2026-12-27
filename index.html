@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.6a -->
+<!-- Afterglow v2.8.6b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1038,7 +1038,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.6a</div>
+    <div class="test-ver">🧪 TEST · v2.8.6b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3782,7 +3782,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.6a (test)";
+const RATE_VER = "2.8.6b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7764,8 +7764,8 @@ function applyBigText(on){
   function tick() {
     t = 0; var on = false, part = false;
     try {
-      var l = pos() > 60 && !placeListUp() ? link() : null, it = l ? items(l) : [], c = cover();
-      on = it.length > 1 && l.getBoundingClientRect().bottom <= c + 2 && it[it.length - 1].getBoundingClientRect().bottom > c + 40;
+      var l = pos() > 60 && !placeListUp() ? link() : null, it = l ? items(l) : [];
+      on = it.length > 1;   // 2.8.6b: it comes and goes with Top, so it is there all the way up and all the way down
       var w = l && anyOpen(l) ? 'Collapse all' : 'Expand all'; if (on && b.textContent !== w) b.textContent = w; part = on && anyOpen(l) && !foldAllSet(l.dataset.foldall).every(foldIsOpen);
     } catch (e) {}
     b.classList.toggle('show', on); b.tabIndex = on ? 0 : -1;
@@ -7773,9 +7773,9 @@ function applyBigText(on){
   }
   function soon() { if (!t) t = requestAnimationFrame(tick); }
   function go(want) {
-    var l = link(); if (!l) return; var c = cover(), a = items(l).filter(function (x) { return x.getBoundingClientRect().bottom > c + 4; })[0], y = a ? a.getBoundingClientRect().top : 0;
+    var l = link(); if (!l) return; var c = cover(), a = items(l).filter(function (x) { return x.getBoundingClientRect().bottom > c + 4; })[0], y = a ? a.getBoundingClientRect().top : 0, H = document.documentElement.scrollHeight, P = pos();
     foldAllDo(l.dataset.foldall, want); other(false); b.blur(); o.blur();
-    function hold() { if (!a || !a.isConnected) return; var r = a.getBoundingClientRect(), d = r.top - y; if (r.bottom - d < cover() + 40) d = r.top - cover() - 8; if (Math.abs(d) > 1) window.scrollTo(0, pos() + d); }   // a long open card that closed goes to the top of the view
+    function hold() { if (!a) { window.scrollTo(0, Math.max(0, P + document.documentElement.scrollHeight - H)); return; } if (!a.isConnected) return;   /* the cards are all above the screen: what you are looking at stays put */ var r = a.getBoundingClientRect(), d = r.top - y; if (r.bottom - d < cover() + 40) d = r.top - cover() - 8; if (Math.abs(d) > 1) window.scrollTo(0, pos() + d); }   // a long open card that closed goes to the top of the view
     hold(); requestAnimationFrame(function () { hold(); requestAnimationFrame(function () { hold(); tick(); }); });
   }
   b.addEventListener('click', function () { var l = link(); if (l) go(!anyOpen(l)); });
