@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.6b -->
+<!-- Afterglow v2.8.6c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1038,7 +1038,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.6b</div>
+    <div class="test-ver">🧪 TEST · v2.8.6c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3701,8 +3701,13 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
   const hiOk = fcHigh != null && isFinite(fcHigh), hiBad = !!(sat && hiOk && Math.abs(sat.high - fcHigh) >= 40), hiMore = hiBad && sat.high > fcHigh;
   if(hiOk) secs += `<div class="sb-h"><span>High cloud</span><small>catches the color</small></div><div class="rb">${row("Forecast", fcHigh)}${sat ? row("Satellite", sat.high, hiBad) : none("Satellite", "Unavailable right now")}</div>`;
   let hl, tip = "";
-  const sNear = satGap(satAt(0), Math.max(F.low || 0, F.mid || 0), near), sFar = beamSpot ? satGap(satAt(SUN_PATH_SAMPLE_KM), Math.max(F.bLow || 0, F.bMid || 0), far) : null;
+  let sNear = satGap(satAt(0), Math.max(F.low || 0, F.mid || 0), near), sFar = beamSpot ? satGap(satAt(SUN_PATH_SAMPLE_KM), Math.max(F.bLow || 0, F.bMid || 0), far) : null;
   const nb = near && near.bad, fb = far && far.bad;
+  // 2.8.6c: the airports and the forecast both say cloudy and only the satellite says less, from above a thick high layer (27 Dec: 0% under 91% high cloud, three airports overcast at 1,600 to 2,600 ft).
+  // It probably can't see what is below, so the headline goes with the airports. Words only: the reading stays on the card and the score is not touched.
+  const satHi = km => { let b = null; if(sat) sat.pts.forEach(p => { if(b == null || Math.abs(p.km - km) < Math.abs(b.km - km)) b = p; }); return b ? b.high : 0; };
+  const under = (gap, j, km) => gap === "less" && !!j && !j.bad && j.agg >= 60 && satHi(km) >= 70;
+  const uNear = under(sNear, near, 0), uFar = under(sFar, far, SUN_PATH_SAMPLE_KM); if(uNear) sNear = null; if(uFar) sFar = null;
   const lmMore = (nb && near.dir === "more") || (fb && far.dir === "more") || sNear === "more" || sFar === "more";
   const lmDiff = nb || fb || sNear || sFar;
   if(hiMore && !lmMore){
@@ -3722,6 +3727,10 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
     hl = `Satellite shows ${d} cloud${w} than forecast`;
     tip = (d === "more" ? "Cloud there can block or dim the light." : "The light may get through better than forecast.")
       + (!j ? "" : cantTell(j, sFar ? F.bMid : F.mid) ? " The airports there can't confirm it." : " The airports there agree with the forecast.");
+  }
+  else if(uNear || uFar){
+    hl = "Airports agree: cloud" + (uNear && uFar ? " overhead and " + toward : uFar ? " " + toward : " overhead");
+    tip = "The satellite shows less, but high cloud may be hiding what\u2019s below.";
   }
   else if(hiBad){ hl = `${hiMore ? "More" : "Less"} high cloud than forecast`; tip = "There may be less up there to catch color."; }
   else if(rc === null) hl = sat ? "Satellite agrees with the forecast" : "Airport reports unavailable right now";
@@ -3782,7 +3791,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.6b (test)";
+const RATE_VER = "2.8.6c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";

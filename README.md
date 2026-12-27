@@ -25,7 +25,8 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.8.6 (testing)**
-- **Close an open card in one tap.** When you have scrolled down, the button at the bottom left says **Collapse all** if any card is open. It used to take two taps unless they were all open. The small arrow beside it has **Expand all**. Scoring unchanged.
+- **Close an open card in one tap.** When you have scrolled down, the button at the bottom left says **Collapse all** if any card is open. It used to take two taps unless they were all open. The small arrow beside it has **Expand all**.
+- **Reality check** goes with the airports when they and the forecast both say cloudy and thick high cloud may be hiding the lower cloud from the satellite. Scoring unchanged.
 
 **2.8.5 (testing)**
 - **Help inside the app.** Tap the sliders, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
