@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5n -->
+<!-- Afterglow v2.8.5o -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -668,6 +668,9 @@ timesApply();
   #arX{ width:44px; height:44px; padding:0; font-size:20px; line-height:1; }
   .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-weight:600; font-size:18px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
   .ar-line.hit{ color:#7fd99a; }
+  /* 2.8.5o: which place this is for: under the direction, or in the card when the Sun or Moon is not up */
+  .ar-line::after, .ar-down::after{ content:attr(data-place); display:block; margin-top:3px; font-weight:400; font-size:13px; line-height:1.3; color:rgba(255,255,255,.82); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ar-line:has(+ .ar-down:not([hidden]))::after{ display:none; } .ar-down::after{ margin-top:8px; }
   .ar-down{ position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 62px); width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center; padding:12px 18px; border-radius:16px; background:rgba(20,22,40,.78); border:1px solid rgba(255,255,255,.25); }   /* 2.6.2a: the Sun or Moon is not up */
   .ar-down b{ display:block; font-weight:600; font-size:18px; line-height:1.25; }
   .ar-down span{ display:block; margin-top:3px; font-size:15px; line-height:1.35; }
@@ -1021,7 +1024,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5n</div>
+    <div class="test-ver">🧪 TEST · v2.8.5o</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3758,7 +3761,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5n (test)";
+const RATE_VER = "2.8.5o (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6518,7 +6521,7 @@ function ptOpen(kind, btn){
   }
   if(!loc || typeof loc.lat !== "number") return;
   PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz || (kind === "plan" ? loc.tz : state.tz); PT.at = at; PT.decl = null;
-  $("ptPlace").textContent = "For " + (!loc.name || loc.name === MYLOC || loc.name === "Current location" ? MYLOC : loc.name);
+  $("ptPlace").textContent = $("arLine").dataset.place = $("arDown").dataset.place = "For " + (!loc.name || loc.name === MYLOC || loc.name === "Current location" ? MYLOC : loc.name);
   if(kind === "today") PT.body = "moon";   // the button on Today sits in the Moon card
   $("ptSun").classList.toggle("on", PT.body === "sun"); $("ptMoon").classList.toggle("on", PT.body === "moon");
   ptBackdrop.classList.toggle("night", PT.night);
