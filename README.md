@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.6 (testing)**
+- **Close an open card in one tap.** When you have scrolled down, the button at the bottom left says **Collapse all** if any card is open. It used to take two taps unless they were all open. The small arrow beside it has **Expand all**. Scoring unchanged.
+
 **2.8.5 (testing)**
 - **Help inside the app.** Tap the sliders, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
 - **Point your phone is easier to follow.** A bigger arrow with N, E, S and W around it, and a glow that grows as you turn toward the Sun or Moon. It works out by itself if you hold the phone flat or upright. Pick the sunrise or sunset, the Sun now, or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. The instructions are behind the **?**.
