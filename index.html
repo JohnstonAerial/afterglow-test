@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5f -->
+<!-- Afterglow v2.8.5g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -990,6 +990,7 @@ timesApply();
   .to-top.show{ opacity:1; pointer-events:auto; }
   .to-top:focus-visible{ outline:2px solid var(--sand); outline-offset:2px; }
   html.map-full .to-top, html.pop-on .to-top, body:has(#restoredMsg) .to-top{ opacity:0; pointer-events:none; }
+  #fabAll{ right:auto; left:calc(10px + env(safe-area-inset-left, 0px)); color:var(--gold); background:var(--ink-2); border-color:var(--line); } html[data-theme="light"] #fabAll{ color:#8a5a00; }
   @media print{ .to-top{ display:none; } }
 </style>
 <!-- Leaflet (free, keyless map tiles for the Plan tab's sun-direction view) is no longer loaded here: since 2.4.9m loadLeaflet() fetches it
@@ -999,7 +1000,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5f</div>
+    <div class="test-ver">🧪 TEST · v2.8.5g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3692,7 +3693,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5f (test)";
+const RATE_VER = "2.8.5g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5334,7 +5335,7 @@ function renderPlan(app, tabsHtml){
   const vTitle = "Height &amp; things in the way<span class=\"sub\">" + (vDrone ? lenOut(vFt, planUnit()) : "From the ground") + " · " + (vObs ? vObs + " in the way" : "nothing in the way") + "</span>";
   html = html.replace("<!--DOCK-->", () => parts.time || "");
   html += (parts.hz || "") + (parts.sky || "");
-  html += '<div class="fold-bar"><span>More for this plan</span><button type="button" class="fold-all" data-foldall="plan">Expand all</button></div>';
+  html += '<div class="fold-bar"><button type="button" class="fold-all" data-foldall="plan">Expand all</button><span>More for this plan</span></div>';
   html += foldBody("view", vTitle, parts.view || "", false, "two");
   html += (parts.subj || "") + (parts.find || "");
   html += foldBody("dial", "Sky view<span class=\"sub\">top-down, north up</span>", parts.dial || "", false, "two");
@@ -7544,6 +7545,7 @@ function applyBigText(on){
   });
 })();
 </script>
+<button type="button" class="to-top" id="fabAll" tabindex="-1">Expand all</button>
 <button type="button" class="to-top" id="toTop" aria-label="Back to the top" tabindex="-1">↑ Top</button>
 <script>
 // 2.8.2: the Top button
@@ -7564,6 +7566,33 @@ function applyBigText(on){
   window.addEventListener('scroll', soon, { passive: true }); ['resize', 'load', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
   setInterval(tick, 500);   // the page can get shorter without a scroll, as when a card closes
   b.addEventListener('click', function () { var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; b.blur(); if (isClose) { closePlaces(); document.getElementById('locBtn').focus({ preventScroll: true }); tick(); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+})();
+// 2.8.5g: Expand all / Collapse all at the bottom left, across from Top, once the page's own link has scrolled away. It taps that link and keeps the card you were looking at in place.
+(function () {
+  var b = document.getElementById('fabAll'), t = 0; if (!b) return;
+  function pos() { return Math.max(window.pageYOffset || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
+  function link() { var l = document.querySelector('#app [data-foldall]'); return l && l.offsetParent !== null ? l : null; }
+  function items(l) { return l.dataset.foldall === 'today' ? [].slice.call(document.querySelectorAll('#app [data-hero="why"], #app [data-hero="times"], #app details[data-fold]')) : [].slice.call(document.querySelectorAll('#app details.plan-fold')); }
+  function cover() { var d = document.querySelector('.day-dock, .plan-dock'), r = d && d.getBoundingClientRect(); return r && r.top < 90 && r.bottom > 0 ? r.bottom : 0; }
+  function placeListUp() { return document.getElementById('toTop').textContent.indexOf('Close') >= 0; }
+  function tick() {
+    t = 0; var on = false;
+    try {
+      var l = pos() > 60 && !placeListUp() ? link() : null, it = l ? items(l) : [], c = cover();
+      on = it.length > 1 && l.getBoundingClientRect().bottom <= c + 2 && it[it.length - 1].getBoundingClientRect().bottom > c + 40;
+      if (on && b.textContent !== l.textContent) b.textContent = l.textContent;
+    } catch (e) {}
+    b.classList.toggle('show', on); b.tabIndex = on ? 0 : -1;
+  }
+  function soon() { if (!t) t = requestAnimationFrame(tick); }
+  b.addEventListener('click', function () {
+    var l = link(); if (!l) return; var c = cover(), a = items(l).filter(function (x) { return x.getBoundingClientRect().bottom > c + 4; })[0], y = a ? a.getBoundingClientRect().top : 0;
+    l.click(); b.blur();
+    function hold() { if (!a || !a.isConnected) return; var r = a.getBoundingClientRect(), d = r.top - y; if (r.bottom - d < cover() + 40) d = r.top - cover() - 8; if (Math.abs(d) > 1) window.scrollTo(0, pos() + d); }   // a long open card that closed goes to the top of the view
+    hold(); requestAnimationFrame(function () { hold(); requestAnimationFrame(function () { hold(); tick(); }); });
+  });
+  window.addEventListener('scroll', soon, { passive: true }); ['resize', 'load', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
+  setInterval(tick, 500);
 })();
 </script>
 </body>
