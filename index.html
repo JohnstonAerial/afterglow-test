@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5t -->
+<!-- Afterglow v2.8.5u -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -670,17 +670,21 @@ timesApply();
   .ar-top{ position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:calc(env(safe-area-inset-top) + 10px) 12px 0; }
   .ar-seg{ display:flex; gap:6px; }
   #arX{ width:44px; height:44px; padding:0; font-size:20px; line-height:1; }
-  .ar-line{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); text-align:center; font-weight:600; font-size:18px; line-height:1.25; text-shadow:0 1px 6px #000, 0 0 3px #000; pointer-events:none; }
+  .ar-line{ position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 62px); width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; padding:8px 16px; border-radius:14px; background:rgba(20,22,40,.78); text-align:center; font-weight:600; font-size:18px; line-height:1.25; font-variant-numeric:tabular-nums; pointer-events:none; }   /* 2.8.5u: on a dark strip, readable over a bright sky */
   .ar-line.hit{ color:#7fd99a; }
   /* 2.8.5o: which place this is for: under the direction, or in the card when the Sun or Moon is not up */
   .ar-line::after, .ar-down::after{ content:attr(data-place); display:block; margin-top:3px; font-weight:400; font-size:13px; line-height:1.3; color:rgba(255,255,255,.82); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ar-line:has(+ .ar-down:not([hidden]))::after{ display:none; } .ar-down::after{ margin-top:8px; }
+  .ar-line:has(+ .ar-down:not([hidden])){ display:none; } .ar-down::after{ margin-top:8px; }
   .ar-down{ position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 62px); width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center; padding:12px 18px; border-radius:16px; background:rgba(20,22,40,.78); border:1px solid rgba(255,255,255,.25); }   /* 2.6.2a: the Sun or Moon is not up */
   .ar-down b{ display:block; font-weight:600; font-size:18px; line-height:1.25; }
   .ar-down span{ display:block; margin-top:3px; font-size:15px; line-height:1.35; }
   #arView .ar-down button{ margin-top:10px; background:#F2B84B; color:#14172c; border-color:#F2B84B; font-weight:600; min-height:44px; }
   .ar-down[hidden], .ar-down button[hidden]{ display:none; }
-  .ar-msg{ position:absolute; left:16px; right:16px; top:42%; text-align:center; font-size:14px; line-height:1.4; text-shadow:0 1px 6px #000; pointer-events:none; }
+  #arView .ar-seg i{ font-style:normal; font-size:.8em; opacity:.8; }
+  .ar-when{ position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 62px); display:flex; gap:6px; max-width:360px; } .ar-when[hidden], .ar-when button[hidden]{ display:none; }
+  #arView .ar-when button{ flex:1 1 0; min-width:0; min-height:50px; padding:5px 4px; border-radius:14px; background:rgba(20,22,40,.82); font-size:15px; font-weight:600; line-height:1.2; white-space:nowrap; } #arView .ar-when small{ display:block; font-size:12px; font-weight:400; } #arView .ar-when button.on{ background:#F2B84B; }
+  .ar-when:not([hidden]) ~ .ar-line, .ar-when:not([hidden]) ~ .ar-down{ display:none; }   /* the choices say it all while they are open */
+  .ar-msg{ position:absolute; left:16px; right:16px; top:60%; text-align:center; font-size:14px; line-height:1.4; text-shadow:0 1px 6px #000; pointer-events:none; }
   .ar-bottom{ position:absolute; left:0; right:0; bottom:0; padding:0 12px calc(env(safe-area-inset-bottom) + 12px); }
   .ar-adj{ background:rgba(20,22,40,.6); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:8px 12px; margin-bottom:8px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   .ar-adj label{ display:flex; justify-content:space-between; font-size:13px; margin:4px 0 2px; }
@@ -1030,7 +1034,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5t</div>
+    <div class="test-ver">🧪 TEST · v2.8.5u</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1123,7 +1127,7 @@ timesApply();
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
-      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
     <h4>Alerts and your phone</h4><div class="hp-c">
       <details><summary>How do I get alerts?</summary><p><b>Afterglow has to be on your Home Screen first.</b> Alerts do not work from a browser page. Add it, open it from its icon, tap the bell, pick your alerts and tap <b>Save</b>. Your phone then asks for permission: allow it. You can ask for only Good skies or better.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
@@ -1166,7 +1170,8 @@ timesApply();
 <div id="arView" role="dialog" aria-modal="true" aria-label="Viewer: camera with the Sun or Moon">
   <video id="arVid" playsinline muted autoplay></video>
   <canvas id="arCv"></canvas>
-  <div class="ar-top"><div class="ar-seg"><button type="button" id="arSun" class="on">Sun</button><button type="button" id="arMoon">Moon</button></div><button type="button" id="arX" aria-label="Close viewer">✕</button></div>
+  <div class="ar-top"><div class="ar-seg"><button type="button" id="arSun" class="on" aria-expanded="false" aria-controls="arWhenM"><span>Sun</span> <i aria-hidden="true">▾</i></button><button type="button" id="arMoon" aria-expanded="false" aria-controls="arWhenM"><span>Moon</span> <i aria-hidden="true">▾</i></button></div><button type="button" id="arX" aria-label="Close viewer">✕</button></div>
+  <div class="ar-when" id="arWhenM" role="group" aria-label="Which time" hidden><button type="button" data-w="now">Now<small>&nbsp;</small></button><button type="button" data-w="rise">Rise<small></small></button><button type="button" data-w="set">Set<small></small></button></div>
   <div class="ar-line" id="arLine" aria-live="polite"></div>
   <div class="ar-down" id="arDown" role="status" hidden><b id="arDownH"></b><span id="arDownT"></span><button type="button" id="arDownGo" hidden></button></div>
   <div class="ar-msg" id="arMsg"></div>
@@ -3772,7 +3777,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5t (test)";
+const RATE_VER = "2.8.5u (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6681,8 +6686,10 @@ function arFrame(){
   // time
   const when = arWhen(), mins = Math.max(0, Math.min(1439, Math.round((when - AR.path.d0) / 60000)));
   if(AR.fresh || (!PT.at && document.activeElement !== $("arSlider"))){ $("arSlider").value = mins; AR.fresh = false; }   // 2.8.5p: opened at a sunrise, a sunset or a time from Plan, the dot starts there too (it sat in the middle)
-  $("arTime").textContent = PT.cur && PT.cur.lab && PT.at === PT.cur.at && AR.body === PT.cur.body ? PT.cur.nm + " " + PT.cur.t : fmtZ(when, PT.tz);   // "Sunset 4:31 PM" until the time is moved
-  $("arNow").classList.toggle("on", !PT.at);
+  $("arTime").textContent = arLab() ? AR.lab.nm + " " + AR.lab.t : fmtZ(when, PT.tz);   // "Sunset 4:31 PM" until the time is moved
+  $("arNow").classList.toggle("on", !PT.at); arNames();
+  // the strips at the top and the bar at the bottom: nothing is drawn behind the words, and the edge arrow stays between them
+  const kz = W / (arEl.getBoundingClientRect().width || W), boxes = ["arWhenM", "arLine", "arDown"].map(id => $(id).getBoundingClientRect()).filter(b => b.height > 0), topY = Math.max(62, ...boxes.map(b => b.bottom * kz)), botY = arEl.querySelector(".ar-bottom").getBoundingClientRect().top * kz;
   if(!AR.raw || AR.yawOff == null){
     $("arLine").textContent = ""; $("arLine").classList.remove("hit"); $("arDown").hidden = true;
     $("arMsg").textContent = AR.camErr ? "No camera picture (" + AR.camErr + "), so the sky is drawn on a dark screen. Allow the camera for this site in your browser settings to see the live picture." + (AR.sensorMsg ? " " + AR.sensorMsg : "") : (AR.sensorMsg || (PT.state === "none" ? "This device has no compass the page can read, so the viewer cannot be lined up with the sky. Close this for the direction and height." : (AR.raw && AR.wch != null ? "To set the compass, hold the phone upright for a moment, facing the horizon, as if taking a photo straight ahead." : "Waiting for the compass… move the phone in a figure of eight if nothing happens.")));
@@ -6715,6 +6722,7 @@ function arFrame(){
   ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "left";
   for(const h of AR.path.hrs){ const q = arProject(h.az, h.alt, B, W, H, f); if(q.z > 0.1 && q.x > 4 && q.x < W - 30 && q.y > 4 && q.y < H - 4){ ctx.fillStyle = warm; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.3); ctx.fill(); ctx.fillStyle = "#fff"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4; ctx.fillText(arHourLabel(h.t), q.x + 7, q.y + 4); ctx.shadowBlur = 0; } }
+  for(const b of boxes) ctx.clearRect(b.left * kz, b.top * kz, b.width * kz, b.height * kz);
   // the marker for the chosen time
   const T = bodyHorizontal(arBodyObj(), when, PT.lat, PT.lon), q = arProject(T.az, T.alt, B, W, H, f);
   const inView = q.z > 0.1 && q.x > 0 && q.x < W && q.y > 0 && q.y < H;
@@ -6730,12 +6738,12 @@ function arFrame(){
     // an arrow at the edge of the screen toward it
     let vx = q.vx, vy = q.vy;   // 2.8.5p: right and up as the camera sees it, also when it is behind you (the arrow used to point the opposite way then)
     if(Math.abs(vx) + Math.abs(vy) < 1e-6){ vx = 0; vy = 1; }
-    const ang = Math.atan2(-vy, vx), cx = W / 2, cy = H / 2, k = Math.min((W / 2 - 38) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - 130) / Math.abs(Math.sin(ang) || 1e-6));
+    const ang = Math.atan2(-vy, vx), cx = W / 2, cy = H / 2, k = Math.min((W / 2 - 38) / Math.abs(Math.cos(ang) || 1e-6), Math.max(24, Math.sin(ang) < 0 ? H / 2 - topY - 26 : botY - H / 2 - 26) / Math.abs(Math.sin(ang) || 1e-6));
     const ex = cx + Math.cos(ang) * k, ey = cy + Math.sin(ang) * k;
     ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.fillStyle = warm; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -14); ctx.lineTo(-4, 0); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     ctx.fillStyle = "#fff"; ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
-    ctx.fillText(nm, Math.max(24, Math.min(W - 24, ex - Math.cos(ang) * 30)), Math.max(150, Math.min(H - 150, ey - Math.sin(ang) * 30))); ctx.shadowBlur = 0;
+    ctx.fillText(nm, Math.max(24, Math.min(W - 24, ex - Math.cos(ang) * 30)), Math.max(topY + 18, Math.min(botY - 10, ey - Math.sin(ang) * 30))); ctx.shadowBlur = 0;
   }
   // crosshair and readout
   ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(W / 2, H / 2, 14, 0, 6.3); ctx.moveTo(W / 2 - 22, H / 2); ctx.lineTo(W / 2 - 8, H / 2); ctx.moveTo(W / 2 + 8, H / 2); ctx.lineTo(W / 2 + 22, H / 2); ctx.moveTo(W / 2, H / 2 - 22); ctx.lineTo(W / 2, H / 2 - 8); ctx.moveTo(W / 2, H / 2 + 8); ctx.lineTo(W / 2, H / 2 + 22); ctx.stroke();
@@ -6754,16 +6762,48 @@ function arFrame(){
   box.hidden = !dn;
   if(dn && AR.downShown !== dn){
     AR.downShown = dn; $("arDownH").textContent = dn.head; $("arDownT").textContent = dn.text;
-    $("arDownGo").hidden = !dn.at; $("arDownGo").textContent = "Show me at " + (AR.body === "moon" ? "moonrise" : "sunrise");
+    $("arDownGo").hidden = !dn.rise; $("arDownGo").textContent = "Show me at " + (AR.body === "moon" ? "moonrise" : "sunrise");
   }
   line.textContent = dn ? "" : msg;
   line.classList.toggle("hit", on && !dn);
 }
+// 2.8.5u: tap Sun or Moon for Now, Rise and Set. Rise and Set are the next ones (from the time on Plan's bar when it was opened there).
+function arLab(){ return !!(AR.lab && AR.lab.at === PT.at && AR.lab.body === AR.body); }
+function arNames(){
+  for(const [id, w, nm] of [["arSun", "sun", "Sun"], ["arMoon", "moon", "Moon"]]){
+    const b = $(id), t = AR.body === w && arLab() ? AR.lab.nm : nm, sp = b.firstElementChild;
+    if(sp.textContent !== t) sp.textContent = t;
+    b.classList.toggle("on", AR.body === w);
+  }
+  if(!$("arWhenM").hidden) for(const b of $("arWhenM").children) b.classList.toggle("on", b.dataset.w === "now" ? !PT.at : arLab() && AR.lab.w === b.dataset.w);
+}
+function arNext(body, w){
+  try{
+    const o = body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, from = new Date(PT.base || Date.now()), r = Astronomy.SearchRiseSet(o, new Astronomy.Observer(PT.lat, PT.lon, 0), w === "rise" ? 1 : -1, from, 3);
+    if(!r) return null;
+    let at = Math.floor(r.date.getTime() / 60000) * 60000;
+    if(w === "set") for(let i = 0; i < 20 && bodyHorizontal(o, new Date(at), PT.lat, PT.lon).alt < 0; i++) at -= 60000;   // the last minute its middle is still up
+    const days = Math.round((arDayStart(r.date) - arDayStart(new Date())) / 86400000), z = planZoneOk(PT.tz) ? { timeZone: PT.tz } : {};
+    const day = days === 0 ? "" : r.date.toLocaleDateString("en-US", Object.assign(days > 0 && days < 7 ? { weekday: "short" } : { month: "short", day: "numeric" }, z)) + " ";
+    return { body, w, at, nm: (body === "moon" ? "Moon" : "Sun") + w, t: fmtZ(r.date, PT.tz), day };
+  }catch(e){ return null; }
+}
+function arMenu(on){
+  const m = $("arWhenM"); m.hidden = !on;
+  $("arSun").setAttribute("aria-expanded", String(on && AR.body === "sun")); $("arMoon").setAttribute("aria-expanded", String(on && AR.body === "moon"));
+  if(!on) return;
+  AR.opts = { rise: arNext(AR.body, "rise"), set: arNext(AR.body, "set") };
+  for(const w of ["rise", "set"]){ const b = m.querySelector('[data-w="' + w + '"]'), o = AR.opts[w]; b.hidden = !o; if(o) b.querySelector("small").textContent = o.day + o.t; }
+  m.querySelector('[data-w="now"] small').textContent = fmtZ(new Date(), PT.tz);
+  arNames();
+}
+function arGo(o){ PT.at = o ? o.at : null; if(o) AR.lab = o; AR.fresh = true; arMenu(false); }   // fresh: the time bar's dot goes there too, also on another day
+function arBody(w){ const same = AR.body === w; AR.body = w; $("arSetNm2").textContent = w === "moon" ? "Moon" : "Sun"; arMenu(same ? $("arWhenM").hidden : true); arNames(); }
 function arOpen(){
   if(!window.Astronomy) return;
-  AR.fresh = true; AR.body = PT.body; AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
+  AR.fresh = true; AR.body = PT.body; AR.lab = PT.cur && PT.cur.lab ? { body: PT.cur.body, at: PT.cur.at, nm: PT.cur.nm, t: PT.cur.t, w: /rise$/.test(PT.cur.nm) ? "rise" : "set" } : null; arMenu(false); AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
   PT.decl = magDeclination(PT.lat, PT.lon, new Date());
-  $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon"); $("arSetNm2").textContent = AR.body === "moon" ? "Moon" : "Sun";
+  $("arSetNm2").textContent = AR.body === "moon" ? "Moon" : "Sun";
   $("arNudge").value = AR.nudge; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°";
   $("arFov").value = AR.fov; $("arFovV").textContent = AR.fov + "°"; $("arAdj").hidden = true; $("arAdjB").classList.remove("on");
   arEl.classList.add("open"); AR.open = true;
@@ -6786,10 +6826,12 @@ function arClose(){
 }
 $("ptModeV").addEventListener("click", arOpen);
 $("arX").addEventListener("click", arClose);
-$("arSun").addEventListener("click", () => { AR.body = "sun"; $("arSetNm2").textContent = "Sun"; $("arSun").classList.add("on"); $("arMoon").classList.remove("on"); });
-$("arMoon").addEventListener("click", () => { AR.body = "moon"; $("arSetNm2").textContent = "Moon"; $("arMoon").classList.add("on"); $("arSun").classList.remove("on"); });
-$("arNow").addEventListener("click", () => { PT.at = null; });
-$("arDownGo").addEventListener("click", () => { const d = AR.downShown; if(!d || !d.at || !AR.path) return; PT.at = d.at; $("arSlider").value = Math.max(0, Math.min(1439, Math.round((d.at - AR.path.d0) / 60000))); });
+$("arSun").addEventListener("click", () => arBody("sun"));
+$("arMoon").addEventListener("click", () => arBody("moon"));
+$("arWhenM").addEventListener("click", (e) => { const b = e.target.closest("button"); if(b) arGo(b.dataset.w === "now" ? null : AR.opts[b.dataset.w]); });
+arCv.addEventListener("click", () => arMenu(false));
+$("arNow").addEventListener("click", () => arGo(null));
+$("arDownGo").addEventListener("click", () => { const d = AR.downShown; if(!d || !d.rise) return; arGo({ body: AR.body, w: "rise", at: d.rise, nm: (AR.body === "moon" ? "Moon" : "Sun") + "rise", t: fmtZ(new Date(d.rise), PT.tz) }); });
 $("arSet").addEventListener("click", () => {
   if(!AR.last || !AR.basis) return;
   const dm = arDir(AR.last.az, AR.last.alt), Q = arTurn(AR.basis.fwd, dm);

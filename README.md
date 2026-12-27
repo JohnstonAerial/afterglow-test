@@ -28,6 +28,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Help inside the app.** Tap the sliders, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
 - **Point your phone is easier to follow.** A bigger arrow with N, E, S and W around it, and a glow that grows as you turn toward the Sun or Moon. It works out by itself if you hold the phone flat or upright. Pick the sunrise or sunset, the Sun now, or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. The instructions are behind the **?**.
 - **Point your phone says which place it is for,** in the window and in the camera view. The camera view also opens with **Sunset** or **Sunrise** beside the time.
+- **Now, Rise and Set in the camera view.** Tap **Sun** or **Moon** to jump to now, the next rise or the next set. The directions sit on a dark strip, so they are easier to read.
 - **One place list on Today, Outlook and Plan,** in the page instead of a pop-up. On a phone the keyboard waits until you tap the search box.
 - **An ✕ clears any text box,** and **Close** and **Expand all** float at the bottom when you scroll.
 - **Fixed:** in the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you, and the time slider started in the middle of the day. Scoring unchanged.
