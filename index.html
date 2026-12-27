@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5a -->
+<!-- Afterglow v2.8.5b -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -706,6 +706,8 @@ timesApply();
   .cx .cx-b{ position:absolute; right:0; top:0; bottom:0; width:44px; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:var(--sand); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .cx .cx-b svg{ width:20px; height:20px; padding:3px; box-sizing:border-box; border-radius:50%; background:var(--line); }
   .cx input:placeholder-shown + .cx-b{ display:none; }
+  .cx textarea{ flex:1 1 auto; width:100%; min-width:0; padding-right:44px; } .cx textarea:placeholder-shown + .cx-b{ display:none; } .cx textarea + .cx-b{ bottom:auto; height:44px; }
+  .cx .bk-ta{ margin:0; padding-right:44px; } .cx.cx-bk{ margin:6px 0 8px; } .cx.cx-pl{ margin-bottom:10px; } .cx.cx-pl input{ margin-bottom:0; }
   .loc-row .cx{ margin-bottom:10px; } .loc-row .cx input{ margin-bottom:0; }
   .loc-row{ display:flex; gap:8px; align-items:flex-start; }
   .loc-row input{ width:auto; flex:1 1 auto; min-width:0; }
@@ -1006,7 +1008,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5a</div>
+    <div class="test-ver">🧪 TEST · v2.8.5b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1084,7 +1086,7 @@ timesApply();
     <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
     <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here, and brings back your home place, units, text size, theme and sky rating card setting.</div>
-    <textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <span class="cx cx-bk"><textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><button type="button" class="cx-b" id="bkClear" aria-label="Clear the code"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
     <div class="modal-actions"><button id="closeBackupModal">Close</button></div>
@@ -3700,7 +3702,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5a (test)";
+const RATE_VER = "2.8.5b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5371,7 +5373,7 @@ function renderPlan(app, tabsHtml){
     <div class="plan-link-sec"><div class="label">Move or share a plan</div>
     <div class="plan-seg" style="margin-bottom:10px;"><button class="plan-seg-b" id="planCopy">🔗 Copy link</button>${navigator.share ? '<button class="plan-seg-b" id="planShare">Share…</button>' : ""}</div>
     ${p.shareMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}
-    <input class="plan-name" id="planLoadLink" placeholder="Or paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <span class="cx cx-pl"><input class="plan-name" id="planLoadLink" placeholder="Or paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="cx-b" id="planLinkClear" aria-label="Clear the link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div></div>
     ${planMore("planshow", "What gets saved and shared", `<div class="note" style="margin-bottom:6px">A link opens the place${p.subject ? ', the subject pin' : ''} and date you see now, in Afterglow on any phone, tablet or computer. Nothing is stored on a server.</div><div class="note">The place, date, time, Subject, height and things in the way. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
   html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, open, share") + "</span>", plansInner, !!p.plansMsg || !!p.shareMsg);
@@ -5800,6 +5802,7 @@ function renderPlan(app, tabsHtml){
     if(p.plansDel !== b.dataset.planDel){ p.plansDel = b.dataset.planDel; render(); return; }
     const list = loadPlans().filter(y => y.id !== b.dataset.planDel); savePlans(list); p.plansDel = null; p.plansMsg = "Deleted."; render();
   }));
+  const plx = $("planLinkClear"); if(plx) plx.addEventListener("click", () => { const q = $("planLoadLink"); q.value = ""; q.focus(); });
   const plb = $("planLoadBtn"); if(plb) plb.addEventListener("click", () => { const v = ($("planLoadLink").value || "").trim(); if(!v){ p.plansMsg = "Paste a plan link first."; render(); return; } openPlanLink(v, ""); });
   const sn = $("planSubjName");
   if(sn) sn.addEventListener("change", () => { p.subject.name = sn.value.trim().slice(0, 40) || "Subject"; render(); });
@@ -7527,6 +7530,7 @@ function applyBigText(on){
     try{ sessionStorage.setItem("ag_restored_msg", done); }catch(e){}
     setTimeout(() => location.reload(), 900);
   };
+  g("bkClear").addEventListener("click", () => { g("bkText").value = ""; say(""); g("bkText").focus(); });
   g("bkRestore").addEventListener("click", () => { const t = g("bkText").value.trim(); if(!t){ say("Paste a backup code first, or choose a backup file.", true); return; } run(t); });
   g("bkFile").addEventListener("change", () => { const f = g("bkFile").files && g("bkFile").files[0]; if(!f) return; if(f.size > 3000000){ say("That file is too big to be an AfterGlow backup.", true); return; } const r = new FileReader(); r.onload = () => run(String(r.result || "")); r.onerror = () => say("Couldn't read that file.", true); r.readAsText(f); });
 })();
