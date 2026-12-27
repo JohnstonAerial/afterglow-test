@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5b -->
+<!-- Afterglow v2.8.5c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1008,7 +1008,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5b</div>
+    <div class="test-ver">🧪 TEST · v2.8.5c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3702,7 +3702,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5b (test)";
+const RATE_VER = "2.8.5c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7638,11 +7638,20 @@ function applyBigText(on){
 (function () {
   var b = document.getElementById('toTop'), t = 0; if (!b) return;
   function pos() { return Math.max(window.pageYOffset || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
-  function tick() { t = 0; var on = pos() > 60; b.classList.toggle('show', on); b.tabIndex = on ? 0 : -1; }
+  var isClose = false;
+  // 2.8.5c: on Plan, while the open place list fills the screen and its own Close link has scrolled away, this button closes the list
+  function listOpen() {
+    if (!(state.view === "plan" && state.plan && state.plan.searching && !state.plan.full)) return false;
+    var f = document.getElementById('planPlaces'), l = document.querySelector('#locBtn .loc-change'); if (!f || !l) return false;
+    var r = f.getBoundingClientRect(), k = l.getBoundingClientRect(); if (!r.height || r.bottom < 200) return false;
+    var h = document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2); return !(h && (h === l || l.contains(h)));
+  }
+  function tick() { t = 0; var on = pos() > 60, c = false; try { c = on && listOpen(); } catch (e) {} b.classList.toggle('show', on); b.tabIndex = on ? 0 : -1;
+    if (c !== isClose) { isClose = c; b.textContent = c ? '✕ Close' : '↑ Top'; b.setAttribute('aria-label', c ? 'Close the place list and go back to the top' : 'Back to the top'); } }
   function soon() { if (!t) t = requestAnimationFrame(tick); }
   window.addEventListener('scroll', soon, { passive: true }); ['resize', 'load', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
   setInterval(tick, 500);   // the page can get shorter without a scroll, as when a card closes
-  b.addEventListener('click', function () { var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; b.blur(); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  b.addEventListener('click', function () { var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; b.blur(); if (isClose) { var p = state.plan; p.searching = false; p.results = []; p.msg = ''; spotReset(); render(); document.getElementById('locBtn').focus({ preventScroll: true }); tick(); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
 })();
 </script>
 </body>
