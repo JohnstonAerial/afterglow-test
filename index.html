@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5o -->
+<!-- Afterglow v2.8.5p -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -685,6 +685,7 @@ timesApply();
   .ar-two label{ font-size:12px; }
   .ar-adj .ar-fine{ font-size:12px; opacity:.75; line-height:1.35; margin-top:2px; }
   .ar-row{ display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  #arTime, #arView .ar-row button{ white-space:nowrap; } @media (max-width:360px){ #arView .ar-row{ gap:5px; } #arView .ar-row button, #arView #arTime{ padding-left:9px; padding-right:9px; font-size:13px; } }
   #arTime{ flex:1 1 auto; text-align:center; background:rgba(20,22,40,.62); border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:9px 12px; font-size:14px; font-variant-numeric:tabular-nums; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   #arSlider{ width:100%; height:34px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; }
   #arSlider::-webkit-slider-runnable-track{ height:14px; border-radius:8px; background:var(--artrack, #223); }
@@ -1024,7 +1025,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5o</div>
+    <div class="test-ver">🧪 TEST · v2.8.5p</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3761,7 +3762,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5o (test)";
+const RATE_VER = "2.8.5p (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6650,8 +6651,8 @@ function arFrame(){
   arBuildPath();
   // time
   const when = arWhen(), mins = Math.max(0, Math.min(1439, Math.round((when - AR.path.d0) / 60000)));
-  if(!PT.at){ if(document.activeElement !== $("arSlider")) $("arSlider").value = mins; }
-  $("arTime").textContent = fmtZ(when, PT.tz);
+  if(AR.fresh || (!PT.at && document.activeElement !== $("arSlider"))){ $("arSlider").value = mins; AR.fresh = false; }   // 2.8.5p: opened at a sunrise, a sunset or a time from Plan, the dot starts there too (it sat in the middle)
+  $("arTime").textContent = PT.ev && PT.at === PT.ev.at && AR.body === "sun" ? PT.ev.label.replace(", ", " ") : fmtZ(when, PT.tz);   // "Sunset 4:31 PM" until the time is moved
   $("arNow").classList.toggle("on", !PT.at);
   if(!AR.raw || AR.yawOff == null){
     $("arLine").textContent = ""; $("arLine").classList.remove("hit"); $("arDown").hidden = true;
@@ -6698,7 +6699,8 @@ function arFrame(){
     ctx.fillText(nm + " · " + Math.round(T.az) + "° · " + Math.round(T.alt) + "°", q.x, q.y - 58); ctx.shadowBlur = 0;
   } else {
     // an arrow at the edge of the screen toward it
-    let vx = q.z > 0.02 ? q.vx / q.z : -q.vx, vy = q.z > 0.02 ? q.vy / q.z : -q.vy; if(Math.abs(vx) + Math.abs(vy) < 1e-6){ vx = 0; vy = 1; }
+    let vx = q.vx, vy = q.vy;   // 2.8.5p: right and up as the camera sees it, also when it is behind you (the arrow used to point the opposite way then)
+    if(Math.abs(vx) + Math.abs(vy) < 1e-6){ vx = 0; vy = 1; }
     const ang = Math.atan2(-vy, vx), cx = W / 2, cy = H / 2, k = Math.min((W / 2 - 38) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - 130) / Math.abs(Math.sin(ang) || 1e-6));
     const ex = cx + Math.cos(ang) * k, ey = cy + Math.sin(ang) * k;
     ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.fillStyle = warm; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
@@ -6709,7 +6711,7 @@ function arFrame(){
   // crosshair and readout
   ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(W / 2, H / 2, 14, 0, 6.3); ctx.moveTo(W / 2 - 22, H / 2); ctx.lineTo(W / 2 - 8, H / 2); ctx.moveTo(W / 2 + 8, H / 2); ctx.lineTo(W / 2 + 22, H / 2); ctx.moveTo(W / 2, H / 2 - 22); ctx.lineTo(W / 2, H / 2 - 8); ctx.moveTo(W / 2, H / 2 + 8); ctx.lineTo(W / 2, H / 2 + 22); ctx.stroke();
   ctx.fillStyle = "#fff"; ctx.font = "600 15px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
-  ctx.fillText(Math.round(camAz) + "°", W / 2 + 26, H / 2 + 5); ctx.textAlign = "center"; ctx.fillText((camAlt < 0 ? "-" : "") + Math.abs(Math.round(camAlt)) + "°", W / 2, H / 2 + 44); ctx.shadowBlur = 0;
+  ctx.fillText(Math.round(camAz) + "°", W / 2 + 26, H / 2 + 5); ctx.textAlign = "center"; ctx.fillText((Math.round(camAlt) < 0 ? "-" : "") + Math.abs(Math.round(camAlt)) + "°", W / 2, H / 2 + 44); ctx.shadowBlur = 0;
   // the plain line
   // how far off, measured on the screen (so straight overhead a big compass difference is correctly a small one)
   const dm = arDir(T.az, T.alt), df = arDot(Bt.fwd, dm), dxs = Math.atan2(arDot(Bt.right, dm), df) * R2D, dys = Math.atan2(arDot(Bt.up, dm), df) * R2D, line = $("arLine");
@@ -6730,7 +6732,7 @@ function arFrame(){
 }
 function arOpen(){
   if(!window.Astronomy) return;
-  AR.body = PT.body; AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
+  AR.fresh = true; AR.body = PT.body; AR.basis = null; AR.corr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; AR.path = null; AR.pathKey = ""; AR.camErr = ""; AR.sensorMsg = "";
   PT.decl = magDeclination(PT.lat, PT.lon, new Date());
   $("arSun").classList.toggle("on", AR.body === "sun"); $("arMoon").classList.toggle("on", AR.body === "moon"); $("arSetNm2").textContent = AR.body === "moon" ? "Moon" : "Sun";
   $("arNudge").value = AR.nudge; $("arNudgeV").textContent = (AR.nudge > 0 ? "+" : "") + AR.nudge + "°";
