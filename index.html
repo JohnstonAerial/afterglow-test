@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5i -->
+<!-- Afterglow v2.8.5j -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -692,9 +692,24 @@ timesApply();
   /* 2.8.0f: while a pop-up is open the page behind it stays put (it used to take over the scrolling), and Close stays in view. */
   html.pop-on{ overflow:hidden; }
   .modal-backdrop .modal{ overscroll-behavior:contain; }
-  #scoreBackdrop .modal-actions, #lightBackdrop .modal-actions, #backupBackdrop .modal-actions{ position:sticky; bottom:-22px; margin:10px -22px -22px; padding:10px 22px 16px; background:var(--ink-2); border-top:1px solid var(--line); z-index:1; }
+  #scoreBackdrop .modal-actions, #lightBackdrop .modal-actions, #backupBackdrop .modal-actions, #helpBackdrop .modal-actions{ position:sticky; bottom:-22px; margin:10px -22px -22px; padding:10px 22px 16px; background:var(--ink-2); border-top:1px solid var(--line); z-index:1; }
   .modal{ background: var(--ink-2); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
   .modal h3{ margin: 0 0 12px; font-weight: 600; }
+  /* 2.8.5j: Help */
+  #helpBackdrop{ padding:12px; } #helpBackdrop .modal{ max-width:600px; max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px)); padding:18px 14px 22px; }
+  #helpBackdrop h3{ margin:0 4px 12px; font-size:21px; outline:none; } #helpBackdrop h4{ margin:18px 4px 7px; font-size:13px; font-weight:600; color:var(--slate); }
+  #helpBackdrop .modal-actions{ margin-left:-14px; margin-right:-14px; }
+  .hp-c{ padding:0 14px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .hp-c > details + details, .hp-l a + a{ border-top:1px solid var(--line); }
+  .hp-c summary, .hp-l a{ display:flex; align-items:center; gap:10px; min-height:50px; padding:6px 0; font-size:14.5px; line-height:1.3; color:var(--sand); cursor:pointer; list-style:none; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .hp-c summary::-webkit-details-marker{ display:none; }
+  .hp-c summary::after, .hp-l a::after{ content:""; flex:none; width:8px; height:8px; margin:-4px 3px 0 auto; border:solid var(--slate); border-width:0 2px 2px 0; transform:rotate(45deg); } .hp-l a::after{ margin-top:0; transform:rotate(-45deg); }
+  .hp-c details[open] > summary, .hp-bak > summary{ font-weight:700; } .hp-c details[open] > summary::after, .hp-bak[open] > summary::after{ margin-top:4px; transform:rotate(225deg); }
+  .hp-c p, .hp-c li{ margin:0; font-size:14px; line-height:1.5; color:var(--slate); } .hp-c p{ padding:0 0 13px; } .hp-c p b, .hp-c li b{ color:var(--sand); font-weight:600; }
+  .hp-c ul{ margin:0; padding:0 0 6px 18px; } .hp-c li{ margin:0 0 8px; } .hp-bak{ border-color:var(--gold); } .hp-bak > summary{ font-size:16px; }
+  .hp-go{ display:block; min-height:44px; margin:-7px 0 5px; padding:0; border:0; background:none; color:var(--gold); font-family:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
+  #helpBack{ position:fixed; z-index:1105; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom, 0px)); display:flex; width:max-content; max-width:calc(100vw - 20px); border:1.5px solid var(--gold); border-radius:14px; background:var(--panel); box-shadow:0 4px 16px rgba(0,0,0,.35); overflow:hidden; }
+  #helpBack button{ min-height:46px; padding:0 18px; border:0; background:none; color:var(--gold); font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; } #helpBack button + button{ padding:0 15px; border-left:1px solid var(--line); color:var(--slate); font-weight:400; }
+  html.pop-on #helpBack, html.map-full #helpBack{ display:none; } @media print{ #helpBack{ display:none; } }
   .modal input{
     width:100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
@@ -1005,7 +1020,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5i</div>
+    <div class="test-ver">🧪 TEST · v2.8.5j</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1025,7 +1040,7 @@ timesApply();
           <div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div>
         </div>
         <button type="button" class="set-link" id="backupLink" aria-haspopup="dialog">Back up &amp; restore <span aria-hidden="true">›</span></button>
-        <a class="set-link" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener" aria-label="Help and how it works (opens the README in a new tab)">Help &amp; how it works <span aria-hidden="true">›</span></a>
+        <button type="button" class="set-link" id="helpLink" aria-haspopup="dialog">Help <span aria-hidden="true">›</span></button>
         <a class="set-link" id="whatsNewLink" href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener" aria-label="What’s new (opens the README in a new tab)">What’s new <span aria-hidden="true">›</span></a>
         <a class="set-link" href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" aria-label="Buy me a coffee (opens in a new tab)">☕ Buy me a coffee <span aria-hidden="true">›</span></a>
         <button type="button" class="set-done" id="setDone">Done</button>
@@ -1062,12 +1077,54 @@ timesApply();
     <p class="about-seo">Afterglow is a free sunrise and sunset forecast and planning app for photographers and drone pilots. It scores the sky for each day, shows where the Sun and Moon will be, and prints a one-page shoot card for a location. No account, and it is open source.</p>
     <p>Forecasts are a guide, so check the sky yourself.<br><span class="nw">Forecasts via Open&#8209;Meteo</span><br><span class="nw">Moon times by Astronomy Engine</span></p>
     <div class="foot-links">
-    <a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" target="_blank" rel="noopener">How to use Afterglow</a>
+    <a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" id="helpFoot">How to use Afterglow</a>
     <a href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener">About, scoring &amp; privacy</a>
     <span class="foot-also">Also from Johnston Aerial:</span><a href="https://checklist.johnstonaerial.com/" id="footChk" target="_blank" rel="noopener" data-reuse="checklist_tab">Free Drone Preflight Checklist</a>
     </div>
     <p><a href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" style="white-space:nowrap">Buy me a <span style="white-space:nowrap">coffee<svg class="cup" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="vertical-align:-2px;margin-left:4px"><path d="M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#f3e3c8"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#f3e3c8" stroke-width="1.8"/><path d="M3 9h14v2.2H3z" fill="#7a4a2b"/><path d="M7 2.5c-1 1.2 1 2.2 0 3.4M11 2.5c-1 1.2 1 2.2 0 3.4M15 2.5c-1 1.2 1 2.2 0 3.4" fill="none" stroke="#a2abc1" stroke-width="1.2" stroke-linecap="round"/></svg></span></a> if you enjoy using Afterglow.</p>
   </footer>
+</div>
+
+<!-- 2.8.5j: Help inside the app. It comes before the other pop-ups, so Back up, the scores and the alerts open on top of it and closing them comes back here. -->
+<div class="modal-backdrop" id="helpBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h3 id="helpTitle" tabindex="-1">Help</h3>
+    <details class="hp-c hp-bak" open><summary>💾 Back up, back up, back up</summary><ul>
+      <li><b>Back up whenever you save or change</b> a plan, a spot or a thing in the way.</li>
+      <li><b>Each browser and each Home Screen icon keeps its own copy.</b> They do not share with each other or with your other devices.</li>
+      <li><b>To match your devices,</b> save a file on one, send it to the other and restore it there. Restoring adds the plans and spots to what is already there, and brings back your home place and settings. Alerts are not included, so turn those on again on each device.</li>
+      <li><b>Keep the file somewhere else too,</b> like iCloud Drive, Google Drive or an email to yourself.</li></ul>
+      <button type="button" class="hp-go" data-to="backup">Open Back up &amp; restore ›</button></details>
+    <h4>The score</h4><div class="hp-c">
+      <details><summary>What do the scores mean?</summary><p>The score runs from 0 to 100, with a word for each part: <b>Flat</b>, <b>Fair</b>, <b>Good</b>, <b>Great</b> and <b>Epic</b>. It is about how much color the sky is likely to have, not whether the weather is nice. A clear blue evening often scores Fair, because there are no clouds to light up.</p><button type="button" class="hp-go" data-to="scores">See the five words ›</button></details>
+      <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again about an hour before you go.</p></details>
+      <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
+    </div>
+    <h4>Places and days</h4><div class="hp-c">
+      <details><summary>How do I check another place?</summary><p>Tap the place name at the top. Type a town, a ZIP code, a park or coordinates, or paste a full map link. On <b>Plan</b> it moves only the plan, so your forecast stays where it was.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
+      <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
+      <details><summary>Which day looks best?</summary><p><b>Outlook</b> lists the next 10 days of sunrises and sunsets with their scores. Tap one to open it. The last three days have a dashed outline because they are less certain.</p><button type="button" class="hp-go" data-to="outlook">Open Outlook ›</button></details>
+    </div>
+    <h4>Planning a shoot</h4><div class="hp-c">
+      <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
+      <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
+      <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
+      <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
+      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. <b>Viewer</b> shows the path over your camera picture.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+    </div>
+    <h4>Alerts and your phone</h4><div class="hp-c">
+      <details><summary>How do I get alerts?</summary><p><b>Afterglow has to be on your Home Screen first.</b> Alerts do not work from a browser page. Add it, open it from its icon, tap the bell, pick your alerts and tap <b>Save</b>. Your phone then asks for permission: allow it. You can ask for only Good skies or better.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
+      <details><summary>How do I put it on my Home Screen?</summary><p>On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>. On a Mac, use <b>Share</b>, then <b>Add to Dock</b> in Safari. The icon keeps its own copy of your plans and spots, so back up in the browser first and restore in the icon.</p></details>
+      <details><summary>Why am I not getting alerts?</summary><p>Check four things. Afterglow was opened from its icon when you turned them on. You tapped <b>Save</b>. Your phone’s own settings allow notifications from Afterglow. And <b>Only if the forecast is</b> is not set so high that most days do not count. If you moved to a new place, open the bell and tap <b>Save</b> again.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
+      <details><summary>Does it work with no signal?</summary><p>Partly. The app opens, and Sun and Moon directions are worked out on your device. The forecast, the map and place search need a signal. Without one, <b>Today</b> shows the last forecast and says it is old.</p></details>
+      <details><summary>How do I change the units, text size or colors?</summary><p>Tap the sliders at the top right. You can pick miles or kilometers, larger text, light or dark, and which times show on <b>Today</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
+      <details><summary>Does the app keep my information?</summary><p>There is no account and there are no ads. Your plans, spots and settings stay on your device. To get the forecast, the app sends the location to the weather service. If you turn on alerts, your place and choices are stored so they can be sent, and removed when you turn them off. The public website counts visits, without cookies or personal information.</p></details>
+    </div>
+    <h4>More</h4><div class="hp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" target="_blank" rel="noopener">Full guide on GitHub</a><a href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener">About, scoring &amp; privacy</a></div>
+    <div class="modal-actions"><button id="closeHelpModal">Close</button></div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="backupBackdrop">
@@ -3698,7 +3755,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5i (test)";
+const RATE_VER = "2.8.5j (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6252,7 +6309,7 @@ const SCORE_TIERS = [
 ];
 const scoreBackdrop = $("scoreBackdrop");
 function openScoreSheet(score){
-  const cur = label(score);
+  const cur = score == null ? "" : label(score);   // from Help there may be no score on the page
   $("scoreTiers").innerHTML = SCORE_TIERS.map(t => `<div class="tier${t[0] === cur ? " now" : ""}"><div class="th"><span class="tn">${t[0]}</span><span class="tr">${t[1]}${t[0] === cur ? " · now " + score : ""}</span></div><div class="ts">${t[2]}</div><div class="tw">${t[3]}</div></div>`).join("");
   scoreBackdrop.classList.add("open");
 }
@@ -6876,6 +6933,7 @@ async function unsubscribeFromPush() {
 }
 
 const notifBackdrop = $("notifBackdrop");
+document.addEventListener("keydown", e => { if(e.key === "Escape") notifBackdrop.classList.remove("open"); });   // 2.8.5j: like the other pop-ups
 $("notifBtn").addEventListener("click", () => {
   const prefs = loadNotifPrefs();
   $("notifSunrise").checked = !!prefs.sunrise;
@@ -7466,6 +7524,39 @@ function applyBigText(on){
     setTimeout(() => { if(d.parentNode) d.remove(); }, 30000);
   };
   if(document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+})();
+// ---------- Help inside the app (2.8.5j) ----------
+(function(){
+  const bd = document.getElementById("helpBackdrop"), box = bd.querySelector(".modal"), g = id => document.getElementById(id);
+  let y = 0;
+  const show = () => { const b = g("helpBack"); if(b) b.remove(); bd.classList.add("open"); }, hide = () => { y = box.scrollTop; bd.classList.remove("open"); };
+  const fresh = () => { bd.querySelectorAll("details").forEach(d => { d.open = d.classList.contains("hp-bak"); }); show(); box.scrollTop = 0; g("helpTitle").focus({ preventScroll: true }); };
+  g("helpLink").addEventListener("click", e => { e.stopPropagation(); g("setPanel").hidden = true; g("setBtn").setAttribute("aria-expanded", "false"); fresh(); });
+  g("helpFoot").addEventListener("click", e => { e.preventDefault(); fresh(); });
+  g("closeHelpModal").addEventListener("click", hide);
+  bd.addEventListener("click", e => { if(e.target === bd) hide(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && bd.classList.contains("open") && document.querySelectorAll(".modal-backdrop.open").length === 1) hide(); }, true);   // a pop-up on top of Help closes first
+  // Leave Help for a place in the app; a bar at the bottom comes back to the same answer
+  const leave = go => {
+    const view = state.view, sy = window.scrollY; hide(); go();
+    const b = document.createElement("div"); b.id = "helpBack"; b.innerHTML = '<button type="button">\u2190 Back to Help</button><button type="button" aria-label="Close this">\u2715</button>';
+    b.firstChild.onclick = () => { const at = y; g("setPanel").hidden = true; if(placesOpen()) closePlaces(); if(state.view !== view){ state.view = view; render(); } window.scrollTo(0, sy); show(); box.scrollTop = at; };
+    b.lastChild.onclick = () => b.remove(); document.body.appendChild(b);
+  };
+  const tab = (v, fold) => {
+    if(placesOpen()) closePlaces(); if(state.plan) state.plan.full = false; if(state.view !== v){ state.view = v; render(); } window.scrollTo(0, 0);
+    if(fold) setTimeout(() => { const d = document.querySelector('#app details[data-fold="' + fold + '"]'); if(!d) return; d.open = true; setTimeout(() => window.scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + window.scrollY - 190), behavior: "instant" }), 60); }, 350);
+  };
+  bd.addEventListener("click", e => {
+    const b = e.target.closest(".hp-go"); if(!b) return; const to = b.dataset.to;
+    if(to === "backup") g("backupLink").click();
+    else if(to === "alerts") g("notifBtn").click();
+    else if(to === "scores"){ const r = document.querySelector(".score-row[data-score]"); openScoreSheet(r ? Number(r.dataset.score) : null); }
+    else if(to === "settings") leave(() => { window.scrollTo(0, 0); setTimeout(() => { if(g("setPanel").hidden) g("setBtn").click(); }, 0); });
+    else if(to === "places") leave(() => { window.scrollTo(0, 0); if(!placesOpen()) openPlaces(); });
+    else leave(() => tab(to, b.dataset.foldTo));
+  });
+  document.addEventListener("click", e => { const b = g("helpBack"); if(b && e.target.closest && e.target.closest(".view-tab")) b.remove(); }, true);   // moved on by yourself
 })();
 // ---------- Settings panel (2.5.14d): units, larger text and theme, using the same code as the old header buttons ----------
 (function(){
