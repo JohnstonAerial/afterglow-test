@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5g -->
+<!-- Afterglow v2.8.5h -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -990,7 +990,8 @@ timesApply();
   .to-top.show{ opacity:1; pointer-events:auto; }
   .to-top:focus-visible{ outline:2px solid var(--sand); outline-offset:2px; }
   html.map-full .to-top, html.pop-on .to-top, body:has(#restoredMsg) .to-top{ opacity:0; pointer-events:none; }
-  #fabAll{ right:auto; left:calc(10px + env(safe-area-inset-left, 0px)); color:var(--gold); background:var(--ink-2); border-color:var(--line); } html[data-theme="light"] #fabAll{ color:#8a5a00; }
+  #fabAll{ right:auto; left:calc(10px + env(safe-area-inset-left, 0px)); }
+  .to-top{ box-sizing:border-box; min-width:9em; text-align:center; white-space:nowrap; }   /* 2.8.5h: the two floating buttons match, and keep their size when the words change */
   @media print{ .to-top{ display:none; } }
 </style>
 <!-- Leaflet (free, keyless map tiles for the Plan tab's sun-direction view) is no longer loaded here: since 2.4.9m loadLeaflet() fetches it
@@ -1000,7 +1001,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5g</div>
+    <div class="test-ver">🧪 TEST · v2.8.5h</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3693,7 +3694,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5g (test)";
+const RATE_VER = "2.8.5h (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
