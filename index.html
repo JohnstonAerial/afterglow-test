@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.4d -->
+<!-- Afterglow v2.8.5a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -699,6 +699,14 @@ timesApply();
     width:100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(0,0,0,0.2); color: var(--sand); font-size: 14px; margin-bottom: 10px;
   }
+  /* 2.8.5a: an x inside a search box, only while something is typed */
+  .cx{ position:relative; display:flex; flex:1 1 auto; min-width:0; }
+  .cx input{ flex:1 1 auto; width:100%; min-width:0; padding-right:44px !important; -webkit-appearance:none; appearance:none; }
+  .cx input::-webkit-search-cancel-button, .cx input::-webkit-search-decoration{ -webkit-appearance:none; appearance:none; display:none; }
+  .cx .cx-b{ position:absolute; right:0; top:0; bottom:0; width:44px; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:var(--sand); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cx .cx-b svg{ width:20px; height:20px; padding:3px; box-sizing:border-box; border-radius:50%; background:var(--line); }
+  .cx input:placeholder-shown + .cx-b{ display:none; }
+  .loc-row .cx{ margin-bottom:10px; } .loc-row .cx input{ margin-bottom:0; }
   .loc-row{ display:flex; gap:8px; align-items:flex-start; }
   .loc-row input{ width:auto; flex:1 1 auto; min-width:0; }
   .loc-go{ margin-bottom:10px; padding:11px 14px; flex:none; }
@@ -998,7 +1006,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.4d</div>
+    <div class="test-ver">🧪 TEST · v2.8.5a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1059,7 +1067,7 @@ timesApply();
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" role="dialog" aria-label="Change location">
     <button type="button" class="modal-gps" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
-    <div class="loc-row"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
+    <div class="loc-row"><span class="cx"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="cx-b" id="locClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
     <div class="modal-results" id="locResults"></div>
     <div class="modal-actions">
       <button id="closeModal">Close</button>
@@ -3692,7 +3700,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.4d (test)";
+const RATE_VER = "2.8.5a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5225,7 +5233,7 @@ function renderPlan(app, tabsHtml){
   const sameAsSaved = Math.abs(state.loc.lat - p.loc.lat) < 0.02 && Math.abs(state.loc.lon - p.loc.lon) < 0.02;
   html += "<!--DOCK-->";   // 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
   if(p.searching){
-    html += `<form class="plan-search" id="planForm"><input id="planQ" type="search" placeholder="Town, ZIP, or place" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button class="plan-btn" type="submit">Search</button></form>`;
+    html += `<form class="plan-search" id="planForm"><span class="cx"><input id="planQ" type="search" placeholder="Town, ZIP, or place" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button type="button" class="cx-b" id="planClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button class="plan-btn" type="submit">Search</button></form>`;
     html += `<button type="button" class="plan-btn plan-res" id="planGps" style="margin-top:8px;"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>${p.loc.name === MYLOC ? "Update my location" : "My location"}</span></button>`;
     if(!p.results.length && !p.msg){
       html += '<div id="planPlaces">' + placesHtml(p.loc, true) + "</div>";
@@ -5902,6 +5910,7 @@ function renderPlan(app, tabsHtml){
     setPlace({ name: placeLabel(r), lat: r.latitude, lon: r.longitude, tz: r.timezone || null });
   }));
   const form = $("planForm");
+  if(form) $("planClear").addEventListener("click", () => { p.results = []; p.msg = ""; render(); const q = $("planQ"); if(q) q.focus(); });
   if(form) form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const q = $("planQ").value.trim();
@@ -7110,6 +7119,7 @@ async function runOsm(q){
     showLocResults(res, q, true); shownQ = q;
   }catch(err){ $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search didn\'t go through. Check your connection and try again.</div>'; }
 }
+$("locClear").addEventListener("click", () => { const q = $("locInput"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); });
 $("locInput").addEventListener("input", (e) => {
   clearTimeout(searchTimeout); enterWanted = false;
   const q = e.target.value.trim();
