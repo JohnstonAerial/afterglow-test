@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5l -->
+<!-- Afterglow v2.8.5m -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1020,7 +1020,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5l</div>
+    <div class="test-ver">🧪 TEST · v2.8.5m</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1098,7 +1098,7 @@ timesApply();
       <button type="button" class="hp-go" data-to="backup">Open Back up &amp; restore ›</button></details>
     <h4>The score</h4><div class="hp-c">
       <details><summary>What do the scores mean?</summary><p>The score runs from 0 to 100, with a word for each part: <b>Flat</b>, <b>Fair</b>, <b>Good</b>, <b>Great</b> and <b>Epic</b>. It is about how much color the sky is likely to have, not whether the weather is nice. A clear blue evening often scores Fair, because there are no clouds to light up.</p><button type="button" class="hp-go" data-to="scores">See the five words ›</button></details>
-      <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again about an hour before you go.</p></details>
+      <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again closer to the time.</p></details>
       <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
@@ -1113,7 +1113,7 @@ timesApply();
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
-      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. <b>Viewer</b> shows the path over your camera picture.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. <b>Viewer</b> shows the path over your camera picture. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
     <h4>Alerts and your phone</h4><div class="hp-c">
       <details><summary>How do I get alerts?</summary><p><b>Afterglow has to be on your Home Screen first.</b> Alerts do not work from a browser page. Add it, open it from its icon, tap the bell, pick your alerts and tap <b>Save</b>. Your phone then asks for permission: allow it. You can ask for only Good skies or better.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
@@ -3756,7 +3756,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5l (test)";
+const RATE_VER = "2.8.5m (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
