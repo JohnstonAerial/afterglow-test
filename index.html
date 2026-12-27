@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5c -->
+<!-- Afterglow v2.8.5d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1008,7 +1008,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5c</div>
+    <div class="test-ver">🧪 TEST · v2.8.5d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3702,7 +3702,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5c (test)";
+const RATE_VER = "2.8.5d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6298,8 +6298,8 @@ if(window.visualViewport){
   new MutationObserver(fitLocModal).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
 }
 $("locBtn").addEventListener("click", () => {
-  if(state.view === "plan" && state.plan){ const p = state.plan; spotReset(); p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching){ const q = $("planQ"); if(q) q.focus(); } return; }
-  spotReset(); backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); $("locInput").focus();
+  if(state.view === "plan" && state.plan){ const p = state.plan; spotReset(); p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching && typeFirst(p.loc)){ const q = $("planQ"); if(q) q.focus(); } return; }
+  spotReset(); backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); if(typeFirst(state.loc)) $("locInput").focus();
 });
 $("closeModal").addEventListener("click", () => backdrop.classList.remove("open"));
 document.addEventListener("keydown", e => {   // 2.8.4d: Esc closes the place list
@@ -7034,6 +7034,8 @@ function renameSpot(i, name){
 let spotAll = false, spotNaming = false, spotDraft = "";
 function spotReset(){ spotEdit = -1; spotFull = false; spotAll = false; spotNaming = false; spotDraft = ""; }
 function placeRecents(cur){ const sp = loadSpots(); return recentsFor(cur).filter(x => !sp.some(y => spotSame(x, y))); }   // a saved spot is not listed twice
+// 2.8.5d: on a phone or tablet the keyboard would cover the saved and recent places, so it waits for a tap in the search box. With no places to show, or on a computer, the cursor goes straight to the box.
+function typeFirst(cur){ let touch = false; try{ touch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }catch(e){} return !touch || !(loadSpots().length || placeRecents(cur).length); }
 function placesHtml(cur, onPlan){
   const esc = escH, spots = loadSpots(), list = placeRecents(cur);
   const hd = t => `<div class="modal-result mr-h">${t}</div>`;
