@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5e -->
+<!-- Afterglow v2.8.5f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -708,18 +708,11 @@ timesApply();
   .cx input:placeholder-shown + .cx-b{ display:none; }
   .cx textarea{ flex:1 1 auto; width:100%; min-width:0; padding-right:44px; } .cx textarea:placeholder-shown + .cx-b{ display:none; } .cx textarea + .cx-b{ bottom:auto; height:44px; }
   .cx .bk-ta{ margin:0; padding-right:44px; } .cx.cx-bk{ margin:6px 0 8px; } .cx.cx-pl{ margin-bottom:10px; } .cx.cx-pl input{ margin-bottom:0; }
-  .loc-row .cx{ margin-bottom:10px; } .loc-row .cx input{ margin-bottom:0; }
-  .loc-row{ display:flex; gap:8px; align-items:flex-start; }
-  .loc-row input{ width:auto; flex:1 1 auto; min-width:0; }
-  .loc-go{ margin-bottom:10px; padding:11px 14px; flex:none; }
-  .modal-results{ max-height: min(42vh, 340px); overflow-y: auto; }
-  #locResults{ min-height: 220px; }
-  /* 2.5.28b: with the keyboard open (Safari tab, small phones) the window sits at the top of the visible area and the list takes what is left and scrolls, so Saved spots are not hidden behind the keyboard */
-  #modalBackdrop.kb{ align-items:flex-start; padding:calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; }   /* 2.6.1a: leave room for the iPhone status bar in the Home Screen app, or My location sits under the clock */
-  #modalBackdrop.kb .modal{ display:flex; flex-direction:column; padding:14px 16px; max-height:100%; }
-  #modalBackdrop.kb .modal h3{ margin:0 0 8px; font-size:16px; }
-  #modalBackdrop.kb #locResults{ flex:1 1 auto; min-height:60px; max-height:none; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  #modalBackdrop.kb .modal-actions{ margin-top:6px; flex:none; }   /* 2.4.9k: keep the search box the same height while results load, so the popup does not jump (layout shift 0.32 seen in Cloudflare analytics) */
+  /* 2.8.5f: the place list, the same on Today, Outlook and Plan */
+  #placePanel{ margin:0 0 14px; } #placePanel[hidden]{ display:none; } #useGps{ margin:0 0 6px; }
+  #locResults{ margin:4px 0 8px; } #locResults .modal-result{ padding-left:4px; } #locResults .pl-note{ padding:8px 4px; font-size:14px; line-height:1.4; color:var(--slate); } #locResults .pl-note.bad{ color:var(--rose); }
+  .plan-res small{ display:block; font-size:12px; color:var(--slate); }
+  @media print{ #placePanel, #tabsHost{ display:none !important; } }
   .modal-result{ padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
   .modal-result:hover{ background: rgba(245,230,211,0.08); }
   /* 2.8.4a: saved spots and recent places: star, name, pencil, X */
@@ -731,7 +724,6 @@ timesApply();
   .modal-result.mr-h{ cursor:default; color:var(--slate); font-size:12px; } .modal-result.mr-h:hover, .mr-edit:hover{ background:none !important; }
   .mr-row .mr-all{ color:var(--gold); padding-left:34px; }
   .mr-edit{ gap:6px; cursor:default; } .mr-edit input{ flex:1; min-width:0; height:42px; box-sizing:border-box; padding:0 10px; background:rgba(255,255,255,.08); color:inherit; border:1px solid var(--slate); border-radius:8px; font:inherit; font-size:16px; } .mr-row button.mr-ok{ min-width:56px; color:var(--gold); }
-  #planPlaces{ margin:4px 0 8px; } #planPlaces .modal-result{ padding-left:4px; }
   .sp-pick{ display:block; min-height:44px; padding:0; border:0; background:none; color:var(--gold); font:inherit; font-size:14px; cursor:pointer; }
   .sp-ck{ display:flex; align-items:center; gap:12px; min-height:44px; font-size:14.5px; cursor:pointer; } .sp-ck input{ flex:none; width:21px; height:21px; margin:0; accent-color:var(--gold); } .sp-ck span{ min-width:0; overflow-wrap:anywhere; } .sp-ck input:disabled + span{ opacity:.5; }
   .modal-actions{ display:flex; justify-content: space-between; margin-top: 10px; }
@@ -743,8 +735,7 @@ timesApply();
   .chk-btn small{ display:block; margin-top:2px; font-size:12.5px; font-weight:500; opacity:.9; }
   .chk-btn svg{ width:30px; height:30px; flex:none; }
   .loc-ico{ width:18px; height:18px; flex:none; }
-  #planGps, .modal-gps{ display:flex; align-items:center; gap:10px; }
-  .modal-gps{ width:100%; text-align:left; margin:0 0 10px; background: var(--card); border:1px solid var(--line); color: var(--sand); border-radius: 12px; padding: 9px 12px; font-size: 14px; cursor:pointer; font-family: inherit; }
+  #useGps{ display:flex; align-items:center; gap:10px; }
 
   /* v1.5.0i: Plan time dock, pin hint on the map, Today/Outlook touches, Larger text */
   .map-wrap{ height: clamp(240px, 30vh, 260px); }   /* 2.8.0j: tall enough for the five buttons to clear the map credits */
@@ -1008,7 +999,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5e</div>
+    <div class="test-ver">🧪 TEST · v2.8.5f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1052,6 +1043,13 @@ timesApply();
 
   <div class="bk-banner" id="bkBanner" role="status"><span>⚠ <b>Your saved plans and things in the way are on this device only.</b> Back them up so you do not lose them.</span><button type="button" class="bk-go" id="bkBannerGo">Back up now</button><button type="button" class="bk-x" id="bkBannerX" aria-label="Dismiss">✕</button></div>
 
+  <div id="tabsHost"></div>
+  <div id="placePanel" role="group" aria-label="Choose a place" hidden>
+    <div class="plan-search"><span class="cx"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="cx-b" id="locClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button type="button" class="plan-btn" id="locGo">Search</button></div>
+    <button type="button" class="plan-btn plan-res" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
+    <div id="locResults"></div>
+    <button type="button" class="plan-btn plan-res" id="placeHome" hidden></button>
+  </div>
   <div id="app"><div class="loading">Reading the sky…</div></div>
 
   <footer>
@@ -1064,17 +1062,6 @@ timesApply();
     </div>
     <p><a href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" style="white-space:nowrap">Buy me a <span style="white-space:nowrap">coffee<svg class="cup" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="vertical-align:-2px;margin-left:4px"><path d="M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#f3e3c8"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#f3e3c8" stroke-width="1.8"/><path d="M3 9h14v2.2H3z" fill="#7a4a2b"/><path d="M7 2.5c-1 1.2 1 2.2 0 3.4M11 2.5c-1 1.2 1 2.2 0 3.4M15 2.5c-1 1.2 1 2.2 0 3.4" fill="none" stroke="#a2abc1" stroke-width="1.2" stroke-linecap="round"/></svg></span></a> if you enjoy using Afterglow.</p>
   </footer>
-</div>
-
-<div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal" role="dialog" aria-label="Change location">
-    <button type="button" class="modal-gps" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
-    <div class="loc-row"><span class="cx"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="cx-b" id="locClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button type="button" class="plan-btn loc-go" id="locGo">Search</button></div>
-    <div class="modal-results" id="locResults"></div>
-    <div class="modal-actions">
-      <button id="closeModal">Close</button>
-    </div>
-  </div>
 </div>
 
 <div class="modal-backdrop" id="backupBackdrop">
@@ -3415,12 +3402,15 @@ function syncLocLabel(){
   if(fc) fc.href = checklistLink(null);
   if(onPlan){ ln.textContent = ""; const sm = document.createElement("small"); sm.className = "loc-from"; sm.textContent = "Planning from"; ln.appendChild(sm); ln.appendChild(document.createTextNode(state.plan.loc.name)); }
   else ln.textContent = (state.loc && state.loc.name) || "Choose location";
-  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"), op = onPlan && state.plan.searching; if(c) c.textContent = op ? "Close ▴" : "Change or save ▾"; lb.setAttribute("aria-expanded", String(!!op)); if(op) lb.setAttribute("aria-label", "Close the place list"); }
+  if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"), op = placesOpen(); if(c) c.textContent = op ? "Close ▴" : "Change or save ▾"; lb.setAttribute("aria-expanded", String(!!op)); if(op) lb.setAttribute("aria-label", "Close the place list"); }
 }
+// 2.8.5f: the tabs are drawn with the page, then moved above the place list, which stays put between them
+function hoistTabs(){ const t = $("app").querySelector(":scope > .view-tabs"); $("tabsHost").replaceChildren(...(t ? [t] : [])); }
 function render(){
   const app = $("app");
+  if(placesOpen() && placeView !== state.view) closePlaces();
   // 2.5.8b: the 90%-of-window reserve (CSS) only holds the footer steady while the forecast loads; once the forecast is in, the content sets the height, so a tall window shows no gap above the footer
-  if(!state.daily){ app.style.minHeight = ''; app.innerHTML = '<div class="loading">Reading the sky…</div>'; return; }
+  if(!state.daily){ app.style.minHeight = ''; app.innerHTML = '<div class="loading">Reading the sky…</div>'; hoistTabs(); return; }
   app.style.minHeight = '0';
   const tabsHtml = `<div class="view-tabs">
     <button class="view-tab ${state.view==='today'?'active':''}" data-view="today">Today</button>
@@ -3702,7 +3692,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5e (test)";
+const RATE_VER = "2.8.5f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3948,7 +3938,7 @@ function renderToday(app, tabsHtml){
   const sunset = daily.sunset[activeDay];
   const eventIso = mode === "evening" ? sunset : sunrise;
   const s = scoreWindow(hourly, eventIso, mode, sampleAt(state.sample[mode], eventIso), liveObsFor(eventIso, mode));
-  if(!s){ app.innerHTML = tabsHtml + '<div class="err">Could not compute a forecast for this day.</div>'; return; }
+  if(!s){ app.innerHTML = tabsHtml + '<div class="err">Could not compute a forecast for this day.</div>'; hoistTabs(); return; }
   state.shownScore = s.score; state.shownLive = !!s.fc;
   const sF = s.fc ? Object.assign({}, s, s.fc) : s;   // forecast-only numbers, for the Sky breakdown and the Reality check comparison
   const gradient = swatchGradient(s, mode);
@@ -4147,7 +4137,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
 
   html += spotsFoldHtml();
   html += checklistBtnHtml(state.loc, "todayChk");
-  app.innerHTML = html;
+  app.innerHTML = html; hoistTabs();
   spotsFill();
   // Airport sensors only see cloud below 12,000 ft, so they are compared with the forecast's LOW cloud only (mid cloud is mostly above what they can see).
   rcSlot(eventIso, mode, azimuth, { low: sF.low, mid: sF.mid, bLow: sF.beam != null ? sF.beamLow : null, bMid: sF.beam != null ? sF.beamMid : null }, sF.beam != null ? "toward the sun" : "at your spot", sF.high);
@@ -4252,7 +4242,7 @@ function renderOutlook(app, tabsHtml){
     if(i === 7) html += `<div class="ag-far-note">Days 8 to 10: less certain. Forecasts shift most this far out.</div>`;
     html += `<div class="ag-row"><div class="ag-day">${dow}<small>${parseLocalDate(t).toLocaleDateString([], { month: "short", day: "numeric" })}</small></div>${cellHtml(cells[i * 2])}${cellHtml(cells[i * 2 + 1])}</div>`;
   });
-  app.innerHTML = html;
+  app.innerHTML = html; hoistTabs();
 
   // Tapping a cell jumps to that day/mode on the Today view (same state the hero reads).
   document.querySelectorAll(".ag-cell[data-day]").forEach(b => b.addEventListener("click", () => {
@@ -5219,7 +5209,7 @@ function renderPlan(app, tabsHtml){
   try{ pl = computePlan(p); }
   catch(e){
     console.error("Plan failed:", e);
-    app.innerHTML = tabsHtml + '<div class="err-box"><div class="err-head">Couldn\'t work out the Sun and Moon for that date</div><div class="err-body">Try another date or place.</div></div>';
+    app.innerHTML = tabsHtml + '<div class="err-box"><div class="err-head">Couldn\'t work out the Sun and Moon for that date</div><div class="err-body">Try another date or place.</div></div>'; hoistTabs();
     return;
   }
   const { sun, moon } = pl;
@@ -5233,18 +5223,8 @@ function renderPlan(app, tabsHtml){
   syncLocLabel();
   // About 2 km: a fresh "My location" lookup moves a little each time, and that is still the same place.
   const sameAsSaved = Math.abs(state.loc.lat - p.loc.lat) < 0.02 && Math.abs(state.loc.lon - p.loc.lon) < 0.02;
-  if(!p.searching) html += "<!--DOCK-->";   // 2.8.5e: with the place list open the bar goes under it, so the list starts right below the tabs. 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
-  if(p.searching){
-    html += `<form class="plan-search" id="planForm"><span class="cx"><input id="planQ" type="search" placeholder="Town, ZIP, or place" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button type="button" class="cx-b" id="planClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button class="plan-btn" type="submit">Search</button></form>`;
-    html += `<button type="button" class="plan-btn plan-res" id="planGps" style="margin-top:8px;"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>${p.loc.name === MYLOC ? "Update my location" : "My location"}</span></button>`;
-    if(!p.results.length && !p.msg){
-      html += '<div id="planPlaces">' + placesHtml(p.loc, true) + "</div>";
-    }
-    html += p.results.map((r, i) => `<button type="button" class="plan-btn plan-res" data-i="${i}">${esc(placeLabel(r))}${r.admin2 ? " · " + esc(r.admin2) : ""}</button>`).join("");
-    if(!sameAsSaved) html += `<button type="button" class="plan-btn plan-res" id="planSaved">Back to ${esc(state.loc.name)}</button>`;
-  }
+  html += "<!--DOCK-->";   // 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
   if(p.msg) html += `<div class="plan-msg">${esc(p.msg)}</div>`;
-  if(p.searching) html += "<!--DOCK-->";
   html += `<div class="plan-seg plan-tap-row" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div>`;
   if(p.subject){ const nv = (p.subject.name && p.subject.name !== "Subject") ? p.subject.name : ""; html += `<input class="plan-name plan-subjname" id="planSubjName" value="${esc(nv)}" maxlength="40" placeholder="Name this spot (optional), e.g. Water tower" aria-label="Name this spot (optional)">`; html += `<div class="plan-row plan-subjname"><span style="font-size:13px;flex:0 0 auto;">Looks like</span><select class="plan-name" id="planSubjType" aria-label="What the subject looks like in the picture" style="margin:0;">${SUBJ_TYPES.map(q => `<option value="${q[0]}"${(p.subject.type || "marker") === q[0] ? " selected" : ""}>${q[1]}</option>`).join("")}</select></div>`; }
   html += `<div class="map-wrap${p.full ? " full" : ""}"><div id="sunMap"></div><button type="button" class="map-center-btn" id="planCenter" title="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}" aria-label="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}">⌖</button><button type="button" class="map-center-btn map-full-btn" id="planFull" title="${p.full ? 'Close full screen' : 'Full screen map'}" aria-label="${p.full ? 'Close full screen map' : 'Open full screen map'}">${p.full ? '<span aria-hidden="true">✕</span>Close' : '⤢'}</button><button type="button" class="map-center-btn map-north-btn" id="planNorth" title="North up" aria-label="North up"><svg id="planNorthSvg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 12 L11 10.5 L7 12 Z" fill="#e8553a"/><path d="M11 20 L15 12 L11 10.5 L7 12 Z" fill="currentColor" opacity="0.55"/></svg></button><button type="button" class="map-center-btn map-sunrise-btn" id="planSunriseUp" title="Sunrise up" aria-label="Sunrise up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9 L12 3 M9.6 5.4 L12 3 L14.4 5.4" stroke="#F2B84B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#F2B84B"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-sunset-btn" id="planSunsetUp" title="Sunset up" aria-label="Sunset up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L12 9 M9.6 6.6 L12 9 L14.4 6.6" stroke="#FF6B35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#FF6B35"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-info-btn" id="planInfo" title="How the map works" aria-label="How the map works" aria-expanded="false">i</button>${planInfoCard()}<button type="button" class="map-center-btn map-layers-btn" id="planLayers" title="Map style" aria-label="Map style" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L22 8.5 L12 14 L2 8.5 Z" fill="currentColor" opacity="0.85"/><path d="M2 12.5 L12 18 L22 12.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M2 16.5 L12 22 L22 16.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" opacity="0.6"/></svg></button><div class="map-style-menu" id="planStyleMenu" hidden role="group" aria-label="Map style"><button type="button" data-st="street">Street</button><button type="button" data-st="sat">Satellite</button><button type="button" data-st="topo">Topo</button></div><!--FSPANEL-->${p.subject ? "" : '<div class="map-pinhint">Tap to drop a pin on what you want to shoot</div>'}</div>`;
@@ -5380,7 +5360,7 @@ function renderPlan(app, tabsHtml){
   html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, open, share") + "</span>", plansInner, !!p.plansMsg || !!p.shareMsg);
   html += foldBody("tools", "Calendar &amp; shoot card", (parts.share || "") + (parts.cal || ""), false);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
-  app.innerHTML = html;
+  app.innerHTML = html; hoistTabs();
   document.querySelectorAll("details.plan-fold").forEach(d => d.addEventListener("toggle", () => { p.fold[d.dataset.fold] = d.open; }));
 
   destroySunMap();
@@ -5881,67 +5861,9 @@ function renderPlan(app, tabsHtml){
   $("dockNext").addEventListener("click", () => go(planShift(p.date, 1)));
   $("planDate").addEventListener("change", (e) => go(e.target.value));
   // 2.5.21f: the invisible date input fills only the date text and is clipped to it, so it opens the picker on a tap there and never covers the arrows (a 1px input with showPicker would not open on iPhone)
-  const setPlace = (loc) => { addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.searching = false; p.results = []; p.msg = ""; p.date = p.date || planToday(loc.tz); render(); };
-  const gpsBtn = $("planGps");
-  if(gpsBtn) gpsBtn.addEventListener("click", () => {
-    if(!navigator.geolocation){ p.msg = "Location services aren't available in this browser."; render(); return; }
-    p.msg = "Finding your location…"; render();
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const la = pos.coords.latitude, lo = pos.coords.longitude;
-        const ztz = await planTimeZoneFor(la, lo);
-        setPlace({ name: MYLOC, lat: la, lon: lo, tz: ztz });
-      },
-      (err) => {
-        p.msg = err && err.code === 1 ? "Location is blocked for this site. Allow it in your browser settings, or search for a place instead."
-          : err && err.code === 3 ? "Your location is taking too long to find. Try again, or search for a place instead."
-          : "Your location isn't available right now. Try again, or search for a place instead.";
-        render();
-      },
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
-    );
-  });
-  const saved = $("planSaved");
-  if(saved) saved.addEventListener("click", () => setPlace({ name: state.loc.name, lat: state.loc.lat, lon: state.loc.lon, tz: state.tz || null }));
-  const pp = $("planPlaces");
-  if(pp) placesBind(pp, p.loc, r => {
-    if(r.tz){ setPlace({ name: r.name, lat: r.lat, lon: r.lon, tz: r.tz }); return; }
-    p.msg = "Looking up the time zone…"; render();
-    planTimeZoneFor(r.lat, r.lon).then(z => setPlace({ name: r.name, lat: r.lat, lon: r.lon, tz: z }));
-  }, () => render(), n => { if(p.loc.name !== MYLOC && isSpot(p.loc)) p.loc = Object.assign({}, p.loc, { name: n }); });   // a dropped pin takes the name you gave it
-  document.querySelectorAll(".plan-res[data-i]").forEach(b => b.addEventListener("click", () => {
-    const r = p.results[+b.dataset.i];
-    setPlace({ name: placeLabel(r), lat: r.latitude, lon: r.longitude, tz: r.timezone || null });
-  }));
-  const form = $("planForm");
-  if(form) $("planClear").addEventListener("click", () => { p.results = []; p.msg = ""; render(); const q = $("planQ"); if(q) q.focus(); });
-  if(form) form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const q = $("planQ").value.trim();
-    if(!q) return;
-    const ll = parseLatLon(q);
-    if(!ll && isMapLink(q)){ p.msg = MAP_LINK_MSG; render(); return; }
-    if(!ll && looksLikeCoords(q) && stripZip4(q) === q){ p.msg = "That doesn't look like coordinates. Latitude is -90 to 90 and longitude is -180 to 180, for example 35.7672, -78.6631."; render(); return; }
-    if(ll){
-      const la = ll.lat, lo = ll.lon;
-      p.msg = "Looking up the time zone…"; render();
-      const nnP = nearName(la, lo);
-      const [ztz, nn] = await Promise.all([planTimeZoneFor(la, lo), Promise.race([nnP, new Promise(r => setTimeout(() => r(""), 4000))])]);
-      setPlace({ name: nn || (la.toFixed(4) + ", " + lo.toFixed(4)), lat: la, lon: lo, tz: ztz });
-      if(!nn) upgradeCoordName(la, lo, () => state.plan && state.plan.loc);
-      return;
-    }
-    p.msg = "Searching…"; render();
-    try{
-      let res = await geocode(q);
-      if(!res.length){ p.msg = "Searching more places…"; render(); res = await osmSearch(q); }
-      p.results = res;
-      p.msg = res.length ? "" : "No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or paste coordinates from Google Maps like 35.7672, -78.6631.";
-    }catch(err){ p.results = []; p.msg = "Search didn't go through. Check your connection and try again."; }
-    p.searching = true; render();
-    const q2 = $("planQ"); if(q2) q2.value = q;
-  });
 }
+
+function planSetPlace(loc){ const p = state.plan; if(!p) return; addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.msg = ""; p.date = p.date || planToday(loc.tz); render(); }
 
 function var2color(val, ref, sweetOrMax, inverse){
   // returns a hex for the bar fill
@@ -6202,7 +6124,7 @@ async function boot(loc, keep){
   state.stale = null;
   if(keepDay) state.rc = null; // a refresh also pulls a fresh airport and satellite check
   const esc = (t) => String(t).replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
-  const say = (msg) => { $("app").style.minHeight = ''; $("app").innerHTML = `<div class="loading">${msg}</div>`; };
+  const say = (msg) => { $("app").style.minHeight = ''; $("app").innerHTML = `<div class="loading">${msg}</div>`; hoistTabs(); };
 
   if(!keepDay) say('Reading the sky over ' + esc(loc.name) + '…');
 
@@ -6271,6 +6193,7 @@ async function boot(loc, keep){
       return;
     }
 
+    $("tabsHost").replaceChildren();
     $("app").innerHTML = `<div class="err-box">
       <div class="err-head">${info.headline}</div>
       <div class="err-body">${info.body}</div>
@@ -6283,32 +6206,35 @@ async function boot(loc, keep){
   }
 }
 
-/* ---------- Location modal ---------- */
-const backdrop = $("modalBackdrop");
-// 2.5.28b: fit the Change location window to the part of the screen the keyboard leaves free
-function fitLocModal(){
-  const vv = window.visualViewport;
-  const kb = !!vv && backdrop.classList.contains("open") && (window.innerHeight - vv.height) > 120;
-  backdrop.classList.toggle("kb", kb);
-  backdrop.style.top = kb ? vv.offsetTop + "px" : "";
-  backdrop.style.height = kb ? vv.height + "px" : "";
+/* ---------- The place list (2.8.5f: one list in the page for Today, Outlook and Plan; it was a popup on Today and Outlook) ---------- */
+let placeView = "", pickSeq = 0;
+const placeOnPlan = () => state.view === "plan" && !!state.plan;
+const placeCur = () => placeOnPlan() ? state.plan.loc : state.loc;
+function placesOpen(){ const b = $("placePanel"); return !!b && !b.hidden; }
+function openPlaces(){
+  spotReset(); placeView = state.view; $("placePanel").hidden = false; $("locInput").value = ""; setGpsBtn(gpsLabel());
+  if(state.plan && placeOnPlan()) state.plan.msg = "";
+  showRecentPlaces(); syncLocLabel(); if(typeFirst(placeCur())) $("locInput").focus();
 }
-if(window.visualViewport){
-  window.visualViewport.addEventListener("resize", fitLocModal);
-  window.visualViewport.addEventListener("scroll", fitLocModal);
-  new MutationObserver(fitLocModal).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+function closePlaces(){ clearTimeout(searchTimeout); enterWanted = false; pickSeq++; spotReset(); $("placePanel").hidden = true; $("locInput").value = ""; syncLocLabel(); }
+function placeNote(t, bad){ const b = $("locResults"); b.onclick = b.onkeydown = null; b.innerHTML = `<div class="pl-note${bad ? " bad" : ""}" role="status">${t}</div>`; }
+// A place was picked. On Plan it moves only the plan; on Today and Outlook it becomes your place.
+async function pickPlace(loc, coord){
+  if(!placeOnPlan()){
+    const l = { name: loc.name, lat: loc.lat, lon: loc.lon }; if(loc.tz && loc.keepTz) l.tz = loc.tz;
+    saveLoc(l); closePlaces(); boot(l); if(coord) upgradeCoordName(l.lat, l.lon, () => state.loc); return;
+  }
+  const p = state.plan; let tz = loc.tz || null;
+  if(!tz){ placeNote("Looking up the time zone…"); const n = ++pickSeq; try{ tz = await planTimeZoneFor(loc.lat, loc.lon); }catch(e){} if(n !== pickSeq || state.plan !== p || !placeOnPlan()) return; }
+  closePlaces(); planSetPlace({ name: loc.name, lat: loc.lat, lon: loc.lon, tz });
+  if(coord) upgradeCoordName(loc.lat, loc.lon, () => state.plan && state.plan.loc);
 }
-$("locBtn").addEventListener("click", () => {
-  if(state.view === "plan" && state.plan){ const p = state.plan; spotReset(); p.searching = !p.searching; p.results = []; p.msg = ""; render(); if(p.searching && typeFirst(p.loc)){ const q = $("planQ"); if(q) q.focus(); } return; }
-  spotReset(); backdrop.classList.add("open"); $("locInput").value = ""; showRecentPlaces(); if(typeFirst(state.loc)) $("locInput").focus();
-});
-$("closeModal").addEventListener("click", () => backdrop.classList.remove("open"));
+$("locBtn").addEventListener("click", () => { if(placesOpen()) closePlaces(); else openPlaces(); });
+$("placeHome").addEventListener("click", () => pickPlace({ name: state.loc.name, lat: state.loc.lat, lon: state.loc.lon, tz: state.tz || null }));
 document.addEventListener("keydown", e => {   // 2.8.4d: Esc closes the place list
-  if(e.key !== "Escape" || e.defaultPrevented) return;
-  if(backdrop.classList.contains("open")){ backdrop.classList.remove("open"); $("locBtn").focus(); }
-  else if(state.view === "plan" && state.plan && state.plan.searching && !state.plan.full){ state.plan.searching = false; state.plan.results = []; state.plan.msg = ""; spotReset(); render(); $("locBtn").focus({ preventScroll: true }); }
+  if(e.key !== "Escape" || e.defaultPrevented || !placesOpen() || document.querySelector(".modal-backdrop.open") || (placeOnPlan() && state.plan.full)) return;
+  closePlaces(); $("locBtn").focus({ preventScroll: true });
 });
-backdrop.addEventListener("click", (e) => { if(e.target === backdrop) backdrop.classList.remove("open"); });
 
 /* ---------- What the scores mean (2.5.16a): tap the score on Today ---------- */
 const SCORE_TIERS = [
@@ -7037,7 +6963,7 @@ function spotReset(){ spotEdit = -1; spotFull = false; spotAll = false; spotNami
 function placeRecents(cur){ const sp = loadSpots(); return recentsFor(cur).filter(x => !sp.some(y => spotSame(x, y))); }   // a saved spot is not listed twice
 // 2.8.5d: on a phone or tablet the keyboard would cover the saved and recent places, so it waits for a tap in the search box. With no places to show, or on a computer, the cursor goes straight to the box.
 function typeFirst(cur){ let touch = false; try{ touch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }catch(e){} return !touch || !(loadSpots().length || placeRecents(cur).length); }
-function placesHtml(cur, onPlan){
+function placesHtml(cur){
   const esc = escH, spots = loadSpots(), list = placeRecents(cur);
   const hd = t => `<div class="modal-result mr-h">${t}</div>`;
   const nameRow = (v, lab) => `<div class="modal-result mr-row mr-edit"><input id="spotNameIn" type="text" maxlength="40" value="${esc(v)}" placeholder="Name this spot" autocomplete="off" enterkeyhint="done" aria-label="${lab}"><button type="button" class="mr-ok" data-spotok="1">Save</button><button type="button" data-spotno="1" aria-label="Cancel">✕</button></div>`;
@@ -7049,7 +6975,7 @@ function placesHtml(cur, onPlan){
     else h += `<div class="modal-result mr-row" data-spotsave="1" role="button" tabindex="0"><span class="mr-st" aria-hidden="true">☆</span><span class="mr-n">Save this spot</span></div>`;
   }
   if(spots.length){
-    const cut = onPlan && !spotAll && spots.length > 5 ? 5 : spots.length;
+    const cut = !spotAll && spots.length > 6 ? 5 : spots.length;
     h += hd("Saved spots") + spots.slice(0, cut).map((r, i) => i === spotEdit ? nameRow(spotDraft, "New name for " + esc(r.name))
       : `<div class="modal-result mr-row" data-spot="${i}"><span class="mr-st" aria-hidden="true">★</span><span class="mr-n" role="button" tabindex="0">${esc(r.name)}</span><button type="button" data-spotedit="${i}" aria-label="Rename ${esc(r.name)}">✎</button><button type="button" data-spotx="${i}" aria-label="Remove ${esc(r.name)}">✕</button></div>`).join("");
     if(cut < spots.length) h += `<div class="modal-result mr-row" data-spotall="1" role="button" tabindex="0"><span class="mr-n mr-all">Show all ${spots.length}</span></div>`;
@@ -7093,37 +7019,33 @@ function placesBind(box, cur, pick, redraw, named){
   if(inp){ inp.oninput = () => { spotDraft = inp.value; }; inp.focus({ preventScroll: false }); try{ if(inp.value && inp.value === spotDraft && spotEdit >= 0 && !inp.dataset.s){ inp.dataset.s = 1; inp.select(); } }catch(e){} }
 }
 function showRecentPlaces(){
-  const box = $("locResults"); box.innerHTML = placesHtml(state.loc, false);
-  placesBind(box, state.loc, r => { const loc = { name: r.name, lat: r.lat, lon: r.lon, tz: r.tz || undefined }; saveLoc(loc); backdrop.classList.remove("open"); boot(loc); }, () => { showRecentPlaces(); render(); });
+  const box = $("locResults"), cur = placeCur(), plan = placeOnPlan(), home = $("placeHome"); box.innerHTML = placesHtml(cur);
+  placesBind(box, cur, r => pickPlace({ name: r.name, lat: r.lat, lon: r.lon, tz: r.tz, keepTz: 1 }), () => { showRecentPlaces(); render(); },
+    n => { const p = state.plan; if(plan && p && p.loc.name !== MYLOC && isSpot(p.loc)) p.loc = Object.assign({}, p.loc, { name: n }); });   // on Plan a dropped pin takes the name you gave it
+  // About 2 km: a fresh "My location" lookup moves a little each time, and that is still the same place.
+  home.hidden = !(plan && state.loc && cur && (Math.abs(state.loc.lat - cur.lat) >= 0.02 || Math.abs(state.loc.lon - cur.lon) >= 0.02)); if(!home.hidden) home.textContent = "Back to " + state.loc.name;
 }
 // 2.5.28: results of a place search. With nothing found, a "Search more places" row looks on OpenStreetMap when tapped (or on Return).
 const escH = (t) => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 let locEmptyQ = "";
 function showLocResults(results, q, afterOsm){
   const box = $("locResults"); box.onclick = box.onkeydown = null;
-  box.innerHTML = results.map(r =>
-    `<div class="modal-result" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${escH(placeLabel(r))}">
-      ${escH(placeLabel(r))}${r.admin2 ? '<span style="display:block;font-size:12px;color:var(--slate);">' + escH(r.admin2) + '</span>' : ""}
-    </div>`
-  ).join("") || ('<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>'
-    + (afterOsm ? "" : '<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;font-size:12px;">Tap <b>Search</b> (or press Return) to also look for parks, landmarks and trails.</div>'));
+  box.innerHTML = results.map(r => `<button type="button" class="plan-btn plan-res" data-lat="${r.latitude}" data-lon="${r.longitude}" data-tz="${escH(r.timezone || "")}" data-name="${escH(placeLabel(r))}">${escH(placeLabel(r))}${r.admin2 ? "<small>" + escH(r.admin2) + "</small>" : ""}</button>`).join("")
+    || ('<div class="pl-note">No matches. Try adding the state or country (for example Raleigh, NC or Toronto, Canada), a nearby town, or coordinates like 35.77, -78.64.</div>'
+    + (afterOsm ? "" : '<div class="pl-note" style="font-size:12px;">Tap <b>Search</b> (or press Return) to also look for parks, landmarks and trails.</div>'));
   locEmptyQ = (!results.length && !afterOsm) ? q : "";
-  box.querySelectorAll(".modal-result[data-lat]").forEach(el => {
-    el.addEventListener("click", () => {
-      const loc = { name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon) };
-      saveLoc(loc);
-      backdrop.classList.remove("open");
-      boot(loc);
-    });
-  });
+  bindHits(false);
+}
+function bindHits(coord){
+  $("locResults").querySelectorAll("[data-lat]").forEach(el => el.addEventListener("click", () => pickPlace({ name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon), tz: el.dataset.tz || null }, coord && /^-?\d/.test(el.dataset.name))));
 }
 async function runOsm(q){
-  $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--slate);">Searching more places…</div>';
+  placeNote("Searching more places…");
   try{
     const res = await osmSearch(q);
     if($("locInput").value.trim() !== q) return;
     showLocResults(res, q, true); shownQ = q;
-  }catch(err){ $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search didn\'t go through. Check your connection and try again.</div>'; }
+  }catch(err){ placeNote("Search didn't go through. Check your connection and try again.", true); }
 }
 $("locClear").addEventListener("click", () => { const q = $("locInput"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); });
 $("locInput").addEventListener("input", (e) => {
@@ -7131,21 +7053,13 @@ $("locInput").addEventListener("input", (e) => {
   const q = e.target.value.trim();
   if(q.length < 2){ showRecentPlaces(); return; }
   const ll = parseLatLon(q);
-  if(!ll && isMapLink(q)){ $("locResults").innerHTML = `<div class="modal-result" style="cursor:default;color:var(--slate);white-space:normal;">${MAP_LINK_MSG}</div>`; return; }
+  if(!ll && isMapLink(q)){ placeNote(MAP_LINK_MSG); return; }
   if(ll){
     const nm = ll.lat.toFixed(4) + ", " + ll.lon.toFixed(4);
-    $("locResults").innerHTML = `<div class="modal-result" data-lat="${ll.lat}" data-lon="${ll.lon}" data-name="${nm}">Use these coordinates: ${nm}</div>`;
+    placeNote(""); $("locResults").innerHTML = `<button type="button" class="plan-btn plan-res" data-lat="${ll.lat}" data-lon="${ll.lon}" data-name="${nm}">Use these coordinates: ${nm}</button>`;
     shownQ = q;
-    nearName(ll.lat, ll.lon).then(nn => { const el = document.querySelector('#locResults .modal-result[data-lat]'); if(nn && el && +el.dataset.lat === ll.lat && +el.dataset.lon === ll.lon){ el.dataset.name = nn; el.textContent = "Use these coordinates: " + nm + " · " + nn; } });
-    document.querySelectorAll(".modal-result[data-lat]").forEach(el => {
-      el.addEventListener("click", () => {
-        const loc = { name: el.dataset.name, lat: parseFloat(el.dataset.lat), lon: parseFloat(el.dataset.lon) };
-        saveLoc(loc);
-        backdrop.classList.remove("open");
-        boot(loc);
-        if(/^-?\d/.test(loc.name)) upgradeCoordName(loc.lat, loc.lon, () => state.loc);
-      });
-    });
+    nearName(ll.lat, ll.lon).then(nn => { const el = document.querySelector('#locResults [data-lat]'); if(nn && el && +el.dataset.lat === ll.lat && +el.dataset.lon === ll.lon){ el.dataset.name = nn; el.textContent = "Use these coordinates: " + nm + " · " + nn; } });
+    bindHits(true);
     return;
   }
   searchTimeout = setTimeout(async () => {
@@ -7154,8 +7068,8 @@ $("locInput").addEventListener("input", (e) => {
       if($("locInput").value.trim() !== q) return;
       showLocResults(results, q, false);
       shownQ = q;
-      if(enterWanted){ enterWanted = false; const first = document.querySelector("#locResults .modal-result[data-lat]"); if(first) first.click(); else if(!results.length) runOsm(q); }
-    }catch(err){ enterWanted = false; $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search failed</div>'; }
+      if(enterWanted){ enterWanted = false; const first = document.querySelector("#locResults [data-lat]"); if(first) first.click(); else if(!results.length) runOsm(q); }
+    }catch(err){ enterWanted = false; placeNote("Search failed", true); }
   }, 350);
 });
 // 2.5.29: the Search button lists the matches (and looks on OpenStreetMap by itself when there are none), like the Search button in the Checklist
@@ -7164,13 +7078,14 @@ $("locGo").addEventListener("click", async () => {
   if(q.length < 2) return;
   clearTimeout(searchTimeout); enterWanted = false;
   if(parseLatLon(q) || isMapLink(q)){ $("locInput").dispatchEvent(new Event("input")); return; }
+  if(looksLikeCoords(q) && stripZip4(q) === q){ placeNote("That doesn't look like coordinates. Latitude is -90 to 90 and longitude is -180 to 180, for example 35.7672, -78.6631."); return; }
   $("locInput").blur();
-  $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--slate);">Searching…</div>';
+  placeNote("Searching…");
   try{
     const res = await geocode(q);
     if($("locInput").value.trim() !== q) return;
     if(res.length){ showLocResults(res, q, false); shownQ = q; } else runOsm(q);
-  }catch(err){ $("locResults").innerHTML = '<div class="modal-result" style="cursor:default;color:var(--rose)">Search failed</div>'; }
+  }catch(err){ placeNote("Search failed", true); }
 });
 // Return (Go) does what tapping the top result does; if the matches haven't arrived yet it waits for them.
 $("locInput").addEventListener("keydown", (e) => {
@@ -7178,32 +7093,26 @@ $("locInput").addEventListener("keydown", (e) => {
   e.preventDefault();
   const q = e.target.value.trim();
   if(q.length < 2) return;
-  const first = document.querySelector("#locResults .modal-result[data-lat]");
+  if(!parseLatLon(q) && looksLikeCoords(q) && stripZip4(q) === q){ clearTimeout(searchTimeout); placeNote("That doesn't look like coordinates. Latitude is -90 to 90 and longitude is -180 to 180, for example 35.7672, -78.6631."); return; }
+  const first = document.querySelector("#locResults [data-lat]");
   if(first && shownQ === q){ first.click(); return; }
   if(!first && shownQ === q && locEmptyQ === q){ runOsm(q); return; }
   enterWanted = true;
 });
 
 const GPS_ICON = '<svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>';
-const gpsLabel = () => (state.loc && state.loc.name === MYLOC) ? "Update my location" : "My location";
+const gpsLabel = () => ((placeCur() || {}).name === MYLOC) ? "Update my location" : "My location";
 const setGpsBtn = (txt) => { $("useGps").innerHTML = GPS_ICON + "<span></span>"; $("useGps").lastChild.textContent = txt; };
-$("locBtn").addEventListener("click", () => { setGpsBtn(gpsLabel()); });
 $("useGps").addEventListener("click", () => {
-  if(!navigator.geolocation){ alert("Location services aren't available in this browser."); return; }
-  setGpsBtn("Locating…");
+  if(!navigator.geolocation){ placeNote("Location services aren't available in this browser.", true); return; }
+  setGpsBtn("Locating…"); const n = ++pickSeq;
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const loc = { name: MYLOC, lat: pos.coords.latitude, lon: pos.coords.longitude };
-      saveLoc(loc);
-      backdrop.classList.remove("open");
-      setGpsBtn(gpsLabel());
-      boot(loc);
-    },
+    (pos) => { if(n !== pickSeq || !placesOpen()) return; setGpsBtn(gpsLabel()); pickPlace({ name: MYLOC, lat: pos.coords.latitude, lon: pos.coords.longitude }); },
     (err) => {
-      setGpsBtn(gpsLabel());
-      alert(err && err.code === 1 ? "Location is blocked for this site. Allow it in your browser settings, or search for a place instead."
+      if(n !== pickSeq || !placesOpen()) return; setGpsBtn(gpsLabel());
+      placeNote(err && err.code === 1 ? "Location is blocked for this site. Allow it in your browser settings, or search for a place instead."
         : err && err.code === 3 ? "Your location is taking too long to find. Try again, or search for a place instead."
-        : "Your location isn't available right now. Try again, or search for a place instead.");
+        : "Your location isn't available right now. Try again, or search for a place instead.", true);
     },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
   );
@@ -7253,7 +7162,7 @@ function initLocation(){
     return;
   }
   // No saved location yet — ask for it up front instead of silently defaulting.
-  $("app").style.minHeight = ''; $("app").innerHTML = '<div class="loading">Requesting your location…</div>';
+  $("app").style.minHeight = ''; $("app").innerHTML = '<div class="loading">Requesting your location…</div>'; hoistTabs();
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const loc = { name: MYLOC, lat: pos.coords.latitude, lon: pos.coords.longitude };
@@ -7642,10 +7551,10 @@ function applyBigText(on){
   var b = document.getElementById('toTop'), t = 0; if (!b) return;
   function pos() { return Math.max(window.pageYOffset || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
   var isClose = false;
-  // 2.8.5c: on Plan, while the open place list fills the screen and its own Close link has scrolled away, this button closes the list
+  // 2.8.5c: while the open place list fills the screen and its own Close link has scrolled away, this button closes the list
   function listOpen() {
-    if (!(state.view === "plan" && state.plan && state.plan.searching && !state.plan.full)) return false;
-    var f = document.getElementById('planPlaces'), l = document.querySelector('#locBtn .loc-change'); if (!f || !l) return false;
+    if (!placesOpen() || (placeOnPlan() && state.plan.full)) return false;
+    var f = document.getElementById('placePanel'), l = document.querySelector('#locBtn .loc-change'); if (!f || !l) return false;
     var r = f.getBoundingClientRect(), k = l.getBoundingClientRect(); if (!r.height || r.bottom < 120) return false;
     var h = document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2); return !(h && (h === l || l.contains(h)));
   }
@@ -7654,7 +7563,7 @@ function applyBigText(on){
   function soon() { if (!t) t = requestAnimationFrame(tick); }
   window.addEventListener('scroll', soon, { passive: true }); ['resize', 'load', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
   setInterval(tick, 500);   // the page can get shorter without a scroll, as when a card closes
-  b.addEventListener('click', function () { var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; b.blur(); if (isClose) { var p = state.plan; p.searching = false; p.results = []; p.msg = ''; spotReset(); render(); document.getElementById('locBtn').focus({ preventScroll: true }); tick(); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  b.addEventListener('click', function () { var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; b.blur(); if (isClose) { closePlaces(); document.getElementById('locBtn').focus({ preventScroll: true }); tick(); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
 })();
 </script>
 </body>
