@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.5s -->
+<!-- Afterglow v2.8.5t -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -631,6 +631,8 @@ timesApply();
   #pointBackdrop .modal h3{ margin:0 40px 2px; font-size:19px; }
   #ptClose{ position:sticky; float:right; top:-8px; z-index:3; margin:-8px -8px -36px 0; width:44px; height:44px; border:0; border-radius:50%; background:var(--ink-2); box-shadow:inset 0 0 0 1px var(--line); color:var(--sand); font:inherit; font-size:17px; cursor:pointer; }
   .pt-place{ margin:0 36px 10px; font-size:14px; line-height:1.3; color:var(--slate); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }   /* 2.8.5n: which place the arrow is for */
+  .pt-pick{ display:flex; gap:6px; max-width:340px; margin:0 auto; } .pt-pick button{ flex:1 1 0; min-width:0; min-height:48px; padding:5px 2px; border:1px solid var(--line); border-radius:12px; background:none; color:var(--sand); font:inherit; font-size:15px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; } .pt-pick button[hidden]{ display:none; } .pt-pick small{ display:block; font-size:12px; font-weight:400; color:var(--slate); } .pt-pick button.on{ background:#F2B84B; border-color:#F2B84B; color:#1b1b1f; } .pt-pick button.on small{ color:#1b1b1f; }
+  @media(max-width:350px){ .pt-pick{ gap:4px; margin:0 -6px; max-width:none; } .pt-pick button{ font-size:13px; padding:5px 0; } .pt-pick small{ font-size:11px; } }
   .pt-seg{ display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
   .pt-seg button{ padding:6px 24px; min-height:40px; border:0; border-radius:999px; background:none; color:var(--slate); font:inherit; font-size:15px; line-height:1.15; white-space:nowrap; cursor:pointer; }
   .pt-seg button.on{ color:#1b1b1f; background:#F2B84B; font-weight:600; }
@@ -654,7 +656,7 @@ timesApply();
   .pt-hold{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px 12px; font-size:14px; } .pt-hold .pt-seg button{ padding:6px 13px; font-size:14px; }
   #pointBackdrop.night .modal{ background:#0b0000; border-color:#4a0f0f; color:#ff5a4d; }
   #pointBackdrop.night .modal *{ color:#ff5a4d !important; border-color:#4a0f0f !important; }
-  #pointBackdrop.night .modal button{ background:#190000 !important; } #pointBackdrop.night .pt-seg button.on{ background:#3a0a0a !important; font-weight:700; } #pointBackdrop.night .pt-camb{ background:#3a0a0a !important; }
+  #pointBackdrop.night .modal button{ background:#190000 !important; } #pointBackdrop.night .pt-seg button.on, #pointBackdrop.night .pt-pick button.on{ background:#3a0a0a !important; font-weight:700; } #pointBackdrop.night .pt-camb{ background:#3a0a0a !important; }
   #pointBackdrop.night .pt-glow{ background:radial-gradient(circle, rgba(190,30,20,.55), rgba(150,20,14,.22) 52%, rgba(120,0,0,0) 72%); }
   #pointBackdrop.night #ptArrow .a, #pointBackdrop.night .pt-mark, #pointBackdrop.night .pt-dial text.n{ fill:#ff5a4d; } #pointBackdrop.night #ptArrow .h1, #pointBackdrop.night #ptArrow .h2, #pointBackdrop.night .pt-dial.hit .pt-ring{ stroke:#ff5a4d; }
 
@@ -1028,7 +1030,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.5s</div>
+    <div class="test-ver">🧪 TEST · v2.8.5t</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1121,7 +1123,7 @@ timesApply();
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
-      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. <b>Open camera view</b> shows the path over your camera picture. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
     <h4>Alerts and your phone</h4><div class="hp-c">
       <details><summary>How do I get alerts?</summary><p><b>Afterglow has to be on your Home Screen first.</b> Alerts do not work from a browser page. Add it, open it from its icon, tap the bell, pick your alerts and tap <b>Save</b>. Your phone then asks for permission: allow it. You can ask for only Good skies or better.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
@@ -1188,7 +1190,7 @@ timesApply();
     <button type="button" id="ptClose" aria-label="Close">✕</button>
     <h3 id="pointTitle">Point your phone</h3>
     <div class="pt-place" id="ptPlace"></div>
-    <div class="pt-seg" role="group" aria-label="What to find"><button type="button" id="ptSun" class="on">Sun</button><button type="button" id="ptMoon">Moon</button></div>
+    <div class="pt-pick" role="group" aria-label="What to find"><button type="button" id="ptEvB" hidden></button><button type="button" id="ptSun"></button><button type="button" id="ptMoon"></button></div>
     <div class="pt-dial" id="ptDial"><div class="pt-glow"></div><svg viewBox="0 0 280 280" aria-hidden="true">
       <circle class="pt-ring" cx="140" cy="140" r="130"/>
       <g id="ptN" style="transform-origin:140px 140px;"><line x1="140" y1="22" x2="140" y2="12" transform="rotate(0 140 140)" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(10 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(20 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(30 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(40 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(50 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(60 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(70 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(80 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="22" x2="140" y2="12" transform="rotate(90 140 140)" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(100 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(110 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(120 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(130 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(140 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(150 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(160 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(170 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="22" x2="140" y2="12" transform="rotate(180 140 140)" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(190 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(200 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(210 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(220 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(230 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(240 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(250 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(260 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="22" x2="140" y2="12" transform="rotate(270 140 140)" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(280 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(290 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(300 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(310 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(320 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(330 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(340 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/><line x1="140" y1="18" x2="140" y2="12" transform="rotate(350 140 140)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.4"/></g><g id="ptL"><text x="140" y="45" class="n">N</text><text x="235" y="146">E</text><text x="140" y="241">S</text><text x="45" y="146">W</text></g>
@@ -1200,7 +1202,7 @@ timesApply();
     <div class="pt-sub" id="ptSub"></div>
     <div class="pt-note" id="ptNote"></div>
     <button type="button" class="pt-camb" id="ptModeV"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Open camera view</button>
-    <div class="pt-actions"><button type="button" id="ptNow" hidden>Use now</button><button type="button" id="ptNight">Night mode</button><button type="button" id="ptHelpB" aria-label="How to use this" aria-expanded="false" aria-controls="ptHow">?</button></div>
+    <div class="pt-actions"><button type="button" id="ptNight">Night mode</button><button type="button" id="ptHelpB" aria-label="How to use this" aria-expanded="false" aria-controls="ptHow">?</button></div>
     <div class="pt-how" id="ptHow" hidden>
       <p id="ptHowT"></p>
       <p>Compasses can be off a few degrees. Keep away from metal, and move the phone in a figure of eight if it looks wrong.</p>
@@ -3770,7 +3772,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.5s (test)";
+const RATE_VER = "2.8.5t (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6389,7 +6391,7 @@ function magDeclination(lat, lon, date){
 
 const ptBackdrop = $("pointBackdrop");
 
-const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, planAt: null, hdg: null, elev: null, mode: "top", hold: "auto", on: false, tAlt: 0, decl: null, listening: false, timer: 0, night: false, state: "idle" };
+const PT = { body: "sun", lat: 0, lon: 0, tz: undefined, at: null, base: null, ev: null, pick: "sun", cur: null, syncT: 0, hdg: null, elev: null, mode: "top", hold: "auto", on: false, tAlt: 0, decl: null, listening: false, timer: 0, night: false, state: "idle" };
 function ptTarget(){
   const when = PT.at ? new Date(PT.at) : new Date();
   const h = bodyHorizontal(PT.body === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, when, PT.lat, PT.lon);
@@ -6449,11 +6451,11 @@ function ptStop(){
   PT.listening = false; clearTimeout(PT.timer); PT.hdg = null; PT.elev = null; PT.state = "idle";
 }
 // 2.6.2a: when the Sun or Moon is not up at this time, say when and where it rises. null while it is up. at = a time later the same day to jump to (the time bar covers one day), else null.
-const PT_DOWN = { key: "", v: null };
+const PT_DOWN = new Map();
 function ptDown(which, when, alt){
   if(alt >= 0 || !window.Astronomy) return null;
   const min = Math.floor(when.getTime() / 60000), key = [which, min, PT.lat, PT.lon, PT.tz].join("|");
-  if(PT_DOWN.key === key) return PT_DOWN.v;
+  if(PT_DOWN.has(key)) return PT_DOWN.get(key);
   let v = null;
   try{
     const body = which === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, nm = which === "moon" ? "Moon" : "Sun", obs = new Astronomy.Observer(PT.lat, PT.lon, 0), from = new Date(when.getTime() + 60000);   // a minute ahead, so the clock minute of the rise already counts as up
@@ -6463,30 +6465,49 @@ function ptDown(which, when, alt){
       const at = new Date(Math.floor(r.date.getTime() / 60000) * 60000), az = bodyHorizontal(body, at, PT.lat, PT.lon).az, dir = Math.round(az) + "\u00b0 " + compassDir(az);
       const d0 = arDayStart(when), days = Math.round((arDayStart(at) - d0) / 86400000), today = arDayStart(new Date()).getTime() === d0.getTime();
       const day = days === 0 ? "" : days === 1 ? (today ? "tomorrow " : "the next day ") : "in " + days + " days ";
-      v = { head: "The " + nm + (days === 0 ? " isn\u2019t up yet." : " has set."), text: "It rises " + (days === 0 ? "" : "again ") + day + "at " + fmtZ(r.date, PT.tz) + ", " + dir + ".", at: days === 0 ? at.getTime() : null };
+      v = { head: "The " + nm + (days === 0 ? " isn\u2019t up yet." : " has set."), text: "It rises " + (days === 0 ? "" : "again ") + day + "at " + fmtZ(r.date, PT.tz) + ", " + dir + ".", at: days === 0 ? at.getTime() : null, rise: at.getTime(), day };
     }
   }catch(e){ v = null; }
-  PT_DOWN.key = key; PT_DOWN.v = v;
+  if(PT_DOWN.size > 20) PT_DOWN.clear(); PT_DOWN.set(key, v);
   return v;
 }
 // 2.8.1e: turn a dial part the short way round, so it doesn't spin back when it crosses straight behind you
 const PT_ROT = {};
 function ptTurn(id, deg){ const p = PT_ROT[id] == null ? 0 : PT_ROT[id]; PT_ROT[id] = p + ((deg - p) % 360 + 540) % 360 - 180; $(id).style.transform = "rotate(" + PT_ROT[id].toFixed(1) + "deg)"; }
 const PT_NESW = document.querySelectorAll("#ptL text");
+// 2.8.5t: what can be picked: the sunrise or sunset it was opened for, the Sun, the Moon. One that is not up becomes its next rise, so the arrow always points somewhere useful.
+function ptSync(){
+  if(AR.open || (Date.now() - PT.syncT < 1000)) return;   // the camera view moves the time by itself
+  PT.syncT = Date.now();
+  const base = PT.base, when = base ? new Date(base) : new Date();
+  const of = (w) => {
+    const alt = bodyHorizontal(w === "moon" ? Astronomy.Body.Moon : Astronomy.Body.Sun, when, PT.lat, PT.lon).alt, dn = alt < (base ? -1 : 0) ? ptDown(w, when, alt) : null, nm = w === "moon" ? "Moon" : "Sun";
+    return dn && dn.rise ? { body: w, at: dn.rise, nm: nm + "rise", t: fmtZ(new Date(dn.rise), PT.tz), dn, lab: true } : { body: w, at: base, nm, t: base ? fmtZ(when, PT.tz) : "now" };
+  };
+  const C = { ev: PT.ev, sun: of("sun"), moon: of("moon") }, same = C.ev && C.sun.dn && Math.abs(C.sun.at - C.ev.at) < 1200000;   // tonight, set to tomorrow's sunrise: the Sun's button would be the same thing twice
+  if(PT.pick === "sun" && same) PT.pick = "ev";
+  for(const [k, id] of [["ev", "ptEvB"], ["sun", "ptSun"], ["moon", "ptMoon"]]){
+    const b = $(id), c = C[k], key = c && !(k === "sun" && same) ? c.nm + "|" + c.t : "";
+    if(b.dataset.key !== key){ b.dataset.key = key; b.hidden = !key; b.textContent = ""; if(key){ b.append(c.nm + " "); const sm = document.createElement("small"); sm.textContent = c.t; b.append(sm); } }   // only when it changes, so a tap is never lost
+    b.classList.toggle("on", PT.pick === k); b.setAttribute("aria-pressed", String(PT.pick === k));
+  }
+  const c = C[PT.pick]; PT.cur = c; PT.body = c.body; PT.at = c.at;
+}
+function ptPick(k){ PT.pick = k; PT.on = false; PT.syncT = 0; ptDraw(); }
 function ptDraw(){
   if(!ptBackdrop.classList.contains("open")) return;
-  const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun", up = T.alt >= 0, evt = PT.ev && PT.at === PT.ev.at && PT.body === "sun";
+  ptSync();
+  const T = ptTarget(), nm = PT.body === "moon" ? "Moon" : "Sun", cur = PT.cur, lab = cur.lab && PT.at === cur.at;
   PT.tAlt = T.alt;
-  $("ptSub").textContent = (evt ? PT.ev.label.replace(", ", " ") : nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now")) + " \u00b7 " + Math.round(T.az) + "\u00b0 " + compassDir(T.az) + (Math.round(T.alt) >= 1 ? ", " + Math.round(T.alt) + "\u00b0 up" : Math.round(T.alt) <= -1 ? ", " + Math.round(-T.alt) + "\u00b0 below the horizon" : "");
-  $("ptNow").hidden = !PT.planAt || !PT.at;
+  $("ptSub").textContent = (lab ? cur.nm + " " + cur.t : nm + (PT.at ? " at " + fmtZ(T.when, PT.tz) : " now")) + " \u00b7 " + Math.round(T.az) + "\u00b0 " + compassDir(T.az) + (Math.round(T.alt) >= 1 ? ", " + Math.round(T.alt) + "\u00b0 up" : Math.round(T.alt) <= -1 && !lab ? ", " + Math.round(-T.alt) + "\u00b0 below the horizon" : "");
   const line = $("ptLine"), then = $("ptThen"), arrow = $("ptArrow"), dial = $("ptDial");
   let big = "", more = null, note = "", hit = false, glow = 0, long = false;   // more: null = no second line, "" = its room is kept
   const live = PT.state === "live" && PT.hdg != null;
   if(live){
     const dAz = angDiff(T.az, PT.hdg), dAlt = T.alt - PT.elev, tol = PT.on ? 5 : 3;   // once you are on it, a shaky hand does not switch it off and on
     $("ptPV").textContent = "Your phone now points to " + Math.round(PT.hdg) + "\u00b0 " + compassDir(PT.hdg) + ", " + (Math.round(PT.elev) === 0 ? "level" : PT.elev > 0 ? Math.round(PT.elev) + "\u00b0 up" : Math.round(-PT.elev) + "\u00b0 down") + ".";
-    // near or below the horizon, held flat, only the direction matters (the top edge cannot aim down)
-    const flat = PT.mode === "top" && T.alt < 5, onAz = Math.abs(dAz) <= tol, onAlt = flat || Math.abs(dAlt) <= tol;
+    // near the horizon (sunrise, sunset, moonrise) only the direction matters, however the phone is held
+    const flat = T.alt < 5, onAz = Math.abs(dAz) <= tol, onAlt = flat || Math.abs(dAlt) <= tol;
     const turn = "Turn " + (dAz > 0 ? "right " : "left ") + Math.round(Math.abs(dAz)) + "\u00b0", tilt = "ilt " + (dAlt > 0 ? "up " : "down ") + Math.round(Math.abs(dAlt)) + "\u00b0";
     hit = PT.on = onAz && onAlt;
     if(!flat) more = "";
@@ -6503,7 +6524,8 @@ function ptDraw(){
     else if(PT.state === "wait") note = "If nothing happens, move the phone in a figure of eight to wake it up.";
   }
   // 2.6.2a: not up yet, or already set: say so, with the next rise
-  const dn = ptDown(PT.body, T.when, T.alt);
+  if(cur.dn && live && !note) note = cur.dn.head + " The arrow points to where it rises" + (cur.dn.day ? " " + cur.dn.day.trim() : "") + ".";
+  const dn = T.alt < -1 && !lab ? ptDown(PT.body, T.when, T.alt) : null;   // only where it does not rise for days
   if(dn && PT.state !== "denied" && PT.state !== "wait"){ big = dn.head; more = dn.text; long = true; hit = false; glow = Math.min(glow, 0.15); note = live ? "The arrow shows where the " + nm + " is now, below the horizon." : note; }
   line.textContent = big; line.classList.toggle("long", long); line.classList.toggle("hit", hit);
   then.hidden = more == null; then.textContent = more || "";
@@ -6512,24 +6534,24 @@ function ptDraw(){
   $("ptHowT").textContent = PT.mode === "back" ? "You are holding it upright, like taking a photo. Aim the back of the phone. The arrow points up when you face the right way." : "Hold the phone like a compass, screen facing you, and turn until the arrow points straight up." + (T.alt >= 5 ? " Then tilt the phone until its top edge points at the " + nm + "." : " Or hold it upright and aim the back of it.");
 }
 function ptOpen(kind, btn){
-  let loc = null, at = null;
-  if(kind === "plan" && state.plan){ loc = state.plan.loc; at = state.plan.curAt || null; PT.planAt = at; }
-  else { loc = state.loc; PT.planAt = null; }
-  PT.ev = null; PT.on = false; $("ptHow").hidden = true; $("ptHelpB").setAttribute("aria-expanded", "false");
-  if(kind === "event" && btn && loc && typeof loc.lat === "number"){   // 2.8.1c: from Today, the Sun at that sunrise or sunset
-    const eve = btn.dataset.mode === "evening", t0 = placeLocalToMs(btn.dataset.iso, state.tz);
-    if(isFinite(t0)){
-      at = t0;   // at the listed time only the Sun's top edge is still up, so step to the nearest minute its middle is on the horizon
-      for(let i = 0; i < 20 && bodyHorizontal(Astronomy.Body.Sun, new Date(at), loc.lat, loc.lon).alt < 0; i++) at += eve ? -60000 : 60000;
-      PT.planAt = at; PT.ev = { at, what: eve ? "sunset" : "sunrise", label: (btn.dataset.day ? btn.dataset.day + " " : "") + (btn.dataset.day ? (eve ? "sunset" : "sunrise") : (eve ? "Sunset" : "Sunrise")) + ", " + fmtTime(btn.dataset.iso) };
-    }
-    PT.body = "sun";
-  }
+  const loc = kind === "plan" && state.plan ? state.plan.loc : state.loc;
   if(!loc || typeof loc.lat !== "number") return;
-  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz || (kind === "plan" ? loc.tz : state.tz); PT.at = at; PT.decl = null;
+  PT.lat = loc.lat; PT.lon = loc.lon; PT.tz = loc.tz || (kind === "plan" ? loc.tz : state.tz); PT.decl = null;
+  PT.ev = null; PT.base = null; PT.on = false; PT.syncT = 0; $("ptHow").hidden = true; $("ptHelpB").setAttribute("aria-expanded", "false");
+  if(kind === "plan"){   // the time on Plan's bar, for both the Sun and the Moon
+    const at = state.plan && state.plan.curAt; PT.base = at && Math.abs(at - Date.now()) > 90000 ? at : null;
+    const w = new Date(PT.base || Date.now()), su = bodyHorizontal(Astronomy.Body.Sun, w, PT.lat, PT.lon).alt, mo = bodyHorizontal(Astronomy.Body.Moon, w, PT.lat, PT.lon).alt;
+    PT.pick = (Math.abs(mo) < 1 && Math.abs(su) >= 1) || (su < -1 && mo >= -1) ? "moon" : "sun";   // set to a moonrise or moonset, or the Moon is the one that is up
+  } else {
+    const eb = kind === "event" ? btn : document.querySelector("#app .pt-ev"), t0 = eb ? placeLocalToMs(eb.dataset.iso, state.tz) : NaN;
+    if(isFinite(t0)){   // 2.8.1c: from Today, the Sun at that sunrise or sunset
+      const eve = eb.dataset.mode === "evening"; let at = t0;   // at the listed time only the Sun's top edge is still up, so step to the nearest minute its middle is on the horizon
+      for(let i = 0; i < 20 && bodyHorizontal(Astronomy.Body.Sun, new Date(at), loc.lat, loc.lon).alt < 0; i++) at += eve ? -60000 : 60000;
+      PT.ev = { body: "sun", at, nm: eve ? "Sunset" : "Sunrise", t: (eb.dataset.day ? eb.dataset.day + " " : "") + fmtTime(eb.dataset.iso), lab: true };
+    }
+    PT.pick = kind === "event" ? (PT.ev ? "ev" : "sun") : "moon";   // the other button on Today sits in the Moon card
+  }
   $("ptPlace").textContent = $("arLine").dataset.place = $("arDown").dataset.place = "For " + (!loc.name || loc.name === MYLOC || loc.name === "Current location" ? MYLOC : loc.name);
-  if(kind === "today") PT.body = "moon";   // the button on Today sits in the Moon card
-  $("ptSun").classList.toggle("on", PT.body === "sun"); $("ptMoon").classList.toggle("on", PT.body === "moon");
   ptBackdrop.classList.toggle("night", PT.night);
   ptBackdrop.classList.add("open");
   ptDraw();
@@ -6543,10 +6565,10 @@ $("ptAuto").addEventListener("click", () => ptHold("auto"));
 $("ptTop").addEventListener("click", () => ptHold("top"));
 $("ptBack").addEventListener("click", () => ptHold("back"));
 $("ptHelpB").addEventListener("click", () => { const h = $("ptHow"), on = h.hidden; h.hidden = !on; $("ptHelpB").setAttribute("aria-expanded", String(on)); if(on) h.scrollIntoView({ block: "nearest" }); });
-$("ptSun").addEventListener("click", () => { PT.body = "sun"; $("ptSun").classList.add("on"); $("ptMoon").classList.remove("on"); ptDraw(); });
-$("ptMoon").addEventListener("click", () => { PT.body = "moon"; $("ptMoon").classList.add("on"); $("ptSun").classList.remove("on"); ptDraw(); });
+$("ptEvB").addEventListener("click", () => ptPick("ev"));
+$("ptSun").addEventListener("click", () => ptPick("sun"));
+$("ptMoon").addEventListener("click", () => ptPick("moon"));
 $("ptNight").addEventListener("click", () => { PT.night = !PT.night; ptBackdrop.classList.toggle("night", PT.night); $("ptNight").textContent = PT.night ? "Day mode" : "Night mode"; });
-$("ptNow").addEventListener("click", () => { PT.at = null; ptDraw(); });
 $("ptClose").addEventListener("click", ptClose);
 ptBackdrop.addEventListener("click", (e) => { if(e.target === ptBackdrop) ptClose(); });
 document.addEventListener("keydown", (e) => { if(e.key === "Escape" && ptBackdrop.classList.contains("open")) ptClose(); });
@@ -6659,7 +6681,7 @@ function arFrame(){
   // time
   const when = arWhen(), mins = Math.max(0, Math.min(1439, Math.round((when - AR.path.d0) / 60000)));
   if(AR.fresh || (!PT.at && document.activeElement !== $("arSlider"))){ $("arSlider").value = mins; AR.fresh = false; }   // 2.8.5p: opened at a sunrise, a sunset or a time from Plan, the dot starts there too (it sat in the middle)
-  $("arTime").textContent = PT.ev && PT.at === PT.ev.at && AR.body === "sun" ? PT.ev.label.replace(", ", " ") : fmtZ(when, PT.tz);   // "Sunset 4:31 PM" until the time is moved
+  $("arTime").textContent = PT.cur && PT.cur.lab && PT.at === PT.cur.at && AR.body === PT.cur.body ? PT.cur.nm + " " + PT.cur.t : fmtZ(when, PT.tz);   // "Sunset 4:31 PM" until the time is moved
   $("arNow").classList.toggle("on", !PT.at);
   if(!AR.raw || AR.yawOff == null){
     $("arLine").textContent = ""; $("arLine").classList.remove("hit"); $("arDown").hidden = true;
@@ -6760,6 +6782,7 @@ function arClose(){
   AR.open = false; cancelAnimationFrame(AR.raf);
   if(AR.stream){ AR.stream.getTracks().forEach(t => t.stop()); AR.stream = null; }
   arVid.srcObject = null; arEl.classList.remove("open");
+  PT.syncT = 0; ptDraw();   // back to what was picked, whatever the time bar was moved to
 }
 $("ptModeV").addEventListener("click", arOpen);
 $("arX").addEventListener("click", arClose);
