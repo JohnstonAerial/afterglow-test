@@ -25,6 +25,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 ## What's new
 
 **2.8.6 (testing)**
+- **A shorter menu.** Three dots at the top right open **Help**, **What’s new**, **Back up & restore**, **Settings**, **Send feedback**, **Buy me a coffee** and **About this app**. **Settings** is now a page of its own, with units, text size, theme, the rating card and the times on Today all in view.
 - **Close an open card in one tap.** When you have scrolled down, the button at the bottom left says **Collapse all** if any card is open. It used to take two taps unless they were all open. The small arrow beside it has **Expand all**.
 - **Reality check** goes with the airports when they and the forecast both say cloudy and thick high cloud may be hiding the lower cloud from the satellite. Scoring unchanged.
 
