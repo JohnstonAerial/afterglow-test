@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9f -->
+<!-- Afterglow v2.8.9g -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1051,7 +1051,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9f</div>
+    <div class="test-ver">🧪 TEST · v2.8.9g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3830,7 +3830,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9f (test)";
+const RATE_VER = "2.8.9g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4016,7 +4016,10 @@ function darkNight(now, next){
   [1, -1].forEach(dir => { const r = Astronomy.SearchRiseSet(Mo, obs, dir, new Date(dn), 1); if(r && r.date.getTime() < up) ev.push([r.date.getTime(), dir]); }); ev.sort((a, b) => a[0] - b[0]);
   let on = ev.length ? ev[0][1] < 0 : moonHorizontal(new Date((dn + up) / 2), loc.lat, loc.lon).alt > MOON_UP_ALT, at = dn; N.moon = []; N.ev = ev;
   ev.concat([[up, 0]]).forEach(([t]) => { if(on) N.moon.push([at, t]); at = t; on = !on; });
-  N.lit = moonPhaseInfo(new Date((dn + up) / 2)).illumPct;
+  // 2.8.9g: how much is lit is for one named moment, so it agrees with the Moon card: right now once the night is under way (unless the Moon has yet to rise), else at the coming moonrise, or at sunset if it is already up.
+  const rise = ev.find(q => q[1] > 0 && q[0] > now), upAt = t => N.moon.some(([a, b]) => t >= a && t < b), live = now >= dn && now <= up, soon = rise && !upAt(live ? now : dn);
+  N.lit = moonPhaseInfo(new Date(soon ? rise[0] : live || (N.tonight && !N.moon.length) ? now : dn)).illumPct;
+  N.litWhen = soon ? " by then" : live ? " now" : N.moon.length ? " at sunset" : "";
   if(N.dark){
     let free = [N.dark.slice()];
     N.moon.forEach(([a, b]) => { free = free.flatMap(([x, y]) => b <= x || a >= y ? [[x, y]] : [[x, a], [b, y]].filter(q => q[1] > q[0])); });
@@ -4064,7 +4067,7 @@ function darkSkyHtml(){
   const T = t => fmtZ(new Date(t), N.tz), TM = t => { const h = localHM(new Date(t), N.tz); return h.h === 0 && h.m === 0 ? "midnight" : T(t); }, RG = (a, b) => tRange(T(a), T(b)), nw = x => `<span class="nw">${x}</span>`, P = t => Math.max(0, Math.min(100, (t - N.dn) / (N.up - N.dn) * 100)), box = (a, b) => `left:${P(a).toFixed(2)}%;width:${(P(b) - P(a)).toFixed(2)}%`;
   const avg = (a, b) => { const l = N.cloud.filter(x => x.t >= a - 18e5 && x.t <= b + 18e5); return l.length ? l.reduce((q, x) => q + x.c, 0) / l.length : null; };
   const span = N.best || N.dark || [N.dn, N.up], over = N.best && N.tonight && Date.now() > N.best[1] && N.dark && Date.now() < N.dark[1], a0 = avg(...span), c = a0 == null && N.dark ? avg(Math.max(Date.now(), N.dark[0]), N.dark[1]) : a0, word = c == null ? "" : dkWord(c), bad = c != null && c > 65;
-  const full = N.lit >= 98 ? "Full Moon" : N.lit <= 2 ? "New Moon" : N.lit + "% lit";
+  const full = N.lit >= 98 ? "Full Moon" : N.lit <= 2 ? "New Moon" : N.lit + "% lit" + N.litWhen;
   // one plain line under the heading
   let say = "";
   if(c != null){
@@ -4078,7 +4081,7 @@ function darkSkyHtml(){
   if(over) say = "That stretch is over, and the Moon is up now.";
   const len = N.best ? (N.best[1] - N.best[0]) / 6e4 : 0, half = Math.round(len / 30) / 2, dur = len < 55 ? Math.round(len / 5) * 5 + " min" : "About " + (half % 1 ? Math.floor(half) + "\u00bd" : half) + (half === 1 ? " hour" : " hours");
   const head = !N.dark ? "Never fully dark" : N.best ? dur + ", no Moon" : "Moon up while it is dark";
-  if(!N.dark) say = "The Sun stays just below the horizon, so some glow lasts all night."; else if(!N.best) say = (N.lit >= 40 ? "Its light (" + full + ") will hide the faint stars. " : "It is only " + N.lit + "% lit, so it won\u2019t wash out much. ") + say;
+  if(!N.dark) say = "The Sun stays just below the horizon, so some glow lasts all night."; else if(!N.best) say = (N.lit >= 40 ? "Its light will hide the faint stars. " : "It is only " + N.lit + "% lit, so it won\u2019t wash out much. ") + say;
   const sum = [N.dark ? (N.best ? "No Moon " + RG(...N.best) : "Moon up, " + full) : "Never fully dark"];
   if(bad) sum.unshift(word); else if(word) sum.push(word);
   if(N.core && N.best && !bad && Math.min(N.core.b, N.best[1]) - Math.max(N.core.a, N.best[0]) >= 18e5) sum.push("Milky Way up");   // up in the dark with no Moon
@@ -4100,6 +4103,17 @@ function darkSkyHtml(){
     <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them.</div>`;
   const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
   return uiFold("dark", `<span>\u{1F30C} Dark sky ${N.tonight ? "tonight" : day + " night"}</span> <span class="sub">${sum.map(nw).join(" \u00b7 ")}</span>`, body, "moonfold darkfold");
+}
+// 2.8.9g: the Dark sky card keeps up with the clock too (once a minute and when the app is reopened): only its words and body change, so it stays open or closed.
+function darkTick(){
+  if(document.hidden || !state.daily) return;
+  const f = document.querySelector('details[data-fold="dark"]'); if(!f) return;
+  const html = darkSkyHtml(); if(!html) return;
+  const t = document.createElement("template"); t.innerHTML = html; const n = t.content.firstElementChild;
+  const a = f.querySelectorAll("summary > span"), b = n.querySelectorAll("summary > span");
+  b.forEach((x, i) => { if(a[i] && a[i].innerHTML !== x.innerHTML) a[i].innerHTML = x.innerHTML; });
+  const fb = f.querySelector(".fold-body"), close = fb.querySelector(".fold-close"), nb = n.querySelector(".fold-body"), nc = nb.querySelector(".fold-close"); if(nc) nc.remove();
+  [...fb.childNodes].forEach(x => { if(x !== close) x.remove(); }); fb.prepend(...nb.childNodes); dkTick();
 }
 // 2.5.7b: the Moon card (lit percentage, "Right now" position) is redrawn when the app is reopened and once a minute, for today only.
 function moonTick(){
@@ -4179,7 +4193,7 @@ new MutationObserver(foldAllSync).observe(document.getElementById("app"), { chil
 setInterval(markNowRows, 30000);
 new MutationObserver(markNowRows).observe(document.getElementById("app"), { childList: true, subtree: true });
 setInterval(rcTick, 60000);
-setInterval(moonTick, 60000);
+setInterval(() => { moonTick(); darkTick(); }, 60000);
 setInterval(() => { try{ if(state.planTick) state.planTick(); }catch(e){} }, 20000);
 // 2.5.7c: reopening the app after more than 15 minutes does what the Refresh button does (forecast, score, text, Moon card, "Updated" time).
 // Not on the Plan tab (the person may be mid-edit); at most one try every 2 minutes; the page keeps its scroll position.
@@ -4196,7 +4210,7 @@ function autoRefreshIfOld(){
     return true;
   }catch(e){ state.autoRefreshing = false; return false; }
 }
-document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); } try{ if(state.planTick) state.planTick(); }catch(e){} } });
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); darkTick(); } try{ if(state.planTick) state.planTick(); }catch(e){} } });
 window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); });
 function renderToday(app, tabsHtml){
   state.fold = state.fold || {};
