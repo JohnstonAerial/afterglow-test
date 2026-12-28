@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.6d -->
+<!-- Afterglow v2.8.6e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1038,7 +1038,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.6d</div>
+    <div class="test-ver">🧪 TEST · v2.8.6e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3797,7 +3797,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.6d (test)";
+const RATE_VER = "2.8.6e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7696,6 +7696,8 @@ function applyBigText(on){
   panel.querySelector(".sp-back").addEventListener("click", () => { close(true); btn.focus({ preventScroll: true }); });
   document.addEventListener("click", e => { if(!panel.hidden && e.target.closest && e.target.closest(".view-tab, #locBtn")){ close(false); window.scrollTo(0, 0); } }, true);
   document.getElementById("spVer").textContent = "Version " + RATE_VER;
+  // 2.8.6e: the feedback email starts with the version, and the device at the bottom, like the checklist app's
+  document.getElementById("feedLink").href = "mailto:info@JohnstonAerial.com?subject=" + encodeURIComponent("Afterglow feedback " + RATE_VER) + "&body=" + encodeURIComponent("What works, what is missing, or what is confusing:\n\n\n\n---\nApp version: " + RATE_VER + "\nDevice and browser: " + navigator.userAgent);
   const rd = (document.getElementById("whatsNewLink").getAttribute("href") || "").replace(/#.*$/, ""); if(rd) document.getElementById("spRead").href = rd + "#readme"; document.getElementById("spChk").href = CHECKLIST_BASE;
   panel.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { if(agUnits() !== b.dataset.unit) press(document.getElementById("unitBtn")); sync(); }));
   panel.querySelectorAll("[data-bigtext]").forEach(b => b.addEventListener("click", () => { const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true"; if(big !== (b.dataset.bigtext === "1")) press(document.getElementById("textBtn")); sync(); }));
