@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.8a -->
+<!-- Afterglow v2.8.9a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -406,7 +406,7 @@ timesApply();
   .today-fold .card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 16px; }
   .today-fold .card + .card{ border-top:1px solid var(--line); border-radius:14px; }
   .today-fold .fold-body{ padding:0 0 12px; }
-  .today-fold[data-fold="sky"] .fold-body, .today-fold[data-fold="spots"] .fold-body, .today-fold[data-fold="moon"] .fold-body{ padding:0 14px 12px; }   /* 2.8.0a: text no longer runs to the border */
+  .today-fold[data-fold="sky"] .fold-body, .today-fold[data-fold="spots"] .fold-body, .today-fold[data-fold="moon"] .fold-body, .today-fold[data-fold="dark"] .fold-body{ padding:0 14px 12px; }   /* 2.8.0a: text no longer runs to the border */
   .fold-close{ display:block; margin:6px auto 10px; background:none; border:0; color: var(--slate); font: inherit; font-size:13px; padding:8px 14px; cursor:pointer; text-decoration:underline; }
   .fold-close:hover{ color: var(--gold); }
   .today-fold > summary .nw{ white-space:nowrap; }
@@ -416,6 +416,17 @@ timesApply();
   .today-fold > summary::after{ position:absolute; right:16px; top:50%; margin-top:-0.6em; line-height:1.2; }
   .today-fold > summary .sub{ margin:0; text-align:left; white-space:normal; }
   /* 2.5.10a: the Moon & timelapse header keeps emoji and title together on the left and puts the summary on its own line (a long summary no longer pushes the title across the card on a wide window) */
+  /* 2.8.9a: Dark sky tonight */
+  .dk-h{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 12px; font-size:15.5px; font-weight:600; color:var(--sand); } .dk-h b{ color:var(--gold); font-weight:600; font-variant-numeric:tabular-nums; }
+  .dk-s{ margin:2px 0 13px; font-size:13.5px; line-height:1.4; color:var(--slate); }
+  .dk-bar{ position:relative; height:28px; border-radius:7px; background:#0a0d22; } .dk-bar > *{ position:absolute; top:0; bottom:0; box-sizing:border-box; }
+  .dk-bar i{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; font-style:normal; color:#e9edff; white-space:nowrap; overflow:hidden; }
+  .dk-tw{ border-radius:7px 0 0 7px; background:linear-gradient(90deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-bar .dk-am{ border-radius:0 7px 7px 0; background:linear-gradient(270deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-mo{ background:#4a5070; }
+  .dk-bar u{ top:auto; bottom:3px; height:4px; border-radius:2px; background:#b99cf5; } .dk-bar s{ top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:7px; }
+  .dk-e{ display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:12.5px; color:var(--slate); font-variant-numeric:tabular-nums; } .dk-ch{ margin-top:12px; } .dk-k{ margin-top:4px; font-size:12.5px; color:#b99cf5; } html[data-theme="light"] .dk-k{ color:#6b46c1; }
+  .dk-c{ position:relative; height:32px; margin:4px 0 12px; border-bottom:1px solid var(--line); } .dk-c i{ position:absolute; top:0; bottom:0; padding:0 1px; box-sizing:border-box; display:flex; align-items:flex-end; } .dk-c b{ flex:1; border-radius:2px 2px 0 0; background:#8f9bc4; }
+  .dk-r{ display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; color:var(--sand); } .dk-c + .dk-r{ border-top:0; padding-top:0; } .dk-r span{ flex:none; } .dk-r b{ font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } .dk-r small{ display:block; margin-top:2px; font-size:12.5px; font-weight:400; color:var(--slate); }
+  .dk-n{ padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; line-height:1.45; color:var(--slate); }
   .today-fold.moonfold > summary{ justify-content:flex-start; }
   .today-fold.moonfold > summary .sub{ flex-basis:100%; }
   .ag-head, .ag-row{ display:grid; grid-template-columns:54px minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:stretch; }
@@ -1038,7 +1049,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.8a</div>
+    <div class="test-ver">🧪 TEST · v2.8.9a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1090,7 +1101,7 @@ timesApply();
         <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div><div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div><div class="set-row nb"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div><div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div></div>
     </div>
     <div id="spNew" hidden><h2 tabindex="-1">What’s new in 2.8</h2>
-      <div class="sp-c sp-new"><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
+      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
       <div class="sp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener">Earlier versions on GitHub</a></div>
     </div>
     <div id="spAbout" hidden><h2 tabindex="-1">About this app</h2>
@@ -1144,6 +1155,7 @@ timesApply();
       <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again closer to the time.</p></details>
       <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>What is Dark sky tonight?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. Tap another day to see that night. It is separate from the score.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
       <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
     </div>
     <h4>Places and days</h4><div class="hp-c">
@@ -3389,7 +3401,7 @@ document.addEventListener("click", e => {
 });
 function uiFold(key, title, inner, cls){
   state.fold = state.fold || {};
-  return `<details class="plan-fold today-fold${cls ? " " + cls : ""}" data-fold="${key}"${state.fold[key] ? " open" : ""}><summary>${title}</summary><div class="fold-body">${inner}${(key === "sky" || key === "moon") ? FOLD_CLOSE : ""}</div></details>`;
+  return `<details class="plan-fold today-fold${cls ? " " + cls : ""}" data-fold="${key}"${state.fold[key] ? " open" : ""}><summary>${title}</summary><div class="fold-body">${inner}${(key === "sky" || key === "moon" || key === "dark") ? FOLD_CLOSE : ""}</div></details>`;
 }
 // 2.5.14b: redraw while keeping your place. The text in the top panel changes length from day to day, so a plain pixel scroll position (or even "the section I was in") can land on the wrong spot.
 // Take a reading line about a third of the way down the screen below the pinned bar and find the section sitting on it: the score, the description, the times list, the direction/wind/daylight tiles, or an open Sky breakdown / Moon section.
@@ -3816,7 +3828,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.8a (test)";
+const RATE_VER = "2.8.9a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3959,6 +3971,107 @@ function tzNoteHtml(){
 function rcTick(){
   if(document.hidden || !state.rcArgs || !document.getElementById("rcSlot")) return;
   rcSlot(...state.rcArgs, true);
+}
+// ---------- Dark sky tonight (2.8.9a): when it is fully dark, how much of that has no Moon, cloud by the hour, and the Milky Way core ----------
+// Worked out on the device from the Sun, the Moon and the forecast's cloud cover. Separate from the sunrise and sunset score.
+const DK_CORE = { ra: 17.7611, dec: -29.008, min: 10 };   // the bright middle of the Milky Way; "up" means at least 10 degrees high
+function dkUtc(iso, tz){   // a forecast time ("2026-12-27T17:09", the place's own clock) as a real instant
+  if(!planZoneOk(tz)) return new Date(iso).getTime();
+  const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(iso); if(!m) return NaN;
+  const g = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]), t = g - tzOffsetMs(tz, g);
+  return g - tzOffsetMs(tz, t);
+}
+function dkCore(t, obs){ return Astronomy.Horizon(new Date(t), obs, DK_CORE.ra, DK_CORE.dec, "normal"); }
+function dkSunAt(dir, from, obs, alt){ const r = Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, new Date(from), 1.1, alt); return r ? r.date.getTime() : null; }
+const dkBack = {};   // next time the core is up in the dark, by place and week (a search, so kept)
+function dkCoreBack(from, obs, lat, lon, tz){
+  const k = lat.toFixed(1) + "," + lon.toFixed(1) + "," + Math.floor(from / 6048e5); if(k in dkBack) return dkBack[k];
+  let out = "";
+  for(let i = 1; i <= 220; i += 3){
+    const a = dkSunAt(-1, from + i * 864e5, obs, -18), b = a && dkSunAt(1, a, obs, -18); if(!b) continue;
+    if(dkCore(b, obs).altitude < DK_CORE.min && dkCore(a, obs).altitude < DK_CORE.min) continue;
+    const o = planZoneOk(tz) ? { timeZone: tz } : {}, d = new Date(b), day = +d.toLocaleDateString("en-US", { ...o, day: "numeric" });
+    out = (day <= 10 ? "early " : day <= 20 ? "mid-" : "late ") + d.toLocaleDateString("en-US", { ...o, month: "long" }); break;
+  }
+  return dkBack[k] = out;
+}
+function darkNight(now){
+  const { daily, hourly, loc, tz, activeDay, mode } = state; if(!window.Astronomy || loc.lat == null) return null;
+  const obs = moonObserver(loc.lat, loc.lon), U = iso => dkUtc(iso, tz);
+  // A sunrise still to come goes with the night before it; anything else with the night after it.
+  const n = mode === "morning" && U(daily.sunrise[activeDay]) > now ? activeDay - 1 : activeDay;
+  if(!daily.sunrise[n + 1]) return null;
+  const up = U(daily.sunrise[n + 1]); let dn = n >= 0 ? U(daily.sunset[n]) : NaN;
+  if(n < 0){ const r = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, -1, new Date(up - 864e5), 1); dn = r ? r.date.getTime() : NaN; }
+  if(!(up > dn) || up - dn > 23 * 36e5) return null;   // no real night here (midnight sun or polar night)
+  const N = { dn, up, n, tz, tonight: n === 0 ? now >= U(daily.sunrise[0]) || n === activeDay : n < 0 };
+  const d0 = dkSunAt(-1, dn, obs, -18), d1 = d0 && d0 < up ? dkSunAt(1, d0, obs, -18) : null;
+  N.dark = d1 && d1 <= up ? [d0, d1] : null;
+  // the Moon's ups and downs through the night
+  const Mo = Astronomy.Body.Moon, ev = [];
+  [1, -1].forEach(dir => { const r = Astronomy.SearchRiseSet(Mo, obs, dir, new Date(dn), 1); if(r && r.date.getTime() < up) ev.push([r.date.getTime(), dir]); }); ev.sort((a, b) => a[0] - b[0]);
+  let on = ev.length ? ev[0][1] < 0 : moonHorizontal(new Date((dn + up) / 2), loc.lat, loc.lon).alt > MOON_UP_ALT, at = dn; N.moon = []; N.ev = ev;
+  ev.concat([[up, 0]]).forEach(([t]) => { if(on) N.moon.push([at, t]); at = t; on = !on; });
+  N.lit = moonPhaseInfo(new Date((dn + up) / 2)).illumPct;
+  if(N.dark){
+    let free = [N.dark.slice()];
+    N.moon.forEach(([a, b]) => { free = free.flatMap(([x, y]) => b <= x || a >= y ? [[x, y]] : [[x, a], [b, y]].filter(q => q[1] > q[0])); });
+    const top = free.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0]; N.best = top && top[1] - top[0] >= 20 * 6e4 ? top : null;
+    let a = null, b = null, hi = null;
+    for(let t = N.dark[0]; t <= N.dark[1]; t += 3e5){ const c = dkCore(t, obs); if(c.altitude >= DK_CORE.min){ if(a == null) a = t; b = t; if(!hi || c.altitude > hi.alt) hi = { t, alt: c.altitude, az: c.azimuth }; } }
+    if(a != null && b - a >= 15 * 6e4) N.core = { a, b, hi };
+  }
+  if(!N.core) N.coreNote = 90 - Math.abs(loc.lat - DK_CORE.dec) < DK_CORE.min ? "It stays too low at this place" : (b => b ? "Back in " + b : "")(dkCoreBack(up, obs, loc.lat, loc.lon, tz));
+  // cloud by the hour (all heights together)
+  N.cloud = []; const H = hourly;
+  H.time.forEach((iso, i) => {
+    let c = H.cloud_cover && H.cloud_cover[i]; if(c == null){ const l = [H.cloud_cover_low, H.cloud_cover_mid, H.cloud_cover_high].map(x => x && x[i]).filter(x => x != null); c = l.length ? Math.max(...l) : null; }
+    if(c == null) return; const t = U(iso); if(t > dn - 18e5 && t < up + 18e5) N.cloud.push({ t, c });
+  });
+  return N;
+}
+const dkWord = c => c <= 12 ? "Clear" : c <= 35 ? "Mostly clear" : c <= 65 ? "Partly cloudy" : c <= 87 ? "Mostly cloudy" : "Cloudy";
+function darkSkyHtml(){
+  let N; try{ N = darkNight(Date.now()); }catch(e){ return ""; }
+  if(!N) return "";
+  const T = t => fmtZ(new Date(t), N.tz), TM = t => { const h = localHM(new Date(t), N.tz); return h.h === 0 && h.m === 0 ? "midnight" : T(t); }, RG = (a, b) => tRange(T(a), T(b)), nw = x => `<span class="nw">${x}</span>`, P = t => Math.max(0, Math.min(100, (t - N.dn) / (N.up - N.dn) * 100)), box = (a, b) => `left:${P(a).toFixed(2)}%;width:${(P(b) - P(a)).toFixed(2)}%`;
+  const avg = (a, b) => { const l = N.cloud.filter(x => x.t >= a - 18e5 && x.t <= b + 18e5); return l.length ? l.reduce((q, x) => q + x.c, 0) / l.length : null; };
+  const span = N.best || N.dark || [N.dn, N.up], c = avg(...span), word = c == null ? "" : dkWord(c), bad = c != null && c > 65;
+  const full = N.lit >= 98 ? "Full Moon" : N.lit <= 2 ? "New Moon" : N.lit + "% lit";
+  // one plain line under the heading
+  let say = "";
+  if(c != null){
+    const hrs = N.cloud.filter(x => x.t >= span[0] - 18e5 && x.t <= span[1] + 18e5), runs = []; let r = null;
+    hrs.forEach(x => { if(x.c <= 30){ if(!r) runs.push(r = [x.t, x.t]); r[1] = x.t; } else r = null; });
+    const top = runs.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
+    if(hrs.every(x => x.c <= 30)) say = (hrs.every(x => x.c <= 15) ? "Clear" : "Mostly clear") + " sky expected the whole time.";
+    else if(top && top[1] - top[0] >= 72e5) say = "Clearest " + (top[0] <= span[0] ? "until about " + TM(top[1]) : top[1] >= span[1] ? "after about " + TM(top[0]) : "from about " + RG(top[0], top[1])) + ".";
+    else say = bad ? "Cloud will likely hide most of it." : "Some cloud, about " + Math.round(c / 5) * 5 + "% of the sky.";
+  }
+  const len = N.best ? (N.best[1] - N.best[0]) / 6e4 : 0, half = Math.round(len / 30) / 2, dur = len < 55 ? Math.round(len / 5) * 5 + " min" : "About " + (half % 1 ? Math.floor(half) + "\u00bd" : half) + (half === 1 ? " hour" : " hours");
+  const head = !N.dark ? "Never fully dark" : N.best ? dur + ", no Moon" : "Moon up while it is dark";
+  if(!N.dark) say = "The Sun stays just below the horizon, so some glow lasts all night."; else if(!N.best) say = (N.lit >= 40 ? "Its light (" + full + ") will hide the faint stars. " : "It is only " + N.lit + "% lit, so it won\u2019t wash out much. ") + say;
+  const sum = [N.dark ? (N.best ? "No Moon " + RG(...N.best) : "Moon up, " + full) : "Never fully dark"];
+  if(bad) sum.unshift(word); else if(word) sum.push(word);
+  if(N.core && N.best && !bad && Math.min(N.core.b, N.best[1]) - Math.max(N.core.a, N.best[0]) >= 18e5) sum.push("Milky Way up");   // up in the dark with no Moon
+  const seg = (a, b, cls, txt) => `<i class="${cls}" style="${box(a, b)}">${txt && P(b) - P(a) > (txt.length > 5 ? 30 : 15) ? txt : ""}</i>`;
+  let bar = "";
+  if(N.dark){
+    bar = seg(N.dn, N.dark[0], "dk-tw", "") + seg(N.dark[1], N.up, "dk-tw dk-am", "");
+    N.moon.forEach(([a, b]) => { const x = Math.max(a, N.dark[0]), y = Math.min(b, N.dark[1]); if(y > x) bar += seg(x, y, "dk-mo", "Moon is up"); });
+    if(N.best) bar += seg(...N.best, "", "Dark"); if(N.core) bar += `<u style="${box(N.core.a, N.core.b)}"></u>`; if(N.best) bar += `<s style="${box(...N.best)}"></s>`;
+    bar = `<div class="dk-bar" aria-hidden="true">${bar}</div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
+  }
+  const all = avg(N.dn, N.up), cl = N.cloud.length > 3 ? `<div class="dk-e dk-ch"><span>Cloud, hour by hour</span><span>${dkWord(all)}</span></div><div class="dk-c" aria-hidden="true">${N.cloud.map(x => { const a = Math.max(N.dn, x.t - 18e5), b = Math.min(N.up, x.t + 18e5); return b > a ? `<i style="${box(a, b)}"><b style="height:${Math.max(5, Math.round(x.c))}%"></b></i>` : ""; }).join("")}</div>` : "";
+  const mv = N.ev.length ? N.ev.map(([t, d], i) => (d > 0 ? (i ? "rises " : "Rises ") : (i ? "sets " : "Sets ")) + T(t)).join(", ") : N.moon.length ? "Up all night" : "Down all night";
+  const DIR = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], h = N.core && N.core.hi;
+  const row = (k, v, sm) => `<div class="dk-r"><span>${k}</span><b>${v}${sm ? `<small>${sm}</small>` : ""}</b></div>`;
+  const hid = N.core && N.best && (N.core.b <= N.best[0] || N.core.a >= N.best[1]) || (N.core && !N.best);
+  const body = `<div class="dk-h"><span>${head}</span>${N.best ? `<b>${nw(RG(...N.best))}</b>` : ""}</div><div class="dk-s">${say}</div>${bar}${cl}
+    ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}
+    <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them. Flying after dark? Check the night rules where you fly.</div>`;
+  const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
+  return uiFold("dark", `<span>\u{1F30C} Dark sky ${N.tonight ? "tonight" : day + " night"}</span> <span class="sub">${sum.map(nw).join(" \u00b7 ")}</span>`, body, "moonfold darkfold");
 }
 // 2.5.7b: the Moon card (lit percentage, "Right now" position) is redrawn when the app is reopened and once a minute, for today only.
 function moonTick(){
@@ -4260,6 +4373,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
       tlSum = ` · <span class="nw">Timelapse: ${why}</span>`; } }
   if(state.windPending) tlSum = ` · <span class="nw">Timelapse: checking wind…</span>`;
   html += uiFold("moon", `<span>🎞 Timelapse &amp; <span id="moonEmoji">${moon.emoji}</span> Moon</span> <span class="sub"><span id="moonPh">${moon.phaseName}</span> · <span class="nw" id="moonPct">${moon.illumPct}% lit</span>${tlSum}</span>`, `${timelapseCardHTML(timelapse)}<div id="moonSlot">${moonCardHTML(moon)}</div>${moonMoreHTML(moon)}`, "moonfold");
+  html += darkSkyHtml();   // 2.8.9a
 
   html += spotsFoldHtml();
   html += checklistBtnHtml(state.loc, "todayChk");

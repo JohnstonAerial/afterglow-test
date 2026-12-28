@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.9 (testing)**
+- **Dark sky tonight.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. Pick another day to see its night. Separate from the score; scoring unchanged.
+
 **2.8.8 (testing)**
 - **What’s new opens in the app,** from the menu and from the New bar.
 
