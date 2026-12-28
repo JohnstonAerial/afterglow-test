@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9c -->
+<!-- Afterglow v2.8.9d -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -423,6 +423,7 @@ timesApply();
   .dk-bar i{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; font-style:normal; color:#e9edff; white-space:nowrap; overflow:hidden; }
   .dk-tw{ border-radius:7px 0 0 7px; background:linear-gradient(90deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-bar .dk-am{ border-radius:0 7px 7px 0; background:linear-gradient(270deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-mo{ background:#4a5070; }
   .dk-bar u{ top:auto; bottom:3px; height:4px; border-radius:2px; background:#b99cf5; } .dk-bar s{ top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:7px; }
+  .dk-bar.on{ margin-top:32px; } .dk-bar em{ width:3px; margin-left:-1.5px; top:-7px; bottom:-5px; border-radius:2px; background:#fff; box-shadow:0 0 0 1.5px rgba(10,11,22,.75), 0 0 8px rgba(255,255,255,.55); } .dk-bar em[hidden]{ display:none; } .dk-bar em span{ position:absolute; left:50%; bottom:calc(100% + 2px); font-size:12px; font-weight:600; font-style:normal; line-height:1.2; color:var(--sand); }
   .dk-e{ display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:12.5px; color:var(--slate); font-variant-numeric:tabular-nums; } .dk-ch{ margin-top:12px; } .dk-k{ margin-top:4px; font-size:12.5px; color:#b99cf5; } html[data-theme="light"] .dk-k{ color:#6b46c1; }
   .dk-c{ position:relative; height:32px; margin:4px 0 12px; border-bottom:1px solid var(--line); } .dk-c i{ position:absolute; top:0; bottom:0; padding:0 1px; box-sizing:border-box; display:flex; align-items:flex-end; } .dk-c b{ flex:1; border-radius:2px 2px 0 0; background:#8f9bc4; }
   .dk-r{ display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; color:var(--sand); } .dk-c + .dk-r{ border-top:0; padding-top:0; } .dk-r span{ flex:none; } .dk-r b{ font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } .dk-r small{ display:block; margin-top:2px; font-size:12.5px; font-weight:400; color:var(--slate); }
@@ -1049,7 +1050,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9c</div>
+    <div class="test-ver">🧪 TEST · v2.8.9d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3828,7 +3829,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9c (test)";
+const RATE_VER = "2.8.9d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4030,6 +4031,14 @@ function darkNight(now){
   });
   return N;
 }
+// The bright line for the time right now, while this night is under way (2.8.9d)
+function dkTick(){
+  document.querySelectorAll(".dk-bar[data-dn]").forEach(b => {
+    const a = +b.dataset.dn, z = +b.dataset.up, x = (Date.now() - a) / (z - a), e = b.querySelector("em"), on = x >= 0 && x <= 1;
+    e.hidden = !on; b.classList.toggle("on", on); if(!on) return;
+    e.style.left = (x * 100).toFixed(2) + "%"; e.firstChild.style.transform = "translateX(" + (x < .05 ? -15 : x > .95 ? -85 : -50) + "%)";
+  });
+}
 const dkWord = c => c <= 12 ? "Clear" : c <= 35 ? "Mostly clear" : c <= 65 ? "Partly cloudy" : c <= 87 ? "Mostly cloudy" : "Cloudy";
 function darkSkyHtml(){
   let N; try{ N = darkNight(Date.now()); }catch(e){ return ""; }
@@ -4060,7 +4069,7 @@ function darkSkyHtml(){
     bar = seg(N.dn, N.dark[0], "dk-tw", "") + seg(N.dark[1], N.up, "dk-tw dk-am", "");
     N.moon.forEach(([a, b]) => { const x = Math.max(a, N.dark[0]), y = Math.min(b, N.dark[1]); if(y > x) bar += seg(x, y, "dk-mo", "Moon is up"); });
     if(N.best) bar += seg(...N.best, "", "Dark"); if(N.core) bar += `<u style="${box(N.core.a, N.core.b)}"></u>`; if(N.best) bar += `<s style="${box(...N.best)}"></s>`;
-    bar = `<div class="dk-bar" aria-hidden="true">${bar}</div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
+    bar = `<div class="dk-bar" data-dn="${N.dn}" data-up="${N.up}" aria-hidden="true">${bar}<em hidden><span>Now</span></em></div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
   }
   const all = avg(N.dn, N.up), cl = N.cloud.length > 3 ? `<div class="dk-e dk-ch"><span>Cloud, hour by hour</span><span>${dkWord(all)}</span></div><div class="dk-c" aria-hidden="true">${N.cloud.map(x => { const a = Math.max(N.dn, x.t - 18e5), b = Math.min(N.up, x.t + 18e5); return b > a ? `<i style="${box(a, b)}"><b style="height:${Math.max(5, Math.round(x.c))}%"></b></i>` : ""; }).join("")}</div>` : "";
   const mv = N.ev.length ? N.ev.map(([t, d], i) => (d > 0 ? (i ? "rises " : "Rises ") : (i ? "sets " : "Sets ")) + T(t)).join(", ") : N.moon.length ? "Up all night" : "Down all night";
@@ -4095,7 +4104,7 @@ function markNowRows(){
     rs.forEach(r => { if(t >= +r.dataset.ws && t < +r.dataset.we && getComputedStyle(r).display !== "none" && (!win || rank(r) > rank(win))) win = r; });
     rs.forEach(r => { if(r.classList.contains("now") !== (r === win)) r.classList.toggle("now", r === win); });
   });
-  document.querySelectorAll(".lt").forEach(ltTick);
+  document.querySelectorAll(".lt").forEach(ltTick); dkTick();
 }
 function ltTick(el){
   const d = el.dataset, n = k => +d[k], t = Date.now(), eve = d.m === "evening", hasB = d.b0 != null, M = 60000;
