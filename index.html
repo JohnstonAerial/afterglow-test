@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9d -->
+<!-- Afterglow v2.8.9e -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1050,7 +1050,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9d</div>
+    <div class="test-ver">🧪 TEST · v2.8.9e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3829,7 +3829,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9d (test)";
+const RATE_VER = "2.8.9e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -3996,11 +3996,12 @@ function dkCoreBack(from, obs, lat, lon, tz){
   }
   return dkBack[k] = out;
 }
-function darkNight(now){
+function darkNight(now, next){
   const { daily, hourly, loc, tz, activeDay, mode } = state; if(!window.Astronomy || loc.lat == null) return null;
   const obs = moonObserver(loc.lat, loc.lon), U = iso => dkUtc(iso, tz);
   // A sunrise still to come goes with the night before it; anything else with the night after it.
-  const n = mode === "morning" && U(daily.sunrise[activeDay]) > now ? activeDay - 1 : activeDay;
+  // 2.8.9e: once dawn begins, last night is over, so today's sunrise shows the coming night.
+  const n = !next && mode === "morning" && U(daily.sunrise[activeDay]) > now ? activeDay - 1 : activeDay;
   if(!daily.sunrise[n + 1]) return null;
   const up = U(daily.sunrise[n + 1]); let dn = n >= 0 ? U(daily.sunset[n]) : NaN;
   if(n < 0){ const r = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, -1, new Date(up - 864e5), 1); dn = r ? r.date.getTime() : NaN; }
@@ -4008,6 +4009,7 @@ function darkNight(now){
   const N = { dn, up, n, tz, tonight: n === 0 ? now >= U(daily.sunrise[0]) || n === activeDay : n < 0 };
   const d0 = dkSunAt(-1, dn, obs, -18), d1 = d0 && d0 < up ? dkSunAt(1, d0, obs, -18) : null;
   N.dark = d1 && d1 <= up ? [d0, d1] : null;
+  if(n < 0 && now > (N.dark ? N.dark[1] : up - 72e5)) return darkNight(now, true);
   // the Moon's ups and downs through the night
   const Mo = Astronomy.Body.Moon, ev = [];
   [1, -1].forEach(dir => { const r = Astronomy.SearchRiseSet(Mo, obs, dir, new Date(dn), 1); if(r && r.date.getTime() < up) ev.push([r.date.getTime(), dir]); }); ev.sort((a, b) => a[0] - b[0]);
@@ -4045,7 +4047,7 @@ function darkSkyHtml(){
   if(!N) return "";
   const T = t => fmtZ(new Date(t), N.tz), TM = t => { const h = localHM(new Date(t), N.tz); return h.h === 0 && h.m === 0 ? "midnight" : T(t); }, RG = (a, b) => tRange(T(a), T(b)), nw = x => `<span class="nw">${x}</span>`, P = t => Math.max(0, Math.min(100, (t - N.dn) / (N.up - N.dn) * 100)), box = (a, b) => `left:${P(a).toFixed(2)}%;width:${(P(b) - P(a)).toFixed(2)}%`;
   const avg = (a, b) => { const l = N.cloud.filter(x => x.t >= a - 18e5 && x.t <= b + 18e5); return l.length ? l.reduce((q, x) => q + x.c, 0) / l.length : null; };
-  const span = N.best || N.dark || [N.dn, N.up], c = avg(...span), word = c == null ? "" : dkWord(c), bad = c != null && c > 65;
+  const span = N.best || N.dark || [N.dn, N.up], over = N.best && N.tonight && Date.now() > N.best[1] && N.dark && Date.now() < N.dark[1], a0 = avg(...span), c = a0 == null && N.dark ? avg(Math.max(Date.now(), N.dark[0]), N.dark[1]) : a0, word = c == null ? "" : dkWord(c), bad = c != null && c > 65;
   const full = N.lit >= 98 ? "Full Moon" : N.lit <= 2 ? "New Moon" : N.lit + "% lit";
   // one plain line under the heading
   let say = "";
@@ -4057,6 +4059,7 @@ function darkSkyHtml(){
     else if(top && top[1] - top[0] >= 72e5) say = "Clearest " + (top[0] <= span[0] ? "until about " + TM(top[1]) : top[1] >= span[1] ? "after about " + TM(top[0]) : "from about " + RG(top[0], top[1])) + ".";
     else say = bad ? "Cloud will likely hide most of it." : "Some cloud, about " + Math.round(c / 5) * 5 + "% of the sky.";
   }
+  if(over) say = "That stretch is over, and the Moon is up now.";
   const len = N.best ? (N.best[1] - N.best[0]) / 6e4 : 0, half = Math.round(len / 30) / 2, dur = len < 55 ? Math.round(len / 5) * 5 + " min" : "About " + (half % 1 ? Math.floor(half) + "\u00bd" : half) + (half === 1 ? " hour" : " hours");
   const head = !N.dark ? "Never fully dark" : N.best ? dur + ", no Moon" : "Moon up while it is dark";
   if(!N.dark) say = "The Sun stays just below the horizon, so some glow lasts all night."; else if(!N.best) say = (N.lit >= 40 ? "Its light (" + full + ") will hide the faint stars. " : "It is only " + N.lit + "% lit, so it won\u2019t wash out much. ") + say;
@@ -4071,7 +4074,7 @@ function darkSkyHtml(){
     if(N.best) bar += seg(...N.best, "", "Dark"); if(N.core) bar += `<u style="${box(N.core.a, N.core.b)}"></u>`; if(N.best) bar += `<s style="${box(...N.best)}"></s>`;
     bar = `<div class="dk-bar" data-dn="${N.dn}" data-up="${N.up}" aria-hidden="true">${bar}<em hidden><span>Now</span></em></div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
   }
-  const all = avg(N.dn, N.up), cl = N.cloud.length > 3 ? `<div class="dk-e dk-ch"><span>Cloud, hour by hour</span><span>${dkWord(all)}</span></div><div class="dk-c" aria-hidden="true">${N.cloud.map(x => { const a = Math.max(N.dn, x.t - 18e5), b = Math.min(N.up, x.t + 18e5); return b > a ? `<i style="${box(a, b)}"><b style="height:${Math.max(5, Math.round(x.c))}%"></b></i>` : ""; }).join("")}</div>` : "";
+  const all = avg(N.dn, N.up), cl = N.cloud.length > 3 && N.cloud[0].t - N.dn < 54e5 ? `<div class="dk-e dk-ch"><span>Cloud, hour by hour</span><span>${dkWord(all)}</span></div><div class="dk-c" aria-hidden="true">${N.cloud.map(x => { const a = Math.max(N.dn, x.t - 18e5), b = Math.min(N.up, x.t + 18e5); return b > a ? `<i style="${box(a, b)}"><b style="height:${Math.max(5, Math.round(x.c))}%"></b></i>` : ""; }).join("")}</div>` : "";
   const mv = N.ev.length ? N.ev.map(([t, d], i) => (d > 0 ? (i ? "rises " : "Rises ") : (i ? "sets " : "Sets ")) + T(t)).join(", ") : N.moon.length ? "Up all night" : "Down all night";
   const DIR = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], h = N.core && N.core.hi;
   const row = (k, v, sm) => `<div class="dk-r"><span>${k}</span><b>${v}${sm ? `<small>${sm}</small>` : ""}</b></div>`;
