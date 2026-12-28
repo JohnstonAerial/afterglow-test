@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9e -->
+<!-- Afterglow v2.8.9f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -376,6 +376,7 @@ timesApply();
   html.bigt .lt-bar .lt-b{ font-size:0.66rem !important; letter-spacing:-.01em; } @media (max-width:340px){ .lt-b{ color:transparent; } }   /* rem: not enlarged again, so "Blue" stays clear of the gold outline */
   .lt-best{ position:absolute; top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:6px; box-shadow:0 0 0 1px rgba(10,11,22,.55); }
   .lt-tick{ position:absolute; top:-4px; bottom:0; width:2px; margin-left:-1px; background:#fff; }
+  .bw{ display:inline-block; }
   .lt-now{ position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; box-sizing:border-box; }
   .lt-ends{ display:flex; justify-content:space-between; margin-top:6px; font-size:12.5px; color: rgba(245,230,211,0.8); font-variant-numeric: tabular-nums; }
   .hero .time-list{ margin:0 0 4px; }
@@ -423,7 +424,7 @@ timesApply();
   .dk-bar i{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; font-style:normal; color:#e9edff; white-space:nowrap; overflow:hidden; }
   .dk-tw{ border-radius:7px 0 0 7px; background:linear-gradient(90deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-bar .dk-am{ border-radius:0 7px 7px 0; background:linear-gradient(270deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-mo{ background:#4a5070; }
   .dk-bar u{ top:auto; bottom:3px; height:4px; border-radius:2px; background:#b99cf5; } .dk-bar s{ top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:7px; }
-  .dk-bar.on{ margin-top:32px; } .dk-bar em{ width:3px; margin-left:-1.5px; top:-7px; bottom:-5px; border-radius:2px; background:#fff; box-shadow:0 0 0 1.5px rgba(10,11,22,.75), 0 0 8px rgba(255,255,255,.55); } .dk-bar em[hidden]{ display:none; } .dk-bar em span{ position:absolute; left:50%; bottom:calc(100% + 2px); font-size:12px; font-weight:600; font-style:normal; line-height:1.2; color:var(--sand); }
+  .dk-bar.on{ margin-top:32px; } .dk-bar .dk-now{ top:50%; bottom:auto; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; } .dk-bar em[hidden]{ display:none; } .dk-bar em span{ position:absolute; left:50%; bottom:calc(100% + 11px); font-size:12px; font-weight:600; font-style:normal; line-height:1.2; color:var(--sand); }
   .dk-e{ display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:12.5px; color:var(--slate); font-variant-numeric:tabular-nums; } .dk-ch{ margin-top:12px; } .dk-k{ margin-top:4px; font-size:12.5px; color:#b99cf5; } html[data-theme="light"] .dk-k{ color:#6b46c1; }
   .dk-c{ position:relative; height:32px; margin:4px 0 12px; border-bottom:1px solid var(--line); } .dk-c i{ position:absolute; top:0; bottom:0; padding:0 1px; box-sizing:border-box; display:flex; align-items:flex-end; } .dk-c b{ flex:1; border-radius:2px 2px 0 0; background:#8f9bc4; }
   .dk-r{ display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; color:var(--sand); } .dk-c + .dk-r{ border-top:0; padding-top:0; } .dk-r span{ flex:none; } .dk-r b{ font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } .dk-r small{ display:block; margin-top:2px; font-size:12.5px; font-weight:400; color:var(--slate); }
@@ -1050,7 +1051,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9e</div>
+    <div class="test-ver">🧪 TEST · v2.8.9f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3829,7 +3830,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9e (test)";
+const RATE_VER = "2.8.9f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4033,12 +4034,27 @@ function darkNight(now, next){
   });
   return N;
 }
-// The bright line for the time right now, while this night is under way (2.8.9d)
+// 2.8.9f: words on a time bar slide out of the way of the white dot (now) and the sunrise or sunset line. No room left: the word goes until there is.
+function barWords(bar){
+  const w = bar.getBoundingClientRect().width; if(!w) return;
+  const no = [...bar.querySelectorAll(".lt-now:not([hidden]), .dk-now:not([hidden]), .lt-tick, .lt-best")].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => [r.left - 4, r.right + 4]);
+  bar.querySelectorAll(".bw").forEach(b => {
+    b.style.transform = ""; b.style.visibility = "";
+    const r = b.getBoundingClientRect(), g = b.parentNode.getBoundingClientRect(), wd = r.width; if(!wd) return;
+    let free = [[g.left + Math.min(4, Math.max(0, r.left - g.left)), g.right - Math.min(4, Math.max(0, g.right - r.right))]];
+    no.forEach(([x, y]) => { free = free.flatMap(([m, n]) => y <= m || x >= n ? [[m, n]] : [[m, x], [y, n]]); });
+    const to = free.filter(([m, n]) => n - m >= wd - .5).map(([m, n]) => Math.max(m, Math.min(n - wd, r.left)) - r.left).sort((m, n) => Math.abs(m) - Math.abs(n))[0];
+    if(to == null) b.style.visibility = "hidden"; else if(Math.abs(to) > .5) b.style.transform = "translateX(" + to.toFixed(1) + "px)";
+  });
+}
+const barsNow = () => document.querySelectorAll(".lt-bar, .dk-bar").forEach(barWords);
+addEventListener("resize", barsNow); document.addEventListener("toggle", barsNow, true); if(document.fonts && document.fonts.ready) document.fonts.ready.then(barsNow);
+// The white dot for the time right now, while this night is under way (2.8.9d a line, 2.8.9f the same dot as the light bar)
 function dkTick(){
   document.querySelectorAll(".dk-bar[data-dn]").forEach(b => {
     const a = +b.dataset.dn, z = +b.dataset.up, x = (Date.now() - a) / (z - a), e = b.querySelector("em"), on = x >= 0 && x <= 1;
-    e.hidden = !on; b.classList.toggle("on", on); if(!on) return;
-    e.style.left = (x * 100).toFixed(2) + "%"; e.firstChild.style.transform = "translateX(" + (x < .05 ? -15 : x > .95 ? -85 : -50) + "%)";
+    e.hidden = !on; b.classList.toggle("on", on); if(!on) return barWords(b);
+    e.style.left = (x * 100).toFixed(2) + "%"; e.firstChild.style.transform = "translateX(" + (x < .05 ? -15 : x > .95 ? -85 : -50) + "%)"; barWords(b);
   });
 }
 const dkWord = c => c <= 12 ? "Clear" : c <= 35 ? "Mostly clear" : c <= 65 ? "Partly cloudy" : c <= 87 ? "Mostly cloudy" : "Cloudy";
@@ -4066,13 +4082,13 @@ function darkSkyHtml(){
   const sum = [N.dark ? (N.best ? "No Moon " + RG(...N.best) : "Moon up, " + full) : "Never fully dark"];
   if(bad) sum.unshift(word); else if(word) sum.push(word);
   if(N.core && N.best && !bad && Math.min(N.core.b, N.best[1]) - Math.max(N.core.a, N.best[0]) >= 18e5) sum.push("Milky Way up");   // up in the dark with no Moon
-  const seg = (a, b, cls, txt) => `<i class="${cls}" style="${box(a, b)}">${txt && P(b) - P(a) > (txt.length > 5 ? 30 : 15) ? txt : ""}</i>`;
+  const seg = (a, b, cls, txt) => `<i class="${cls}" style="${box(a, b)}">${txt && P(b) - P(a) > (txt.length > 5 ? 30 : 15) ? `<span class="bw">${txt}</span>` : ""}</i>`;
   let bar = "";
   if(N.dark){
     bar = seg(N.dn, N.dark[0], "dk-tw", "") + seg(N.dark[1], N.up, "dk-tw dk-am", "");
     N.moon.forEach(([a, b]) => { const x = Math.max(a, N.dark[0]), y = Math.min(b, N.dark[1]); if(y > x) bar += seg(x, y, "dk-mo", "Moon is up"); });
     if(N.best) bar += seg(...N.best, "", "Dark"); if(N.core) bar += `<u style="${box(N.core.a, N.core.b)}"></u>`; if(N.best) bar += `<s style="${box(...N.best)}"></s>`;
-    bar = `<div class="dk-bar" data-dn="${N.dn}" data-up="${N.up}" aria-hidden="true">${bar}<em hidden><span>Now</span></em></div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
+    bar = `<div class="dk-bar" data-dn="${N.dn}" data-up="${N.up}" aria-hidden="true">${bar}<em class="dk-now" hidden><span>Now</span></em></div><div class="dk-e"><span>Sunset ${T(N.dn)}</span><span>Sunrise ${T(N.up)}</span></div>${N.core ? '<div class="dk-k">Purple: Milky Way core is up</div>' : ""}`;
   }
   const all = avg(N.dn, N.up), cl = N.cloud.length > 3 && N.cloud[0].t - N.dn < 54e5 ? `<div class="dk-e dk-ch"><span>Cloud, hour by hour</span><span>${dkWord(all)}</span></div><div class="dk-c" aria-hidden="true">${N.cloud.map(x => { const a = Math.max(N.dn, x.t - 18e5), b = Math.min(N.up, x.t + 18e5); return b > a ? `<i style="${box(a, b)}"><b style="height:${Math.max(5, Math.round(x.c))}%"></b></i>` : ""; }).join("")}</div>` : "";
   const mv = N.ev.length ? N.ev.map(([t, d], i) => (d > 0 ? (i ? "rises " : "Rises ") : (i ? "sets " : "Sets ")) + T(t)).join(", ") : N.moon.length ? "Up all night" : "Down all night";
@@ -4130,6 +4146,7 @@ function ltTick(el){
   const head = el.querySelector(".lt-head"), dot = el.querySelector(".lt-now");
   if(head.dataset.h !== html){ head.dataset.h = html; head.innerHTML = html; head.classList.toggle("on", gold); }
   if(dot.hidden === on) dot.hidden = !on;
+  setTimeout(() => barWords(el.querySelector(".lt-bar")), 0);
   if(on){ const l = ((t - n("t0")) / (n("t1") - n("t0")) * 100).toFixed(1) + "%"; if(dot.style.left !== l) dot.style.left = l; }
 }
 // 2.8.0a: "Why" and "All times" on the main card; the choice is kept while the page is open.
@@ -4310,7 +4327,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         let line = "";
         if(hasLine){
           const x = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100)), pc = v => v.toFixed(2) + "%", cx = x(cut), evn = evening ? "Sunset" : "Sunrise", ex = x(ev);
-          const seg = (cls, a, b, txt, st) => `<span class="lt-seg ${cls}" style="left:${pc(a)};width:calc(${pc(b - a)} - 1px);${st || ""}">${txt}</span>`;
+          const seg = (cls, a, b, txt, st) => `<span class="lt-seg ${cls}" style="left:${pc(a)};width:calc(${pc(b - a)} - 1px);${st || ""}">${txt ? `<span class="bw">${txt}</span>` : ""}</span>`;
           const G = evening ? [0, cx] : [cx, 100], B = evening ? [cx, 100] : [0, cx], blueTxt = B[1] - B[0] >= 13 ? "Blue" : "";
           const say = `${evening ? "" : "First light " + fmt(blueStart) + ". Blue hour to " + fmt(blueEnd) + ". "}Golden hour ${tRange(fmt(goldenStart), fmt(goldenEnd))}. ${evn} ${fmtTime(eventIso)}. ${best ? "Best light " + tRange(fmt(new Date(best[0])), fmt(new Date(best[1]))) + ". " : ""}${evening ? "Blue hour to last light at " + fmt(blueEnd) + ". " : ""}Show all times`;
           line = `<div class="lt" data-anchor="times" data-m="${mode}" data-t0="${t0 + off}" data-t1="${t1 + off}" data-cut="${cut + off}" data-ev="${ev + off}"${best ? ` data-b0="${best[0] + off}" data-b1="${best[1] + off}"` : ""} data-rest="${best ? "Best light|" + tRange(fmt(new Date(best[0])), fmt(new Date(best[1]))) : "Scored for|" + fmt(new Date(ev + (evening ? 1 : -1) * PEAK_OFFSET_MIN*min))}" data-end="${fmt(new Date(t1))}">
