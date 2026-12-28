@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9b -->
+<!-- Afterglow v2.8.9c -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1049,7 +1049,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9b</div>
+    <div class="test-ver">🧪 TEST · v2.8.9c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3828,7 +3828,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9b (test)";
+const RATE_VER = "2.8.9c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4069,7 +4069,7 @@ function darkSkyHtml(){
   const hid = N.core && N.best && (N.core.b <= N.best[0] || N.core.a >= N.best[1]) || (N.core && !N.best);
   const body = `<div class="dk-h"><span>${head}</span>${N.best ? `<b>${nw(RG(...N.best))}</b>` : ""}</div><div class="dk-s">${say}</div>${bar}${cl}
     ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}
-    <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them. Flying after dark? Check the night rules where you fly.</div>`;
+    <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them.</div>`;
   const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
   return uiFold("dark", `<span>\u{1F30C} Dark sky ${N.tonight ? "tonight" : day + " night"}</span> <span class="sub">${sum.map(nw).join(" \u00b7 ")}</span>`, body, "moonfold darkfold");
 }
