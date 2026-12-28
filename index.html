@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.6e -->
+<!-- Afterglow v2.8.6f -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -866,7 +866,7 @@ timesApply();
   html.sp-on #app{ height:0; overflow:hidden; visibility:hidden; }   /* kept at its width, so the map is as it was on Back */
   html.sp-on .newbar, html.sp-on .bk-banner, html.sp-on #placePanel, html.sp-on footer, html.sp-on #fabAll, html.sp-on #fabMore, html.sp-on #fabOth{ display:none !important; }
   #setPage{ max-width:620px; margin:0 auto; padding:2px 0 40px; } .sp-back{ display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 14px 0 0; border:0; background:none; color:var(--gold); font:inherit; font-size:16px; cursor:pointer; } .sp-back span{ font-size:24px; line-height:1; margin-top:-4px; }
-  #setPage h2{ margin:4px 0 4px; font-family:inherit; font-size:25px; font-weight:700; color:var(--sand); outline:none; } #setPage h3{ margin:18px 4px 8px; font-size:14px; font-weight:600; color:var(--slate); scroll-margin-top:20px; }
+  #setPage h2{ margin:4px 0 4px; font-family:inherit; font-size:25px; font-weight:700; color:var(--sand); outline:none; } #setPage h3{ margin:18px 4px 8px; font-size:14px; font-weight:600; color:var(--slate); scroll-margin-top:20px; } #spAbout details{ scroll-margin-top:12px; } #setPage .hp-c{ padding:0 16px; border-radius:16px; background:var(--panel); }
   .sp-c{ padding:2px 16px; border:1px solid var(--line); border-radius:16px; background:var(--panel); } .sp-c + .sp-c{ margin-top:14px; } .sp-c .set-row{ min-height:58px; padding:8px 0; } .sp-c .set-row:last-child, .sp-c .set-row.nb{ border-bottom:0; } .sp-c .set-seg{ flex:none; } .sp-c .set-seg button{ min-height:38px; }
   .sp-c .set-cap{ margin:-4px 0 0; padding:0 0 14px; font-size:13px; line-height:1.45; } .sp-c .set-cap + .set-row{ border-top:1px solid var(--line); }
   .sp-ab{ margin-top:14px; padding:16px; } .sp-ab p{ margin:12px 0 0; font-size:15px; line-height:1.5; color:var(--slate); } .sp-top{ display:flex; align-items:center; gap:14px; color:var(--sand); font-size:18px; } .sp-top svg{ width:46px; height:46px; flex:none; } .sp-top span{ display:block; font-size:14px; color:var(--slate); }
@@ -1038,7 +1038,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.6e</div>
+    <div class="test-ver">🧪 TEST · v2.8.6f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1093,7 +1093,20 @@ timesApply();
       <div class="sp-c sp-ab"><div class="sp-top"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="abClip2"><rect width="100" height="68"/></clipPath></defs><rect x="3" y="3" width="94" height="94" rx="20" fill="#1B1F3B" stroke="#8b93b5" stroke-width="5"/><circle cx="50" cy="80" r="28" fill="#F2B84B" clip-path="url(#abClip2)"/><circle cx="32" cy="32" r="13" fill="#F5E6D3"/><circle cx="38" cy="28" r="13" fill="#1B1F3B"/></svg><div><b>Afterglow</b><span id="spVer"></span></div></div>
         <p>A sunrise and sunset forecast and planning app for photographers and drone pilots. Made by Johnston Aerial. Free to use, no account, and open source.</p>
         <p>Forecasts are a guide, so check the sky yourself. Weather comes from Open-Meteo, and Moon times from Astronomy Engine.</p></div>
-      <div class="sp-c hp-l"><a id="spRead" href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener">How the score works, and privacy</a><a id="spChk" href="https://checklist.johnstonaerial.com/" target="_blank" rel="noopener">Drone Preflight Checklist, also free</a></div>
+      <h3>Good to know</h3>
+      <div class="hp-c">
+        <details id="spScore"><summary>How the score works</summary>
+          <p>The score runs from 0 to 100. It says how much color the sky is likely to have, not whether the weather is nice.</p>
+          <ul><li><b>High cloud</b> helps most, because it catches the color. About 30 to 60% is the best range.</li><li><b>Mid and low cloud</b> mostly get in the way.</li><li><b>Toward the Sun:</b> the app also checks the cloud about 110 miles away, where the low Sun shines in from. It can be clear above you and still be blocked out there.</li><li><b>The last 3 hours:</b> on Today, airport reports and a satellite picture start to move the score as the time gets closer.</li></ul>
+          <p>For one sunrise or sunset, open <b>Sky breakdown</b> on <b>Today</b>, then <b>How this is scored</b>.</p>
+          <button type="button" class="hp-go" id="spTiers">See the five words ›</button></details>
+        <details id="spPriv"><summary>Privacy</summary>
+          <p>There is no account and there are no ads.</p>
+          <ul><li><b>Stays on your device:</b> your saved spots, plans, things in the way and settings.</li><li><b>Forecast:</b> your location goes to the weather services to get the forecast.</li><li><b>Search:</b> the words or ZIP code you type go to a place search service.</li><li><b>Map:</b> the map service sees roughly which area you are looking at.</li><li><b>Reality check:</b> a few points toward the Sun, rounded to about 1 km, are used to find airport reports. They are not stored.</li><li><b>Rating the sky:</b> nothing goes until you tap <b>Send my rating</b>. Then your rating, your note, what the app showed and your place, rounded to about 1 km, are stored. No name is sent.</li><li><b>Alerts:</b> if you turn them on, your location, your choices and your phone’s alert address are stored so alerts can be sent. They are removed when you turn alerts off.</li><li><b>Camera:</b> the picture stays on your screen. It is never saved or sent.</li><li><b>Visits:</b> the public website counts visits, with rough details like country and type of device. No cookies and no personal information.</li></ul>
+          </details>
+      </div>
+      <h3>More</h3>
+      <div class="sp-c hp-l"><a id="spChk" href="https://checklist.johnstonaerial.com/" target="_blank" rel="noopener">Drone Preflight Checklist, also free</a><a id="spSrc" href="https://github.com/JohnstonAerial/afterglow-test" target="_blank" rel="noopener">Source code on GitHub</a></div>
     </div>
   </div>
   <div id="app"><div class="loading">Reading the sky…</div></div>
@@ -1103,7 +1116,7 @@ timesApply();
     <p>Forecasts are a guide, so check the sky yourself.<br><span class="nw">Forecasts via Open&#8209;Meteo</span><br><span class="nw">Moon times by Astronomy Engine</span></p>
     <div class="foot-links">
     <a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" id="helpFoot">How to use Afterglow</a>
-    <a href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener">About, scoring &amp; privacy</a>
+    <a href="#" id="aboutFoot">About, scoring &amp; privacy</a>
     <span class="foot-also">Also from Johnston Aerial:</span><a href="https://checklist.johnstonaerial.com/" id="footChk" target="_blank" rel="noopener" data-reuse="checklist_tab">Free Drone Preflight Checklist</a>
     </div>
     <p><a href="https://buymeacoffee.com/JohnstonAerial" target="_blank" rel="noopener" style="white-space:nowrap">Buy me a <span style="white-space:nowrap">coffee<svg class="cup" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="vertical-align:-2px;margin-left:4px"><path d="M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#f3e3c8"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#f3e3c8" stroke-width="1.8"/><path d="M3 9h14v2.2H3z" fill="#7a4a2b"/><path d="M7 2.5c-1 1.2 1 2.2 0 3.4M11 2.5c-1 1.2 1 2.2 0 3.4M15 2.5c-1 1.2 1 2.2 0 3.4" fill="none" stroke="#a2abc1" stroke-width="1.2" stroke-linecap="round"/></svg></span></a> if you enjoy using Afterglow.</p>
@@ -1146,9 +1159,9 @@ timesApply();
       <details><summary>Why am I not getting alerts?</summary><p>Check four things. Afterglow was opened from its icon when you turned them on. You tapped <b>Save</b>. Your phone’s own settings allow notifications from Afterglow. And <b>Only if the forecast is</b> is not set so high that most days do not count. If you moved to a new place, open the bell and tap <b>Save</b> again.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
       <details><summary>Does it work with no signal?</summary><p>Partly. The app opens, and Sun and Moon directions are worked out on your device. The forecast, the map and place search need a signal. Without one, <b>Today</b> shows the last forecast and says it is old.</p></details>
       <details><summary>How do I change the units, text size or colors?</summary><p>Tap the three dots at the top right, then <b>Settings</b>. You can pick miles or kilometers, larger text, light or dark, and which times show on <b>Today</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
-      <details><summary>Does the app keep my information?</summary><p>There is no account and there are no ads. Your plans, spots and settings stay on your device. To get the forecast, the app sends the location to the weather service. If you turn on alerts, your place and choices are stored so they can be sent, and removed when you turn them off. The public website counts visits, without cookies or personal information.</p></details>
+      <details><summary>Does the app keep my information?</summary><p>There is no account and there are no ads. Your plans, spots and settings stay on your device. To get the forecast, the app sends the location to the weather service. If you turn on alerts, your place and choices are stored so they can be sent, and removed when you turn them off. The public website counts visits, without cookies or personal information.</p><button type="button" class="hp-go" data-to="privacy">Read the privacy details ›</button></details>
     </div>
-    <h4>More</h4><div class="hp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" target="_blank" rel="noopener">Full guide on GitHub</a><a href="https://github.com/JohnstonAerial/afterglow-test#readme" target="_blank" rel="noopener">About, scoring &amp; privacy</a></div>
+    <h4>More</h4><div class="hp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test/blob/main/HOW-TO.md" target="_blank" rel="noopener">Full guide on GitHub</a></div>
     <div class="modal-actions"><button id="closeHelpModal">Close</button></div>
   </div>
 </div>
@@ -3797,7 +3810,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.6e (test)";
+const RATE_VER = "2.8.6f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7655,6 +7668,7 @@ function applyBigText(on){
     else if(to === "alerts") g("notifBtn").click();
     else if(to === "scores"){ const r = document.querySelector(".score-row[data-score]"); openScoreSheet(r ? Number(r.dataset.score) : null); }
     else if(to === "settings") leave(() => window.agSettings());
+    else if(to === "privacy") leave(() => window.agAbout("spPriv"));
     else if(to === "places") leave(() => { window.scrollTo(0, 0); if(!placesOpen()) openPlaces(); });
     else leave(() => tab(to, b.dataset.foldTo));
   });
@@ -7692,13 +7706,17 @@ function applyBigText(on){
   const close = back => { if(panel.hidden) return; panel.hidden = true; root.classList.remove("sp-on"); if(back) window.scrollTo(0, y0); };
   window.agSettings = (part) => show("set", part); window.agSettingsClose = () => close(false);
   document.getElementById("settingsLink").addEventListener("click", () => show("set"));
-  document.getElementById("aboutLink").addEventListener("click", () => show("about"));
+  document.getElementById("aboutLink").addEventListener("click", () => window.agAbout());
   panel.querySelector(".sp-back").addEventListener("click", () => { close(true); btn.focus({ preventScroll: true }); });
   document.addEventListener("click", e => { if(!panel.hidden && e.target.closest && e.target.closest(".view-tab, #locBtn")){ close(false); window.scrollTo(0, 0); } }, true);
   document.getElementById("spVer").textContent = "Version " + RATE_VER;
   // 2.8.6e: the feedback email starts with the version, and the device at the bottom, like the checklist app's
   document.getElementById("feedLink").href = "mailto:info@JohnstonAerial.com?subject=" + encodeURIComponent("Afterglow feedback " + RATE_VER) + "&body=" + encodeURIComponent("What works, what is missing, or what is confusing:\n\n\n\n---\nApp version: " + RATE_VER + "\nDevice and browser: " + navigator.userAgent);
-  const rd = (document.getElementById("whatsNewLink").getAttribute("href") || "").replace(/#.*$/, ""); if(rd) document.getElementById("spRead").href = rd + "#readme"; document.getElementById("spChk").href = CHECKLIST_BASE;
+  // 2.8.6f: how the score works, and privacy, are read here instead of far down a page on GitHub
+  window.agAbout = part => { panel.querySelectorAll("#spAbout details").forEach(d => { d.open = d.id === part; }); show("about", part); };
+  document.getElementById("spTiers").addEventListener("click", () => openScoreSheet(null));
+  document.getElementById("aboutFoot").addEventListener("click", e => { e.preventDefault(); window.agAbout(); });
+  document.getElementById("spChk").href = CHECKLIST_BASE;
   panel.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => { if(agUnits() !== b.dataset.unit) press(document.getElementById("unitBtn")); sync(); }));
   panel.querySelectorAll("[data-bigtext]").forEach(b => b.addEventListener("click", () => { const big = document.getElementById("textBtn").getAttribute("aria-pressed") === "true"; if(big !== (b.dataset.bigtext === "1")) press(document.getElementById("textBtn")); sync(); }));
   panel.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => { try{ if(b.dataset.rate === "hide") localStorage.setItem(RATE_OFF_KEY, "1"); else localStorage.removeItem(RATE_OFF_KEY); }catch(e){} try{ rateSlot(); }catch(e){} sync(); }));
