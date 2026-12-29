@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9o -->
+<!-- Afterglow v2.8.9p -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -825,6 +825,11 @@ timesApply();
   .day-dock{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1100; margin: 0 -20px 14px; padding: 8px 20px 9px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
   .day-dock .dd-top{ display:flex; align-items:center; gap:8px; }
   .day-dock .dd-date{ flex:1; min-width:0; text-align:center; background:none; border:0; color: var(--sand); font:inherit; font-size:16px; font-weight:600; padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; }
+  /* 2.8.9p: the place under the date, so it stays in view while scrolling. Tapping it opens the place list. */
+  .day-dock .dd-mid{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; }
+  .day-dock .dd-mid .dd-date{ flex:none; padding:1px 4px 0; line-height:1.25; }
+  .day-dock .dd-place{ display:flex; justify-content:center; align-items:center; gap:4px; min-width:0; min-height:22px; padding:1px 4px 2px; background:none; border:0; font:inherit; font-size:13px; font-weight:500; color:var(--gold); cursor:pointer; }
+  .day-dock .dd-place #barPlaceName{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .day-dock .dd-date .wd-l{ display:none; }
   @media (min-width: 600px){ .day-dock .dd-date .wd-s{ display:none; } .day-dock .dd-date .wd-l{ display:inline; } }
   .day-dock .dd-date.home{ cursor:pointer; }
@@ -1065,7 +1070,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9o</div>
+    <div class="test-ver">🧪 TEST · v2.8.9p</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1117,7 +1122,7 @@ timesApply();
         <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div><div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div><div class="set-row nb"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div><div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div></div>
     </div>
     <div id="spNew" hidden><h2 tabindex="-1">What’s new in 2.8</h2>
-      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look. It shows the night that starts on the day you pick, so Sunrise and Sunset don’t change it.</p></div><div><b>New plan</b><p>On Plan, New plan above the map clears the last one and walks you through two taps: where you will stand, then what you want to shoot. It asks first if the plan on screen is not saved.</p></div><div><b>Restore can match your backup</b><p>If this device has plans or spots that are not in the backup, restoring now asks whether to keep them or remove them.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
+      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look. It shows the night that starts on the day you pick, so Sunrise and Sunset don’t change it.</p></div><div><b>Your place stays in view</b><p>The bar with the date now names the place under it. Tap the name to change places.</p></div><div><b>New plan</b><p>On Plan, New plan above the map clears the last one and walks you through two taps: where you will stand, then what you want to shoot. It asks first if the plan on screen is not saved.</p></div><div><b>Restore can match your backup</b><p>If this device has plans or spots that are not in the backup, restoring now asks whether to keep them or remove them.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
       <div class="sp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener">Earlier versions on GitHub</a></div>
     </div>
     <div id="spAbout" hidden><h2 tabindex="-1">About this app</h2>
@@ -3544,6 +3549,7 @@ function syncLocLabel(){
   const onPlan = state.view === "plan" && state.plan && state.plan.loc;
   const fc = $("footChk");
   if(fc) fc.href = checklistLink(null);
+  const bp = $("barPlaceName"); if(bp){ const n = (state.loc && state.loc.name) || "Choose location"; bp.textContent = n; $("barPlace").setAttribute("aria-label", "Change location, now " + n); }
   if(onPlan){ ln.textContent = ""; const sm = document.createElement("small"); sm.className = "loc-from"; sm.textContent = "Planning from"; ln.appendChild(sm); ln.appendChild(document.createTextNode(state.plan.loc.name)); }
   else ln.textContent = (state.loc && state.loc.name) || "Choose location";
   if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"), op = placesOpen(); if(c) c.textContent = op ? "Close ▴" : "Change or save ▾"; lb.setAttribute("aria-expanded", String(!!op)); if(op) lb.setAttribute("aria-label", "Close the place list"); }
@@ -3845,7 +3851,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9o (test)";
+const RATE_VER = "2.8.9p (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4307,7 +4313,7 @@ function renderToday(app, tabsHtml){
     const lastDay = Math.min(9, daily.time.length - 1);
     const nx = pickInitialView(daily, state.loc.lat, state.loc.lon, state.tz), away = nx.activeDay !== activeDay || nx.mode !== mode;
     const nxLbl = `Go to the next ${nx.mode === "evening" ? "sunset" : "sunrise"}`;
-    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><button class="dd-date${away ? " home" : ""}" id="barDate">${dLbl}</button>${away ? `<button class="dd-now" id="barNow" aria-label="${nxLbl}" title="${nxLbl}">Now</button>` : ""}<button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
+    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><div class="dd-mid"><button class="dd-date${away ? " home" : ""}" id="barDate">${dLbl}</button><button class="dd-place" id="barPlace"><span aria-hidden="true">📍</span><span id="barPlaceName"></span></button></div>${away ? `<button class="dd-now" id="barNow" aria-label="${nxLbl}" title="${nxLbl}">Now</button>` : ""}<button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
     <div class="toggle-row">
       <button class="toggle-btn ${mode==='morning'?'active':''}" data-mode="morning">Sunrise</button>
       <button class="toggle-btn ${mode==='evening'?'active':''}" data-mode="evening">Sunset</button>
@@ -4468,6 +4474,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   };
   [["barPrev", -1], ["barNext", 1]].forEach(([id, d]) => { const b = $(id); if(b) b.addEventListener("click", () => stepDay(d)); });
   ["barDate", "barNow"].forEach(id => { const b = $(id); if(b) b.addEventListener("click", goHome); });
+  { const b = $("barPlace"); if(b) b.addEventListener("click", () => { window.scrollTo(0, 0); if(!placesOpen()) openPlaces(); }); }
   bindFolds();
   const staleBtn = $("staleRetry");
   if(staleBtn) staleBtn.addEventListener("click", () => boot(state.loc, true));
