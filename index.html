@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9l -->
+<!-- Afterglow v2.8.9m -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -424,8 +424,8 @@ timesApply();
   .dk-bar i{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; font-style:normal; color:#e9edff; white-space:nowrap; overflow:hidden; }
   .dk-tw{ border-radius:7px 0 0 7px; background:linear-gradient(90deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-bar .dk-am{ border-radius:0 7px 7px 0; background:linear-gradient(270deg,#d08a45,#5672c4 38%,#0a0d22); } .dk-mo{ background:#4a5070; }
   .dk-bar u{ top:auto; bottom:3px; height:4px; border-radius:2px; background:#b99cf5; } .dk-bar s{ top:-3px; bottom:-3px; border:2px solid var(--gold); border-radius:7px; }
-  .dk-bar.on{ margin-top:32px; } .dk-bar .dk-now{ top:50%; bottom:auto; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; } .dk-bar .dk-now.moon{ width:12px; height:12px; margin:-6px 0 0 -6px; border:0; box-shadow:0 0 6px 2px rgba(255,255,255,.9), 0 0 16px 6px rgba(200,214,255,.6); }
-  .dk-bar .dk-now.line{ top:-3px; bottom:-3px; width:5px; height:auto; margin:0 0 0 -2.5px; border-radius:3px; border:0; box-shadow:0 0 0 1px #14172c; } .dk-bar em[hidden]{ display:none; } .dk-bar em span{ position:absolute; left:50%; bottom:calc(100% + 11px); font-size:12px; font-weight:600; font-style:normal; line-height:1.2; color:var(--sand); }
+  .dk-bar.on{ margin-top:27px; } .dk-bar .dk-now{ top:50%; bottom:auto; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #14172c; } .dk-bar .dk-now.moon{ width:12px; height:12px; margin:-6px 0 0 -6px; border:0; box-shadow:0 0 6px 2px rgba(255,255,255,.9), 0 0 16px 6px rgba(200,214,255,.6); }
+  .dk-bar .dk-now.line{ top:-4px; bottom:0; width:2px; height:auto; margin:0 0 0 -1px; border-radius:0; border:0; } .dk-bar .dk-now.line span{ bottom:calc(100% - 1px); } .dk-bar em[hidden]{ display:none; } .dk-bar em span{ position:absolute; left:50%; bottom:calc(100% + 11px); font-size:12.5px; font-weight:400; font-style:normal; line-height:1.2; color:var(--sand); }
   .dk-e{ display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:12.5px; color:var(--slate); font-variant-numeric:tabular-nums; } .dk-ch{ margin-top:12px; } .dk-k{ margin-top:4px; font-size:12.5px; color:#b99cf5; } html[data-theme="light"] .dk-k{ color:#6b46c1; }
   .dk-c{ position:relative; height:32px; margin:4px 0 12px; border-bottom:1px solid var(--line); } .dk-c i{ position:absolute; top:0; bottom:0; padding:0 1px; box-sizing:border-box; display:flex; align-items:flex-end; } .dk-c b{ flex:1; border-radius:2px 2px 0 0; background:#8f9bc4; }
   .dk-r{ display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; color:var(--sand); } .dk-c + .dk-r{ border-top:0; padding-top:0; } .dk-r span{ flex:none; } .dk-r b{ font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } .dk-r small{ display:block; margin-top:2px; font-size:12.5px; font-weight:400; color:var(--slate); }
@@ -1065,7 +1065,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9l</div>
+    <div class="test-ver">🧪 TEST · v2.8.9m</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3845,7 +3845,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9l (test)";
+const RATE_VER = "2.8.9m (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
