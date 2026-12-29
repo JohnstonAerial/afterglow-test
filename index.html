@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9z -->
+<!-- Afterglow v2.8.9za -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1070,7 +1070,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9z</div>
+    <div class="test-ver">🧪 TEST · v2.8.9za</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3879,7 +3879,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9z (test)";
+const RATE_VER = "2.8.9za (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5419,6 +5419,25 @@ function fmtRangeZ(a, b, tz){
   const sx = x.slice(-2), sy = y.slice(-2);
   return (sx === sy && /^[AP]M$/i.test(sx) ? x.slice(0, -3).trim() : x) + " – " + y;
 }
+// 2.8.9za: the line for the Moon in View from your spot: one whole pass, rise to set, so it always starts and ends on the horizon (it used to start at midnight,
+// part way up the sky). It is the pass under way at the time on the bar, or the next one when the Moon is down.
+function planMoonPass(t, la, lo){
+  const STEP = 10 * 60000, at = ms => ({ t: new Date(ms), ...bodyHorizontal(Astronomy.Body.Moon, new Date(ms), la, lo) });
+  const edge = (a, b) => { const f = a.alt / (a.alt - b.alt), turn = ((b.az - a.az + 540) % 360) - 180; return { t: a.t, alt: 0, az: (a.az + turn * f + 360) % 360 }; };
+  let now = at(+t);
+  for(let i = 0; i < 160 && now.alt < 0; i++){ const nx = at(+now.t + STEP); if(nx.alt >= 0){ now = nx; break; } now = nx; }
+  if(now.alt < 0) return [];
+  const pts = [now];
+  [-STEP, STEP].forEach(d => {
+    let cur = now;
+    for(let i = 0; i < 160; i++){
+      const nx = at(+cur.t + d), end = nx.alt < 0 ? edge(cur, nx) : nx;
+      d < 0 ? pts.unshift(end) : pts.push(end);
+      if(nx.alt < 0) break; cur = nx;
+    }
+  });
+  return pts;
+}
 // ---- View from your spot: a flat-horizon picture of the Sun and Moon, facing the Subject (or the nearer of sunrise/sunset).
 function planHorizonInner(p, pl, tz, t, S, M, sun){
   const esc = x => String(x).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -5450,7 +5469,7 @@ function planHorizonInner(p, pl, tz, t, S, M, sun){
     return d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>` : "";
   };
   let out = `<svg class="hz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Flat horizon facing ${compassDir(face)}. ${S.alt >= 0 ? "The Sun is " + Math.round(S.alt) + " degrees up." : "The Sun is below the horizon."} ${M.alt >= 0 ? "The Moon is " + Math.round(M.alt) + " degrees up." : "The Moon is below the horizon."}">${grad}<rect width="${W}" height="${H}" fill="url(#hzSky)"/>`;
-  out += path(pl.sunPts, "rgba(255,225,160,.6)", 1.6, "4 4") + path(pl.moonPts, "rgba(200,215,255,.55)", 1.6, "2 5");
+  out += path(pl.sunPts, "rgba(255,225,160,.6)", 1.6, "4 4") + path(planMoonPass(t, la, lo), "rgba(200,215,255,.55)", 1.6, "2 5");
   if(hasSub) out += `<line x1="${W / 2}" y1="26" x2="${W / 2}" y2="${HY}" stroke="rgba(255,243,220,.3)" stroke-dasharray="3 4"/>`;
   const tags = [], taken = { L: [], R: [], T: [] };
   // Stack the Sun and Moon tags at least 24 apart. With a Subject pin its name sits at y 142, so keep tags above it (max 116) and stack upward when there's no room below.
@@ -5474,7 +5493,7 @@ function planHorizonInner(p, pl, tz, t, S, M, sun){
       }
     } else {
       const side = !inWin ? (dd < 0 ? "L" : "R") : "T";
-      const txt = (side === "L" ? "← " : side === "R" ? "" : "↑ ") + name + " · " + (!inWin ? Math.round(Math.abs(dd)) + "° · " : "") + Math.round(h.alt) + "° up" + (side === "R" ? " →" : "");
+      const txt = (side === "L" ? "← " : side === "R" ? "" : "↑ ") + name + " · " + (!inWin ? Math.round(Math.abs(dd)) + "° to the " + (side === "L" ? "left" : "right") + " · " : "") + Math.round(h.alt) + "° up" + (side === "R" ? " →" : "");
       const w = txt.length * 6.3 + 18, yy = side === "T" ? place("T", 14) : place(side, Math.max(16, Math.min(150, y)));
       const x = side === "L" ? 6 : side === "R" ? W - 6 - w : Math.max(6, Math.min(W - 6 - w, xOf(h.az) - w / 2));
       tags.push(`<g><rect x="${x.toFixed(1)}" y="${(yy - 11).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="11" fill="rgba(10,13,24,.82)"/><text x="${(x + 8).toFixed(1)}" y="${(yy + 4).toFixed(1)}" font-size="10.5" font-family="system-ui,-apple-system,sans-serif" fill="${col}">${esc(txt)}</text></g>`);
