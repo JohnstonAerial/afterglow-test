@@ -15,6 +15,7 @@ NOAA labels this product beta. Usage: sat_grid.py OUT.json
 """
 import base64, datetime as dt, json, sys, urllib.request, xml.etree.ElementTree as ET
 import numpy as np, netCDF4
+from motion import motion
 
 BUCKET = "https://noaa-goes19.s3.amazonaws.com"
 PRODUCT = "ABI-L2-CCLC"
@@ -58,6 +59,22 @@ def layer(ds, name):
     v = ds.variables[name][:]
     return np.ma.filled(v.astype("f8"), np.nan)
 
+def scan_time(key):
+    s = key.rsplit("_s", 1)[1][:13]   # year, day of year, hour, minute, second
+    return dt.datetime.strptime(s, "%Y%j%H%M%S").replace(tzinfo=dt.timezone.utc)
+
+def key_near(when):
+    keys = []
+    for t in (when, when - dt.timedelta(hours=1), when + dt.timedelta(hours=1)):
+        prefix = f"{PRODUCT}/{t:%Y}/{t:%j}/{t:%H}/"
+        with urllib.request.urlopen(f"{BUCKET}/?list-type=2&prefix={prefix}", timeout=60) as r:
+            root = ET.fromstring(r.read())
+        keys += [e.text for e in root.iter(NS + "Key") if e.text.endswith(".nc")]
+    k = min(keys, key=lambda k: abs((scan_time(k) - when).total_seconds()))
+    if abs((scan_time(k) - when).total_seconds()) > 600:
+        raise ValueError("no scan near " + when.isoformat())
+    return k
+
 def main(out):
     raw = key = None
     # 22 Dec: a listed file can answer 404 for a minute or two after it appears (run 4128 failed that way). Try the newest twice, then the ones before it.
@@ -91,6 +108,28 @@ def main(out):
         has = n > 0
         pct[has] = np.clip(np.rint(s[has] / n[has]), 0, 100).astype(np.uint8)
         layers[name] = base64.b64encode(pct.tobytes()).decode("ascii")
+    # Test copy: high-cloud movement from the scans about 30 and 60 minutes earlier. Any failure just leaves it out.
+    move = None
+    try:
+        def high_grid(d):
+            f = np.fmax(layer(d, "CF4"), layer(d, "CF5"))[ok]
+            good = np.isfinite(f)
+            s = np.bincount(cell[good], weights=f[good], minlength=nlat * nlon)
+            n = np.bincount(cell[good], minlength=nlat * nlon)
+            with np.errstate(invalid="ignore"):
+                return (s / n).reshape(nlat, nlon)
+        now_t = scan_time(key)
+        keys = [key_near(now_t - dt.timedelta(minutes=m)) for m in (60, 30)]
+        old = []
+        for k in keys:
+            raw_old = urllib.request.urlopen(f"{BUCKET}/{k}", timeout=120).read()
+            old.append(high_grid(netCDF4.Dataset("old", memory=raw_old)))
+        h1 = (scan_time(keys[1]) - scan_time(keys[0])).total_seconds() / 3600
+        h2 = (now_t - scan_time(keys[1])).total_seconds() / 3600
+        move = motion(old[0], old[1], high_grid(ds), h1, h2, LAT0, LON0, STEP)
+        print("motion vectors", sum(v is not None for v in move["uv"]), "of", len(move["uv"]))
+    except Exception as e:
+        print("motion skipped:", str(e)[:120])
     t = ds.variables["t"][:].item()
     scan = dt.datetime(2000, 1, 1, 12, tzinfo=dt.timezone.utc) + dt.timedelta(seconds=float(t))
     doc = {
@@ -102,6 +141,8 @@ def main(out):
         "layers": layers,
         "note": "percent 0-100, 255 = no data; low = surface-10k ft, mid = 10-18k, high = 18-24k, top = 24k+ ft",
     }
+    if move:
+        doc["motion"] = move
     with open(out, "w") as fh:
         json.dump(doc, fh, separators=(",", ":"))
     print(key, doc["scan"], {k: len(v) for k, v in layers.items()})

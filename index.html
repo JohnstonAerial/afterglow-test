@@ -273,6 +273,9 @@ timesApply();
   .note{ font-size: 13px; line-height: 1.5; color: var(--slate); }
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
+  .rc-move{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(127,127,160,.3); }   /* 2.8.10b (test): high cloud movement */
+  .rc-move b{ display:block; font-size:14.5px; line-height:1.35; }
+  .rc-move small{ display:block; font-size:12.5px; opacity:.75; margin-top:4px; line-height:1.4; }
   /* 2.8.0d: calmer Reality check. Forecast, airports and satellite as bars under the Sky breakdown's headings; gold only where they disagree. */
   .rc-card{ border:1px solid var(--line); background: var(--card); border-radius:14px; padding:14px 14px 6px; margin:14px 0 12px; }
   .rc-head{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 10px; align-items:baseline; font-size:14px; color: var(--sand); }
@@ -1071,7 +1074,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.10a</div>
+    <div class="test-ver">🧪 TEST · v2.8.10b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3729,7 +3732,43 @@ async function satLoad(loc, az){
   if(pts.length < 3) return null;                        // outside the satellite's area
   const avg = f => Math.round(pts.reduce((a, p) => a + p[f], 0) / pts.length);
   const lmv = pts.filter(p => p.lowmid != null);
-  return { scan, pts, high: avg("high"), hl: avg("hl"), top: avg("top"), lowmid: lmv.length ? Math.round(lmv.reduce((a, p) => a + p.lowmid, 0) / lmv.length) : null, maxHigh: Math.max(...pts.map(p => p.high)) };
+  return { scan, pts, move: satMove(j, L, loc, az), high: avg("high"), hl: avg("hl"), top: avg("top"), lowmid: lmv.length ? Math.round(lmv.reduce((a, p) => a + p.lowmid, 0) / lmv.length) : null, maxHigh: Math.max(...pts.map(p => p.high)) };
+}
+// 2.8.10b (test): which way the high cloud is moving, from the vectors the satellite job works out, and what that means for the light path. Words only; the score is not touched.
+function satMove(j, L, loc, az){
+  const M = j.motion, g = j.grid; if(!M) return null;
+  const hi = p => { const i = Math.floor((p.lat - g.lat0) / g.step), k = Math.floor((p.lon - g.lon0) / g.step);
+    if(i < 0 || i >= g.nlat || k < 0 || k >= g.nlon) return null; const c = i * g.nlon + k;
+    return L.high[c] === 255 || L.top[c] === 255 ? null : Math.max(L.high[c], L.top[c]); };
+  const path = SAT_KM.map(km => km ? projectPoint(loc.lat, loc.lon, az, km) : { lat: loc.lat, lon: loc.lon });
+  const mid = projectPoint(loc.lat, loc.lon, az, 120);
+  const r = Math.round((mid.lat - M.lat0) / M.step), c = Math.round((mid.lon - M.lon0) / M.step);
+  const v = r >= 0 && r < M.nlat && c >= 0 && c < M.nlon ? M.uv[r * M.nlon + c] : null;
+  return { v, path, hi };
+}
+function satMoveLine(sat, mode, minsLeft){
+  const mv = sat && sat.move;
+  if(!mv || !(minsLeft > 0 && minsLeft <= 75) || !document.querySelector(".test-ver")) return "";
+  const ev = mode === "evening" ? "sunset" : "sunrise";
+  const line = (head, sub) => `<div class="rc-move"><b>${head}</b><small>${sub}</small></div>`;
+  const now = mv.path.map(mv.hi);
+  const mean = a => { const x = a.filter(n => n != null); return x.length >= 3 ? x.reduce((s, n) => s + n, 0) / x.length : null; };
+  const none = () => line("No clear high cloud movement", "Low and mid cloud movement is not tracked");
+  if(!mv.v) return now.some(n => n >= 15) || mean(now) == null ? none() : line(`No high cloud near your ${ev} light path`, "Low and mid cloud movement is not tracked");
+  const [u, w] = mv.v, kmh = Math.hypot(u, w);
+  if(kmh < 10) return line("High cloud is barely moving", "Satellite, last hour · not part of the score");
+  // Where the cloud that will be on the light path at the event is now: upwind by the time left (30 to 60 minutes).
+  const T = Math.min(60, Math.max(30, minsLeft)) / 60;
+  const fut = mean(mv.path.map(p => mv.hi({ lat: p.lat - w * T / 111.32, lon: p.lon - u * T / (111.32 * Math.cos(p.lat * Math.PI / 180)) })));
+  const cur = mean(now); if(fut == null || cur == null) return none();
+  const names = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+  const from = names[Math.round(((Math.atan2(-u, -w) * 180 / Math.PI + 360) % 360) / 45) % 8];
+  const speed = agUnits() === "km" ? `${Math.round(kmh / 5) * 5} km/h` : `${Math.round(kmh / 1.609344 / 5) * 5} mph`;
+  const head = fut - cur >= 15 ? `High cloud is moving into your ${ev} light path`
+    : cur - fut >= 15 ? `High cloud is moving out of your ${ev} light path`
+    : Math.max(cur, fut) < 10 ? `No high cloud headed for your ${ev} light path`
+    : `Little change expected in high cloud on your ${ev} light path`;
+  return line(head, `From the ${from}, about ${speed} · satellite, last hour · not part of the score`);
 }
 // 2.8.0d: the satellite readings by distance, behind a tap.
 function satHtml(sat, dirTxt){
@@ -3837,7 +3876,7 @@ function rcCardHtml(rc, mode, minsLeft, fc, where, sat, fcHigh){
   const how = `<div class="rc-note">This compares the forecast with what is being reported right now. Airports give cloud in steps (few, scattered, broken, overcast), so their percentages are approximate, and they only see cloud below 12,000 ft. ${sat ? "The satellite sees high cloud, where most of the color comes from, but only as of its last scan, and NOAA still calls it beta. " : ""}Gold marks a reading that disagrees with the forecast. The score moves toward these reports, more and more as the time gets closer.</div>`;
   const more = (key, label, inner) => inner ? `<button type="button" class="hero-btn" data-hero="${key}" aria-expanded="${fold[key] ? "true" : "false"}">${label}</button><div data-hero-body="${key}"${fold[key] ? "" : " hidden"}>${inner}</div>` : "";
   const cls = nb || fb || sNear || sFar || hiBad ? "rc-differs" : near || far ? "rc-ok" : "rc-none";
-  return `<details class="rc-card ${cls}" data-fold="rc"${fold.rc ? " open" : ""}><summary><div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div><div class="rc-sum">${hl}${sat && !hiBad ? ` · High cloud ${sat.high}%` : ""}</div></summary>`
+  return `<details class="rc-card ${cls}" data-fold="rc"${fold.rc ? " open" : ""}><summary><div class="rc-head"><span>Reality check</span><span>${evWhen}</span></div><div class="rc-sum">${hl}${sat && !hiBad ? ` · High cloud ${sat.high}%` : ""}</div>${satMoveLine(sat, mode, minsLeft)}</summary>`
     + `<div class="rc-verdict">${hl}</div>${tip ? `<div class="rc-sub">${tip}</div>` : ""}${secs}`
     + `<div class="sb-more">${more("rcapt", `Airports used (${list.length})`, rows)}${more("rcsat", "Satellite by distance", satHtml(sat, dirTxt))}${more("rchow", "How this check works", how)}</div></details>`;
 }
@@ -3880,7 +3919,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.10a (test)";
+const RATE_VER = "2.8.10b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
