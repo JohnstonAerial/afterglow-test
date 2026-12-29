@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9x -->
+<!-- Afterglow v2.8.9y -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1070,7 +1070,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9x</div>
+    <div class="test-ver">🧪 TEST · v2.8.9y</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3422,8 +3422,10 @@ function timelapseCardHTML(result){
   const passed = r => !!(r && r.over && !(r.points && r.points.length)), PASSED = "Both windows have passed for today. Tap \u203a to see tomorrow.";
   if(noData) return head + `<div class="tm-note">${result && (passed(result.sun) || passed(result.moon)) ? PASSED : "No forecast hours to score for this day."}</div>`;
   const good = r => !!(r && r.bestRun && r.bestRun.avg >= 45), hasWin = good(result.sun) || good(result.moon);
-  // Gold on the better window only.
-  const goldMoon = good(result.moon) && (!good(result.sun) || result.moon.bestRun.avg > result.sun.bestRun.avg), goldSun = good(result.sun) && !goldMoon;
+  // Gold on the better rating; both when they read the same, so two "Great" rows don't look different.
+  const rank = r => good(r) && !timelapseSunsetOnly(r) ? timelapseLabel(Math.round(r.bestRun.avg)) : null;
+  const same = !!rank(result.sun) && rank(result.sun) === rank(result.moon);
+  const goldMoon = good(result.moon) && (same || !good(result.sun) || result.moon.bestRun.avg > result.sun.bestRun.avg), goldSun = good(result.sun) && (same || !goldMoon);
   const win = r => good(r) ? fmt(r.bestRun.points[0].time) + "|" + fmt(r.bestRun.points[r.bestRun.points.length - 1].time) : null;
   const ks = timelapseNoWindowKind(result.sun), km = timelapseNoWindowKind(result.moon);
   let body;
@@ -3876,7 +3878,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9x (test)";
+const RATE_VER = "2.8.9y (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4464,10 +4466,13 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   const timelapse = scanTimelapseWindow(parseLocalDate(daily.time[activeDay]), loc.lat, loc.lon, hourly, frameR, sunrise, sunset);
   timelapse.liveMsg = timelapseLiveCheck(timelapse, eventIso, mode);
   let tlSum = "";
-  { const pick = [timelapse.sun, timelapse.moon].filter(r => r && r.bestRun && r.bestRun.avg >= 45).sort((a, b) => b.bestRun.avg - a.bestRun.avg)[0];
-    if(pick){ const bp = pick.bestRun.points; tlSum = ` · <span class="nw">${timelapseSunsetOnly(pick) ? "By day: only at sunset" : (pick === timelapse.moon ? "By moonlight" : "By day") + ": " + timelapseLabel(Math.round(pick.bestRun.avg)) + ", " + (bp.length === 1 ? "~" : "") + fmt(bp[0].time)}</span>`;
-      // 2.5.9c: when the daytime window is the one shown, say how the Moon's own cloud looks so the two aren't read as one thing.
-      if(pick !== timelapse.moon && timelapse.moon && timelapse.moon.points.length && !(timelapse.moon.bestRun && timelapse.moon.bestRun.avg >= 45)){
+  { const picks = [timelapse.sun, timelapse.moon].filter(r => r && r.bestRun && r.bestRun.avg >= 45);
+    if(picks.length){
+      // 2.8.9y: every good window is named, By day then By moonlight, as the rows are.
+      const hr = t => fmt(t).replace(/:00(?=[\s\u00a0\u202f]*[ap]\.?\s?m)/i, "");
+      tlSum = picks.map(r => { const bp = r.bestRun.points; return ` · <span class="nw">${timelapseSunsetOnly(r) ? "By day: only at sunset" : (r === timelapse.moon ? "By moonlight" : "By day") + ": " + timelapseLabel(Math.round(r.bestRun.avg)) + ", " + (bp.length === 1 ? "~" : "") + hr(bp[0].time)}</span>`; }).join("");
+      // 2.5.9c: when only the daytime window is good, say how the Moon's own cloud looks so the two aren't read as one thing.
+      if(picks.length === 1 && picks[0] !== timelapse.moon && timelapse.moon && timelapse.moon.points.length){
         const mk = timelapseNoWindowKind(timelapse.moon);
         const mw = mk === "clear" ? "clear sky" : mk === "solid" ? "mostly cloud-covered" : mk === "patchy" ? "patchy cloud" : "no good cloud window";
         tlSum += ` · <span class="nw">By moonlight: ${mw}</span>`; } }
