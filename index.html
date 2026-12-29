@@ -1074,7 +1074,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.10b</div>
+    <div class="test-ver">🧪 TEST · v2.8.10c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1180,7 +1180,7 @@ timesApply();
       <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again closer to the time.</p></details>
       <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
-      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn, and is named for that evening, such as Monday night.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below show the forecast cloud, hour by hour, from sunset to sunrise, not what was observed.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
+      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. On the nights around a strong meteor shower, a Meteors line gives the best hours. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn, and is named for that evening, such as Monday night.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below show the forecast cloud, hour by hour, from sunset to sunrise, not what was observed.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
       <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
     </div>
     <h4>Places and days</h4><div class="hp-c">
@@ -3919,7 +3919,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.10b (test)";
+const RATE_VER = "2.8.10c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4164,6 +4164,29 @@ function dkTick(){
     e.style.left = (x * 100).toFixed(2) + "%"; e.firstChild.style.transform = "translateX(" + (x < .05 ? -15 : x > .95 ? -85 : -50) + "%)"; barWords(b);
   });
 }
+// 2.8.10c: the strong meteor showers. From the International Meteor Organization's calendar (2027, Table 5): the Sun's ecliptic
+// longitude at the peak (J2000, so the peak date needs no yearly update) and the radiant, the point the meteors seem to come from.
+const DK_SHOWERS = [
+  // name, Sun longitude at peak, radiant RA (degrees), Dec
+  ["Quadrantids", 283.15, 230, 49], ["Lyrids", 32.32, 271, 34], ["Eta Aquariids", 45.5, 338, -1], ["Delta Aquariids", 128, 340, -16],
+  ["Perseids", 140, 48, 58], ["Orionids", 208, 95, 16], ["Leonids", 235.27, 152, 22], ["Geminids", 262.2, 112, 33]
+];
+// A shower within a night and a half of this night's middle. days: 0 = peak tonight, 1 = tomorrow night, -1 = last night.
+function dkShower(N, obs){
+  if(!N.dark) return null;
+  const mid = new Date((N.dn + N.up) / 2), lon = Astronomy.SunPosition(mid).elon - 0.01397 * (mid.getUTCFullYear() + mid.getUTCMonth() / 12 - 2000);
+  for(const [name, peak, ra, dec] of DK_SHOWERS){
+    const d = ((peak - lon + 540) % 360 - 180) / 0.9856; if(Math.abs(d) > 1.5) continue;
+    // at least 20 degrees up; a shower that only climbs that far around dawn (the Eta Aquariids) counts from 10
+    const find = min => { let a = null, b = null; for(let t = N.dark[0]; t <= N.dark[1]; t += 3e5){ if(Astronomy.Horizon(new Date(t), obs, ra / 15, dec, "normal").altitude < min) continue; if(a == null) a = t; b = t; } return a != null && b - a >= 30 * 6e4 ? [a, b] : [null, null]; };
+    let [a, b] = find(20); if(a == null) [a, b] = find(10);
+    let az = null;
+    if(a != null) az = Astronomy.Horizon(new Date((a + b) / 2), obs, ra / 15, dec, "normal").azimuth;
+    const moon = a == null ? 0 : N.moon.reduce((q, [x, y]) => q + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0) / Math.max(1, b - a);
+    return { name, days: Math.abs(d) <= .5 ? 0 : d > 0 ? 1 : -1, win: a != null ? [a, b] : null, az, moon };
+  }
+  return null;
+}
 const dkWord = c => c <= 12 ? "Clear" : c <= 35 ? "Mostly clear" : c <= 65 ? "Partly cloudy" : c <= 87 ? "Mostly cloudy" : "Cloudy";
 function darkSkyHtml(){
   let N; try{ N = darkNight(Date.now()); }catch(e){ return ""; }
@@ -4189,6 +4212,8 @@ function darkSkyHtml(){
   const sum = [N.dark ? (N.best ? "No Moon " + RG(...N.best) : "Moon up, " + full) : "Never fully dark"];
   if(bad) sum.unshift(word); else if(word) sum.push(word);
   if(N.core && N.best && !bad && Math.min(N.core.b, N.best[1]) - Math.max(N.core.a, N.best[0]) >= 18e5) sum.push("Milky Way up");   // up in the dark with no Moon
+  let met = null; try{ met = dkShower(N, moonObserver(state.loc.lat, state.loc.lon)); }catch(e){}
+  if(met && met.days === 0 && met.win) sum.push(met.name + " peak");
   const seg = (a, b, cls, txt) => `<i class="${cls}" style="${box(a, b)}">${txt && P(b) - P(a) > (txt.length > 5 ? 30 : 15) ? `<span class="bw">${txt}</span>` : ""}</i>`;
   let bar = "";
   if(N.dark){
@@ -4202,8 +4227,20 @@ function darkSkyHtml(){
   const DIR = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], h = N.core && N.core.hi;
   const row = (k, v, sm) => `<div class="dk-r"><span>${k}</span><b>${v}${sm ? `<small>${sm}</small>` : ""}</b></div>`;
   const hid = N.core && N.best && (N.core.b <= N.best[0] || N.core.a >= N.best[1]) || (N.core && !N.best);
+  let metRow = "";
+  if(met){
+    const v = met.name + (met.days === 0 ? " peak" : met.days > 0 ? " peak tomorrow night" : " peaked last night");
+    let sm = "They stay too low here while it is dark.";
+    if(met.win){
+      const mc = avg(...met.win);
+      sm = "Best " + RG(...met.win) + ". They seem to come from the " + DIR[Math.round(met.az / 45) % 8] + ", but can show anywhere. "
+        + (N.lit < 25 || met.moon < .15 ? "The Moon won\u2019t interfere much." : N.lit >= 50 && met.moon > .5 ? "A bright Moon will hide many of them." : "The Moon is up for part of it.")
+        + (mc == null ? "" : " Cloud then: " + dkWord(mc).toLowerCase() + ".");
+    }
+    metRow = row("Meteors", v, sm);
+  }
   const body = `<div class="dk-h"><span>${head}</span>${N.best ? `<b>${nw(RG(...N.best))}</b>` : ""}</div><div class="dk-s">${say}</div>${bar}${cl}
-    ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}
+    ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}${metRow}
     <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them.</div>`;
   const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
   // after midnight the night under way began yesterday, so it goes by that evening's name: the date bar already shows the new day
