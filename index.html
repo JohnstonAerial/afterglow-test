@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9zc -->
+<!-- Afterglow v2.8.9zd -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1071,7 +1071,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9zc</div>
+    <div class="test-ver">🧪 TEST · v2.8.9zd</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1190,7 +1190,7 @@ timesApply();
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
-      <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>, or send the <b>shoot card</b>. Its QR code opens the same plan. Your notes are not in the link or the QR code, but the printed card shows them unless you untick <b>Include my notes on the card</b>.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
+      <details><summary>How do I save, move or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. It keeps your notes too: type them in <b>Notes</b> under <b>Calendar &amp; shoot card</b>.</p><p>To send a plan, use <b>Copy link</b> or <b>Share</b>, or send the <b>shoot card</b>. Its QR code opens the same plan. Your notes are not in the link or the QR code, but the printed card shows them unless you untick <b>Include my notes on the card</b>.</p><p><b>To move a plan</b> to another browser, app or device: open it and tap <b>Copy link</b>. On the other one, paste it under <b>My plans</b>, tap <b>Open this link</b>, then <b>Save this plan</b>. Notes don’t come with it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, two diagrams (a compass with the sunrise, sunset and Moon directions, and the view at sunrise or sunset) and a <b>QR code that opens this plan</b>. Untick <b>Include my notes on the card</b> to leave your notes off. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
       <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Sun or Moon isn’t up, its button shows the next <b>rise</b> and its time, and the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
@@ -3880,7 +3880,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9zc (test)";
+const RATE_VER = "2.8.9zd (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4769,29 +4769,31 @@ function planAutoName(p){ const sub = p.subject && p.subject.name && p.subject.n
 const PLAN_STEPS_KEY = "ag_plansteps";
 function planStepsSeen(){ try{ return localStorage.getItem(PLAN_STEPS_KEY) === "1"; }catch(e){ return true; } }
 function planStepsDone(){ try{ localStorage.setItem(PLAN_STEPS_KEY, "1"); }catch(e){} }
-function planIsSaved(p){
-  const sig = l => { try{ const q = new URL(l, location.href).searchParams; let d = q.get("d") || ""; if(d < planToday(p.loc.tz)) d = planToday(p.loc.tz); return ["lat", "lon", "sl", "so", "sn", "sk", "vm", "al"].map(k => q.get(k) || "").join("|") + "|" + d; }catch(e){ return ""; } };
-  const me = sig(planLink(p)); return loadPlans().some(x => sig(x.link) === me);
-}
+function planSig(p, l){ try{ const q = new URL(l, location.href).searchParams; let d = q.get("d") || ""; if(d < planToday(p.loc.tz)) d = planToday(p.loc.tz); return ["lat", "lon", "sl", "so", "sn", "sk", "vm", "al"].map(k => q.get(k) || "").join("|") + "|" + d; }catch(e){ return ""; } }
+function planIsSaved(p){ const me = planSig(p, planLink(p)); return loadPlans().some(x => planSig(p, x.link) === me); }
+// 2.8.9zd: notes are kept with the saved plan, on this device only (never in the link). p.savedId is the entry last saved or opened; it counts only while the screen still shows that plan.
+function planEntry(p){ if(!p.savedId) return null; const x = loadPlans().find(y => y.id === p.savedId); return x && planSig(p, x.link) === planSig(p, planLink(p)) ? x : null; }
+function planKeepNotes(p){ if(!planEntry(p)) return; const list = loadPlans(), x = list.find(y => y.id === p.savedId); x.notes = String(p.calNotes || "").slice(0, 600); savePlans(list); }
+function planNotesWhere(p){ const x = planEntry(p); return "Used on the shoot card and in calendar events. " + (x && (x.notes || "") === (p.calNotes || "") ? "Kept with your saved plan." : "Save this plan under My plans to keep them."); }
 function newPlan(p){
   state.plan = { loc: p.loc, homeLoc: p.homeLoc, view: p.view, fold: p.fold, unit: p.unit, finder: p.finder, date: null, subject: null, tap: "you", steps: 1, searching: false, results: [], msg: "" };
   saveUi(); render(); window.scrollTo({ top: 0, behavior: "instant" });
 }
 function askNewPlan(p){
-  const saved = planIsSaved(p), notes = !!((p.calNotes || "").trim() || (p.calTitle || "").trim());
+  const saved = planIsSaved(p), nt = (p.calNotes || "").trim(), loose = !!nt && !loadPlans().some(x => (x.notes || "").trim() === nt), notes = loose || !!(p.calTitle || "").trim();
   if(saved && !notes){ newPlan(p); return; }
   const E = (t, c, v) => { const e = document.createElement(t); if(c) e.className = c; if(v != null) e.textContent = v; return e; }, back = document.activeElement;
   const ov = E("div", "ra"), bx = E("div", "ra-box"); ov.id = "npAsk"; bx.setAttribute("role", "dialog"); bx.setAttribute("aria-modal", "true"); bx.setAttribute("aria-labelledby", "npT");
   const h = E("h2", null, "Start a new plan?"); h.id = "npT"; bx.append(h);
   if(!saved){ const q = E("p", null, "The plan on screen is not saved: "), sn = p.subject && p.subject.name && p.subject.name !== "Subject" ? p.subject.name : ""; q.append(E("b", "ra-n", sn || "your subject")); q.append(" from " + (p.loc.name === "Dropped pin" ? "your pin on the map" : p.loc.name) + ", " + planDayLabel(p.date) + "."); bx.append(q); }
-  bx.append(E("p", null, "Starting new clears the subject, your height and the calendar notes, and goes back to today. Your saved plans are not touched." + (notes ? " Calendar notes are not kept in a saved plan, so copy them first if you need them." : "")));
+  bx.append(E("p", null, "Starting new clears the subject, your height, your notes and the event title, and goes back to today. Your saved plans are not touched." + (loose ? " These notes are not in a saved plan yet." : "") + ((p.calTitle || "").trim() ? " The event title is not kept in a saved plan." : "")));
   const msg = E("p", "ra-b"); msg.hidden = true; msg.setAttribute("role", "alert"); bx.append(msg);
   const shut = () => { ov.remove(); document.removeEventListener("keydown", key, true); };
   const B = (t, sub, c, f) => { const b = E("button", "ra-x " + c); b.type = "button"; b.append(E("b", null, t)); if(sub) b.append(E("small", null, sub)); b.onclick = f; bx.append(b); return b; };
   let first;
   if(!saved) first = B("Save it, then start new", "Adds it to My plans", "", () => {
     const list = loadPlans(), base = planAutoName(p).slice(0, 50), has = n => list.some(x => x.name.toLowerCase() === n.toLowerCase()); let name = base, k = 2; while(has(name)) name = base + " (" + (k++) + ")";
-    list.unshift({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() });
+    list.unshift({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now(), notes: String(p.calNotes || "").slice(0, 600) });
     if(list.length > 40){ msg.textContent = "You have 40 saved plans, which is the most it keeps. Delete one in My plans first."; msg.hidden = false; return; }
     if(!savePlans(list)){ msg.textContent = "Couldn't save in this browser (storage is full or blocked)."; msg.hidden = false; return; }
     shut(); newPlan(p);
@@ -5268,7 +5270,7 @@ function saveUi(){
   try{
     const o = { view: state.view };
     const p = state.plan;
-    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", cardNoNotes: !!p.cardNoNotes, vmode: p.vmode, alt: p.alt, unit: p.unit, steps: p.steps };
+    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", savedId: p.savedId || null, cardNoNotes: !!p.cardNoNotes, vmode: p.vmode, alt: p.alt, unit: p.unit, steps: p.steps };
     localStorage.setItem(UI_KEY, JSON.stringify(o));
   }catch(e){}
 }
@@ -5284,7 +5286,7 @@ function restoreUi(){
       try{ if(q.unit === "m" && !localStorage.getItem(UNITS_KEY)) setUnits("km"); }catch(e){}
       const stale = q.date && q.date < planToday(q.loc.tz);
       state.plan = { loc: q.loc, date: stale ? null : (q.date || null), subject: q.subject && isFinite(q.subject.lat) ? q.subject : null,
-        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", cardNoNotes: !!q.cardNoNotes, calNotes: q.calNotes || "", vmode: q.vmode, alt: q.alt, unit: q.unit, steps: q.steps, searching: false, results: [], msg: "" };
+        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", cardNoNotes: !!q.cardNoNotes, calNotes: q.calNotes || "", savedId: q.savedId || null, vmode: q.vmode, alt: q.alt, unit: q.unit, steps: q.steps, searching: false, results: [], msg: "" };
     }
   }catch(e){}
 }
@@ -5711,6 +5713,7 @@ function renderPlan(app, tabsHtml){
   cap("chk", i0);
   i0 = html.length;
   // 2.8.0y: everything about links (copy, share, open) lives in My plans; this card is for the shoot itself
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Notes</div><textarea class="plan-name" id="planCalNotes" rows="3" maxlength="600" placeholder="Your notes (optional): gear, who is coming, a reminder" aria-label="Your notes" style="resize:vertical;">${esc(p.calNotes || "")}</textarea><div class="note" id="planNotesWhere">${esc(planNotesWhere(p))}</div></div>`;
   html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div><label class="sc-notes"><input type="checkbox" id="planCardNotes"${p.cardNoNotes ? "" : " checked"}> Include my notes on the card</label>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height and what's in the way. It also has a <b>QR code</b>. Scan it with a phone's camera to open this plan, or share the card so others can open it too. Untick <b>Include my notes on the card</b> to leave your notes off.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
@@ -5725,7 +5728,7 @@ function renderPlan(app, tabsHtml){
       ? `<div class="cal-row"><select class="plan-name cal-sel" id="calOffH" aria-label="Hours">${hrOpts}</select><select class="plan-name cal-sel" id="calOffM" aria-label="Minutes">${mnOpts}</select><select class="plan-name cal-sel" id="calDir" aria-label="Before or after"><option value="before"${cc.dir === "before" ? " selected" : ""}>before</option><option value="after"${cc.dir === "after" ? " selected" : ""}>after</option></select></div><div class="cal-row"><select class="plan-name cal-sel" id="calAnchor" aria-label="Light event">${CAL_ANCHORS.map(selA).join("")}</select></div>`
       : `<input type="time" class="plan-name" id="calClock" value="${esc(cc.clock)}" aria-label="Start time" style="margin-bottom:8px;">`}<div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="calUseBar" data-bar="${barClock}">⏱ Use the time on the bar</button></div><div class="label" style="margin:6px 0;">Length</div><div class="plan-seg" style="margin-bottom:8px;">${lenChip(60)}${lenChip(120)}${lenChip(180)}<button class="plan-seg-b ${cc.lenKind === "sunset" ? "on" : ""}" data-callen="sunset">Until sunset</button></div><div class="cal-row"><span class="cal-t">Or type:</span><input type="number" class="plan-name cal-num" id="calLenH" min="0" max="12" value="${Math.floor(cc.lenMin / 60)}" aria-label="Hours long"><span class="cal-t">hr</span><input type="number" class="plan-name cal-num" id="calLenM" min="0" max="59" value="${cc.lenMin % 60}" aria-label="Minutes long"><span class="cal-t">min</span></div>` : "";
   const calWords = p.calMode === "custom" ? planCustomText(pl, p, tz) : "an hour before golden hour through " + (p.calMode === "morning" ? "the end of golden hour." : "sunset.");
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Add to calendar</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b ${p.calMode === "evening" ? "on" : ""}" data-cal="evening">Sunset shoot</button><button class="plan-seg-b ${p.calMode === "morning" ? "on" : ""}" data-cal="morning">Sunrise shoot</button><button class="plan-seg-b ${p.calMode === "custom" ? "on" : ""}" data-cal="custom">Custom</button></div><input class="plan-name" id="planCalTitle" value="${esc(p.calTitle || "")}" maxlength="80" placeholder="${esc(planEventTitle({ loc: p.loc, subject: p.subject }))}" aria-label="Event title">${customUi}<textarea class="plan-name" id="planCalNotes" rows="3" maxlength="600" placeholder="Your notes (optional): gear, who is coming, a reminder" aria-label="Your notes" style="resize:vertical;">${esc(p.calNotes || "")}</textarea>${cw && !cw.bad ? `<div class="note" style="margin-bottom:8px">${planDayLabel(p.date)}, ${tRange(fmtZ(cw.start, tz), fmtZ(cw.end, tz), " to ")}: ${calWords}</div><div class="plan-seg" style="margin:0;"><button class="plan-seg-b" id="planIcs">📅 Add to calendar</button><button class="plan-seg-b" id="planGcal">Google Calendar</button></div>` : cw && cw.bad ? `<div class="note">That ends before it starts. Try a longer length or an earlier start.</div>` : `<div class="note">${p.calMode === "custom" ? "That light event doesn't happen on this date here (the Moon doesn't always rise or set each day), so there's no window to add." : "The Sun doesn't " + (p.calMode === "morning" ? "rise" : "set") + " on this date here, so there's no window to add."}</div>`}</div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Add to calendar</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b ${p.calMode === "evening" ? "on" : ""}" data-cal="evening">Sunset shoot</button><button class="plan-seg-b ${p.calMode === "morning" ? "on" : ""}" data-cal="morning">Sunrise shoot</button><button class="plan-seg-b ${p.calMode === "custom" ? "on" : ""}" data-cal="custom">Custom</button></div><input class="plan-name" id="planCalTitle" value="${esc(p.calTitle || "")}" maxlength="80" placeholder="${esc(planEventTitle({ loc: p.loc, subject: p.subject }))}" aria-label="Event title">${customUi}${cw && !cw.bad ? `<div class="note" style="margin-bottom:8px">${planDayLabel(p.date)}, ${tRange(fmtZ(cw.start, tz), fmtZ(cw.end, tz), " to ")}: ${calWords}</div><div class="plan-seg" style="margin:0;"><button class="plan-seg-b" id="planIcs">📅 Add to calendar</button><button class="plan-seg-b" id="planGcal">Google Calendar</button></div>` : cw && cw.bad ? `<div class="note">That ends before it starts. Try a longer length or an earlier start.</div>` : `<div class="note">${p.calMode === "custom" ? "That light event doesn't happen on this date here (the Moon doesn't always rise or set each day), so there's no window to add." : "The Sun doesn't " + (p.calMode === "morning" ? "rise" : "set") + " on this date here, so there's no window to add."}</div>`}</div>`;
   cap("cal", i0);
   i0 = html.length;
 
@@ -5776,7 +5779,7 @@ function renderPlan(app, tabsHtml){
     ${p.shareMsg ? `<div class="note" style="margin-bottom:8px;color:var(--gold)">${esc(p.shareMsg)}</div>` : ""}
     <span class="cx cx-pl"><input class="plan-name" id="planLoadLink" placeholder="Or paste a plan link here" aria-label="Paste a plan link" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="cx-b" id="planLinkClear" aria-label="Clear the link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <div class="plan-seg"><button class="plan-seg-b" id="planLoadBtn">Open this link</button></div></div>
-    ${planMore("planshow", "What gets saved and shared", `<div class="note" style="margin-bottom:6px">A link opens the place${p.subject ? ', the subject pin' : ''} and date you see now, in Afterglow on any phone, tablet or computer. Nothing is stored on a server.</div><div class="note">The place, date, time, Subject, height and things in the way. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
+    ${planMore("planshow", "What gets saved and shared", `<div class="note" style="margin-bottom:6px">A link opens the place${p.subject ? ', the subject pin' : ''} and date you see now, in Afterglow on any phone, tablet or computer. Nothing is stored on a server.</div><div class="note">The place, date, time, Subject, height, things in the way and your notes. It stays in this browser, so you can open it again later. Other browsers and devices keep their own list; to move plans, use a plan link or Settings, Back up &amp; restore.</div>`)}`;
   html += foldBody("plans", "My plans<span class=\"sub\">" + (myPlans.length ? myPlans.length + " saved" : "save, open, share") + "</span>", plansInner, !!p.plansMsg || !!p.shareMsg);
   html += foldBody("tools", "Calendar &amp; shoot card", (parts.share || "") + (parts.cal || ""), false);
   html += `<div class="map-note" style="margin-top:4px;">Times and directions are calculated for a flat horizon, so hills and buildings change what you see. No sky forecast past about ten days. Forecasts shift, so check again closer to the day.${esc(tzNote)}</div>` + (parts.chk || "");
@@ -6178,7 +6181,7 @@ function renderPlan(app, tabsHtml){
   if($("npUse")) $("npUse").addEventListener("click", () => { p.steps = 2; p.tap = "subject"; render(); });
   document.querySelectorAll(".plan-seg-b[data-finder]").forEach(b => b.addEventListener("click", () => { p.finder = b.dataset.finder; render(); }));
   const stSel = $("planSubjType"); if(stSel) stSel.addEventListener("change", () => { if(p.subject){ p.subject.type = stSel.value; saveUi(); render(); } });
-  const openPlanLink = (link, label) => {
+  const openPlanLink = (link, label, saved) => {
     let q = ""; try{ q = new URL(link, location.href).search; }catch(e){}
     const np = q ? planFromLink(q) : null;
     if(!np){ p.plansMsg = "That doesn't look like an Afterglow plan link."; render(); return; }
@@ -6187,6 +6190,7 @@ function renderPlan(app, tabsHtml){
     if(np.date && np.date < planToday(np.loc.tz)){ np.date = null; np.linkMin = null; note += " That date has passed, so it opened on today."; }
     np.fold = p.fold; np.plansMsg = "Opened " + (label || (np.subject && np.subject.name && np.subject.name !== "Subject" ? np.subject.name + ", " : "") + np.loc.name) + "." + note + (label ? "" : " Tap Save this plan to keep it in this browser.");
     np.plansNew = !label;
+    if(saved){ np.savedId = saved.id; np.calNotes = saved.notes || ""; }
     state.plan = np; saveUi(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const psv = $("planSaveBtn");
@@ -6194,14 +6198,15 @@ function renderPlan(app, tabsHtml){
     const nameIn = $("planSaveName"), typed = nameIn ? nameIn.value.trim().slice(0, 50) : "";
     const name = typed || planAutoName(p);
     const list = loadPlans(), same = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-    const entry = { id: same >= 0 ? list[same].id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() };
+    const entry = { id: same >= 0 ? list[same].id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now(), notes: String(p.calNotes || "").slice(0, 600) };
+    p.savedId = entry.id;
     if(same >= 0) list.splice(same, 1);
     list.unshift(entry);
     p.plansNew = false;
     p.plansMsg = savePlans(list) ? (same >= 0 ? "Updated “" + name + "”." : "Saved “" + name + "”.") : "Couldn't save in this browser (storage is full or blocked).";
     render();
   });
-  document.querySelectorAll("[data-plan-load]").forEach(b => b.addEventListener("click", () => { const x = loadPlans().find(y => y.id === b.dataset.planLoad); if(x) openPlanLink(x.link, x.name); }));
+  document.querySelectorAll("[data-plan-load]").forEach(b => b.addEventListener("click", () => { const x = loadPlans().find(y => y.id === b.dataset.planLoad); if(x) openPlanLink(x.link, x.name, x); }));
   document.querySelectorAll("[data-plan-del]").forEach(b => b.addEventListener("click", () => {
     if(p.plansDel !== b.dataset.planDel){ p.plansDel = b.dataset.planDel; render(); return; }
     const list = loadPlans().filter(y => y.id !== b.dataset.planDel); savePlans(list); p.plansDel = null; p.plansMsg = "Deleted."; render();
@@ -6257,7 +6262,7 @@ function renderPlan(app, tabsHtml){
   document.querySelectorAll("[data-delobs]").forEach(b => b.addEventListener("click", () => { const list = loadObst(p.loc); list.splice(+b.dataset.delobs, 1); saveObst(p.loc, list); render(); }));
   const ct = $("planCalTitle"), cn = $("planCalNotes");
   if(ct) ct.addEventListener("input", () => { p.calTitle = ct.value; saveUi(); });
-  if(cn) cn.addEventListener("input", () => { p.calNotes = cn.value; saveUi(); });
+  if(cn) cn.addEventListener("input", () => { p.calNotes = cn.value; saveUi(); planKeepNotes(p); const nw = $("planNotesWhere"); if(nw) nw.textContent = planNotesWhere(p); });
   const nb = $("planCardNotes");
   if(nb) nb.addEventListener("change", () => { p.cardNoNotes = !nb.checked; saveUi(); });
   const pb = $("planPrint");
@@ -7878,11 +7883,12 @@ function applyBigText(on){
   const restore = o => {
     let np = 0, no = 0, ns = 0, hp = 0, ho = 0, hs = 0, full = 0;   // new ones, ones already here, and spots that did not fit
     const plans = loadPlans(), have = new Set(plans.map(x => x.link));
+    const noteOf = x => String((x && x.notes) || "").slice(0, 600);
     (Array.isArray(o.plans) ? o.plans : []).slice(0, 60).forEach(x => {
       if(!x || typeof x.link !== "string" || typeof x.name !== "string" || !/[?&]view=plan(&|$)/.test(x.link) || x.link.length > 6000) return;
-      if(have.has(x.link)){ hp++; return; }
+      if(have.has(x.link)){ hp++; const y = plans.find(z => z.link === x.link); if(y && !y.notes && noteOf(x)) y.notes = noteOf(x); return; }
       const clean = t => String(t || "").replace(/[<>]/g, "").slice(0, 80);
-      plans.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: clean(x.name) || "Plan", link: x.link, place: clean(x.place), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null, ts: +x.ts || Date.now() });
+      plans.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: clean(x.name) || "Plan", link: x.link, place: clean(x.place), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null, ts: +x.ts || Date.now(), notes: noteOf(x) });
       have.add(x.link); np++;
     });
     savePlans(plans);
