@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9zd -->
+<!-- Afterglow v2.8.9ze -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1071,7 +1071,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9zd</div>
+    <div class="test-ver">🧪 TEST · v2.8.9ze</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3880,7 +3880,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9zd (test)";
+const RATE_VER = "2.8.9ze (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -6209,7 +6209,9 @@ function renderPlan(app, tabsHtml){
   document.querySelectorAll("[data-plan-load]").forEach(b => b.addEventListener("click", () => { const x = loadPlans().find(y => y.id === b.dataset.planLoad); if(x) openPlanLink(x.link, x.name, x); }));
   document.querySelectorAll("[data-plan-del]").forEach(b => b.addEventListener("click", () => {
     if(p.plansDel !== b.dataset.planDel){ p.plansDel = b.dataset.planDel; render(); return; }
-    const list = loadPlans().filter(y => y.id !== b.dataset.planDel); savePlans(list); p.plansDel = null; p.plansMsg = "Deleted."; render();
+    const gone = loadPlans().find(y => y.id === b.dataset.planDel), list = loadPlans().filter(y => y.id !== b.dataset.planDel); savePlans(list);
+    // 2.8.9ze: the deleted plan's notes leave the screen with it; notes typed for something else stay
+    if(gone && p.savedId === gone.id){ if((p.calNotes || "") === (gone.notes || "")) p.calNotes = ""; p.savedId = null; saveUi(); } p.plansDel = null; p.plansMsg = "Deleted."; render();
   }));
   const plx = $("planLinkClear"); if(plx) plx.addEventListener("click", () => { const q = $("planLoadLink"); q.value = ""; q.focus(); });
   const plb = $("planLoadBtn"); if(plb) plb.addEventListener("click", () => { const v = ($("planLoadLink").value || "").trim(); if(!v){ p.plansMsg = "Paste a plan link first."; render(); return; } openPlanLink(v, ""); });
