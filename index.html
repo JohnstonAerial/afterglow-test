@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9y -->
+<!-- Afterglow v2.8.9z -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1070,7 +1070,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9y</div>
+    <div class="test-ver">🧪 TEST · v2.8.9z</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3372,13 +3372,14 @@ function timelapseSharedTip(items, windAvailable){
 // It only adds a note: the window times themselves still come from the forecast.
 function timelapseLiveCheck(result, eventIso, mode){
   try{
-    const sun = result && result.sun; if(!sun || !sun.points || !sun.points.length) return null;
+    // 2.8.9z: it speaks only for the By day window, and only when that window is within the next three hours
+    const sun = result && result.sun; if(!sun || !sun.bestRun || !(sun.bestRun.avg >= 45) || timelapseSunsetOnly(sun)) return null;
     const o = liveObsFor(eventIso, mode); if(!o) return null;
     const h = o.high, lm = o.lm;
     if(h == null && lm == null) return null;
     const obs = Math.round(100 * (1 - (1 - (h == null ? 0 : h) / 100) * (1 - (lm == null ? 0 : lm) / 100)));
     const now = Date.now();
-    const pts = sun.points.filter(p => { const t = (result.toReal ? result.toReal(p.time) : p.time).getTime(); return t >= now - 3600000 && t <= now + 3 * 3600000; });
+    const pts = sun.bestRun.points.filter(p => { const t = (result.toReal ? result.toReal(p.time) : p.time).getTime(); return t >= now - 3600000 && t <= now + 3 * 3600000; });
     if(!pts.length) return null;
     const fc = Math.round(pts.reduce((a, p) => a + p.cloud, 0) / pts.length);
     const diff = obs - fc;
@@ -3436,7 +3437,7 @@ function timelapseCardHTML(result){
   const tip = hasWin ? timelapseSharedTip([["By day", result.sun], ["By moonlight", result.moon]].filter(x => good(x[1]) && !timelapseSunsetOnly(x[1])).map(x => ({ label: x[0], run: x[1].bestRun })), result.windAvailable) : "";
   return head + body + (tip ? `<div class="tm-note">${tip}</div>` : "")
     + (hasWin && !result.windAvailable ? `<div class="tm-note">High-altitude wind is unavailable right now, so this uses cloud cover alone and is rougher than usual.</div>` : "")
-    + (result.liveMsg ? `<div class="tm-note"><b style="color:var(--sand);font-weight:600">Live check:</b>${result.liveMsg.slice(11)}</div>` : "");
+    + (result.liveMsg ? `<div class="tm-note"><b style="color:var(--sand);font-weight:600">By day live check:</b>${result.liveMsg.slice(11)}</div>` : "");
 }
 
 // A "Collapse" link at the bottom of the longer folds, so you don't have to scroll back up to the header to close one.
@@ -3878,7 +3879,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9y (test)";
+const RATE_VER = "2.8.9z (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4461,6 +4462,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
     </div>`;
   const skyExtra = (s.hazeFromVis ? ` · <span class="nw">Vis ${fmtVis(s.vis)}</span>` : "") + (s.precip >= 20 ? ` · <span class="nw">Rain ${Math.round(s.precip)}%</span>` : "");
   html += uiFold("sky", `<span>☁️ Sky breakdown (forecast)</span> <span class="sub"><span class="nw">High ${Math.round(sF.high)}%</span> · <span class="nw">Mid ${Math.round(sF.mid)}%</span> · <span class="nw">Low ${Math.round(sF.low)}%</span>${skyExtra}</span>`, skyInner);
+  html += spotsFoldHtml();   // 2.8.9z: with the sunrise and sunset cards, ahead of the Moon and night ones
 
   const moon = computeMoonInfoPlace(parseLocalDate(daily.time[activeDay]), loc.lat, loc.lon, sunrise, sunset);
   const timelapse = scanTimelapseWindow(parseLocalDate(daily.time[activeDay]), loc.lat, loc.lon, hourly, frameR, sunrise, sunset);
@@ -4486,7 +4488,6 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   html += uiFold("moon", `<span>🎞 Cloud timelapse &amp; <span id="moonEmoji">${moon.emoji}</span> Moon</span> <span class="sub"><span id="moonPh">${moon.phaseName}</span> · <span class="nw" id="moonPct">${moon.illumPct}% lit</span>${tlSum}</span>`, `${timelapseCardHTML(timelapse)}<div id="moonSlot">${moonCardHTML(moon)}</div>${moonMoreHTML(moon)}`, "moonfold");
   html += darkSkyHtml();   // 2.8.9a
 
-  html += spotsFoldHtml();
   html += checklistBtnHtml(state.loc, "todayChk");
   app.innerHTML = html; hoistTabs();
   spotsFill();
