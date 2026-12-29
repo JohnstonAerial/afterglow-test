@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9zb -->
+<!-- Afterglow v2.8.9zc -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -725,6 +725,7 @@ timesApply();
   .hp-c summary::after, .hp-l a::after{ content:""; flex:none; width:8px; height:8px; margin:-4px 3px 0 auto; border:solid var(--slate); border-width:0 2px 2px 0; transform:rotate(45deg); } .hp-l a::after{ margin-top:0; transform:rotate(-45deg); }
   .hp-c details[open] > summary, .hp-bak > summary{ font-weight:700; } .hp-c details[open] > summary::after, .hp-bak[open] > summary::after{ margin-top:4px; transform:rotate(225deg); }
   .hp-c p, .hp-c li{ margin:0; font-size:14px; line-height:1.5; color:var(--slate); } .hp-c p{ padding:0 0 13px; } .hp-c p b, .hp-c li b{ color:var(--sand); font-weight:600; }
+  .sc-notes{ display:flex; align-items:center; gap:9px; margin:0 0 10px; min-height:32px; font-size:14px; color:var(--sand); cursor:pointer; } .sc-notes input{ width:19px; height:19px; flex:none; margin:0; accent-color:var(--gold); }
   .hp-c ul{ margin:0; padding:0 0 6px 18px; } .hp-c li{ margin:0 0 8px; } .hp-bak{ border-color:var(--gold); } .hp-bak > summary{ font-size:16px; }
   .hp-go{ display:block; min-height:44px; margin:-7px 0 5px; padding:0; border:0; background:none; color:var(--gold); font-family:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
   #helpBack{ position:fixed; z-index:1105; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom, 0px)); display:flex; width:max-content; max-width:calc(100vw - 20px); border:1.5px solid var(--gold); border-radius:14px; background:var(--panel); box-shadow:0 4px 16px rgba(0,0,0,.35); overflow:hidden; }
@@ -1070,7 +1071,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9zb</div>
+    <div class="test-ver">🧪 TEST · v2.8.9zc</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1165,11 +1166,11 @@ timesApply();
 <div class="modal-backdrop" id="helpBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <h3 id="helpTitle" tabindex="-1">Help</h3>
-    <details class="hp-c hp-bak" open><summary>💾 Back up your setup</summary><p>Everything you set up lives only on this device. If it is lost, or the browser is cleared, a backup is the only way to get it back.</p><ul>
-      <li><b>Back up whenever you save or change</b> a plan, a spot or a thing in the way.</li>
-      <li><b>Each browser and each Home Screen icon keeps its own copy.</b> They do not share with each other or with your other devices.</li>
-      <li><b>To match your devices,</b> save a file on one, send it to the other and restore it there. Restoring adds the plans and spots to what is already there, and brings back your home place and settings. If that device has plans or spots that are not in the backup, it lists them and asks: <b>Keep them too</b>, or <b>Match the backup</b> to remove them. Alerts are not included, so turn those on again on each device.</li>
-      <li><b>Keep the file somewhere else too,</b> like iCloud Drive, Google Drive or an email to yourself.</li></ul>
+    <details class="hp-c hp-bak" open><summary>💾 Back up your setup</summary><p>Everything you set up is saved only on this device, in the browser or installed app where you set it up. A backup is also how you <b>move your setup to another browser, app or device</b>. If the device is lost, or that browser or app is cleared or removed, a backup is the only way to get it back.</p><ul>
+      <li><b>Back up whenever you save or change</b> a plan, a spot, a thing in the way or a setting.</li>
+      <li><b>Each browser and each Home Screen app keeps its own copy.</b> They do not share with each other or with your other devices.</li>
+      <li><b>To move or match your setup:</b> tap <b>Save file</b> or <b>Copy code</b>, then restore it on the other browser, app or device.<br><br><b>Restoring</b> adds the backup’s plans, spots and things in the way, and brings your home place and settings. If something there is not in the backup, you choose: <b>Keep them too</b>, or <b>Match the backup</b> to remove it.<br><br><b>Alerts are not included.</b> Turn them on again there.</li>
+      <li><b>Keep a copy somewhere else too,</b> the file or the code, like iCloud Drive, Google Drive or an email to yourself.</li></ul>
       <button type="button" class="hp-go" data-to="backup">Open Back up &amp; restore ›</button></details>
     <h4>The score</h4><div class="hp-c">
       <details><summary>What do the scores mean?</summary><p>The score runs from 0 to 100, with a word for each part: <b>Flat</b>, <b>Fair</b>, <b>Good</b>, <b>Great</b> and <b>Epic</b>. It is about how much color the sky is likely to have, not whether the weather is nice. A clear blue evening often scores Fair, because there are no clouds to light up.</p><button type="button" class="hp-go" data-to="scores">See the five words ›</button></details>
@@ -1189,14 +1190,14 @@ timesApply();
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
-      <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
-      <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
-      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
+      <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>, or send the <b>shoot card</b>. Its QR code opens the same plan. Your notes are not in the link or the QR code, but the printed card shows them unless you untick <b>Include my notes on the card</b>.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
+      <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, two diagrams (a compass with the sunrise, sunset and Moon directions, and the view at sunrise or sunset) and a <b>QR code that opens this plan</b>. Untick <b>Include my notes on the card</b> to leave your notes off. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
+      <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Sun or Moon isn’t up, its button shows the next <b>rise</b> and its time, and the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
     <h4>Alerts and your phone</h4><div class="hp-c">
-      <details><summary>How do I get alerts?</summary><p><b>Afterglow has to be on your Home Screen first.</b> Alerts do not work from a browser page. Add it, open it from its icon, tap the bell, pick your alerts and tap <b>Save</b>. Your phone then asks for permission: allow it. You can ask for only Good skies or better.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
-      <details><summary>How do I put it on my Home Screen?</summary><p>On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>. On a Mac, use <b>Share</b>, then <b>Add to Dock</b> in Safari. The icon keeps its own copy of your plans and spots, so back up in the browser first and restore in the icon.</p></details>
-      <details><summary>Why am I not getting alerts?</summary><p>Check four things. Afterglow was opened from its icon when you turned them on. You tapped <b>Save</b>. Your phone’s own settings allow notifications from Afterglow. And <b>Only if the forecast is</b> is not set so high that most days do not count. If you moved to a new place, open the bell and tap <b>Save</b> again.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
+      <details><summary>How do I get alerts?</summary><p><b>Add Afterglow to your Home Screen or Dock first</b>, because alerts don’t work in a browser tab. Open it from that icon and tap the <b>bell</b>.</p><ul><li><b>What:</b> sunrise, sunset, morning golden hour, evening golden hour</li><li><b>Which skies</b> (sunrise and sunset only): Any sky, Good or better, Great or better, or Epic only</li><li><b>How far ahead:</b> 15, 30, 60 or 90 minutes</li></ul><p>Tap <b>Save</b> and allow notifications. If you change location, open the bell and <b>Save</b> again to move your alerts.</p><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
+      <details><summary>How do I put it on my Home Screen?</summary><p>On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>. On a Mac, use <b>Share</b>, then <b>Add to Dock</b> in Safari. The Home Screen app keeps its own copy of your plans and spots, separate from Safari. So back up in Safari first, then restore in the app.</p></details>
+      <details><summary>Why am I not getting alerts?</summary><p>Check these:</p><ul><li>You turned alerts on in the <b>Home Screen or Dock app</b>, not a browser tab.</li><li>You tapped <b>Save</b>.</li><li>Your device’s settings allow notifications from Afterglow.</li><li><b>Only if the forecast is</b> isn’t set so high that most days don’t count.</li><li>If you changed location, open the bell and tap <b>Save</b> again.</li></ul><button type="button" class="hp-go" data-to="alerts">Open the alerts ›</button></details>
       <details><summary>Does it work with no signal?</summary><p>Partly. The app opens, and Sun and Moon directions are worked out on your device. The forecast, the map and place search need a signal. Without one, <b>Today</b> shows the last forecast and says it is old.</p></details>
       <details><summary>How do I change the units, text size or colors?</summary><p>Tap the three dots at the top right, then <b>Settings</b>. You can pick miles or kilometers, larger text, light or dark, and which times show on <b>Today</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
       <details><summary>Does the app keep my information?</summary><p>There is no account and there are no ads. Your plans, spots and settings stay on your device. To get the forecast, the app sends the location to the weather service. If you turn on alerts, your place and choices are stored so they can be sent, and removed when you turn them off. The public website counts visits, without cookies or personal information.</p><button type="button" class="hp-go" data-to="privacy">Read the privacy details ›</button></details>
@@ -3879,7 +3880,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9zb (test)";
+const RATE_VER = "2.8.9zc (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -5003,7 +5004,7 @@ function planPrintHtml(p, pl, qr){
   }
   const sk = [["evening", "Sunset"], ["morning", "Sunrise"]].map(([m, n]) => { const t = planSkyLine(p, sun, m); return t ? n + " " + t : ""; }).filter(Boolean);
   const sky = `<h2>Sky outlook</h2><div class="pr-note" style="font-size:12px;">${sk.length ? esc(sk.join(" · ")) + ". A snapshot of the forecast on " + esc(planDayLabel(new Date().toISOString().slice(0, 10))) + "; it can change." : "This date is outside the forecast window, so there is no sky score. Directions and times above are still exact."}</div>`;
-  const nt = (p.calNotes || "").trim().slice(0, 600), longNote = nt.length > 200;
+  const nt = (p.cardNoNotes ? "" : p.calNotes || "").trim().slice(0, 600), longNote = nt.length > 200;
   const notes = !nt ? "" : longNote ? `<div class="pr-note" style="margin-top:8px;">My notes continue on page 2.</div><div style="break-before:page;page-break-before:always;"><h2 style="margin-top:0">My notes · ${esc(planEventTitle(p))}</h2><div class="pr-box" style="font-size:13px;line-height:1.5;">${esc(nt)}</div></div>` : `<h2>My notes</h2><div class="pr-box">${esc(nt)}</div>`;
   const title = planEventTitle(p);
   let hzBlock = "";
@@ -5012,6 +5013,7 @@ function planPrintHtml(p, pl, qr){
     if(ev){
       const S0 = bodyHorizontal(Astronomy.Body.Sun, ev, p.loc.lat, p.loc.lon), M0 = bodyHorizontal(Astronomy.Body.Moon, ev, p.loc.lat, p.loc.lon);
       const hzo = planHorizonInner(p, pl, tz, ev, S0, M0, sun);
+      if(hzo && hzo.svg) hzo.svg = hzo.svg.replace(/<g><rect[^>]*\/><text[^>]*>Drop a Subject pin to center this view<\/text><\/g>/, "");   // that hint is for the screen, not the card
       if(hzo && hzo.svg) hzBlock = `<h2>View at ${em === "morning" ? "sunrise" : "sunset"} · ${esc(String(hzo.label).toLowerCase())}</h2><div style="max-width:340px;">${hzo.svg.replace(/hzSky/g, "hzSkyP")}</div><div class="pr-note">Flat horizon, with what you entered in the way. Sun and Moon at ${ft(ev)}.</div>`;
     }
   }catch(e){ console.error("Print horizon failed:", e); }
@@ -5266,7 +5268,7 @@ function saveUi(){
   try{
     const o = { view: state.view };
     const p = state.plan;
-    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", vmode: p.vmode, alt: p.alt, unit: p.unit, steps: p.steps };
+    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", cardNoNotes: !!p.cardNoNotes, vmode: p.vmode, alt: p.alt, unit: p.unit, steps: p.steps };
     localStorage.setItem(UI_KEY, JSON.stringify(o));
   }catch(e){}
 }
@@ -5282,7 +5284,7 @@ function restoreUi(){
       try{ if(q.unit === "m" && !localStorage.getItem(UNITS_KEY)) setUnits("km"); }catch(e){}
       const stale = q.date && q.date < planToday(q.loc.tz);
       state.plan = { loc: q.loc, date: stale ? null : (q.date || null), subject: q.subject && isFinite(q.subject.lat) ? q.subject : null,
-        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", calNotes: q.calNotes || "", vmode: q.vmode, alt: q.alt, unit: q.unit, steps: q.steps, searching: false, results: [], msg: "" };
+        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", cardNoNotes: !!q.cardNoNotes, calNotes: q.calNotes || "", vmode: q.vmode, alt: q.alt, unit: q.unit, steps: q.steps, searching: false, results: [], msg: "" };
     }
   }catch(e){}
 }
@@ -5709,7 +5711,7 @@ function renderPlan(app, tabsHtml){
   cap("chk", i0);
   i0 = html.length;
   // 2.8.0y: everything about links (copy, share, open) lives in My plans; this card is for the shoot itself
-  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height and what's in the way. It also has a <b>QR code</b>. Scan it with a phone's camera to open this plan, or share the card so others can open it too.</div>`)}</div>`;
+  html += `<div class="card" style="margin-bottom:12px;"><div class="label">Shoot card</div><div class="plan-seg" style="margin-bottom:8px;"><button class="plan-seg-b" id="planPrint">🖨 Print or save as PDF</button></div><label class="sc-notes"><input type="checkbox" id="planCardNotes"${p.cardNoNotes ? "" : " checked"}> Include my notes on the card</label>${planMore("sharehow", "About the shoot card", `<div class="note">The <b>shoot card</b> is one page to print or save as a PDF: compass, light times, subject, drone height and what's in the way. It also has a <b>QR code</b>. Scan it with a phone's camera to open this plan, or share the card so others can open it too. Untick <b>Include my notes on the card</b> to leave your notes off.</div>`)}</div>`;
   cap("share", i0);
   i0 = html.length;
   if(!p.calMode) p.calMode = "evening";
@@ -6256,6 +6258,8 @@ function renderPlan(app, tabsHtml){
   const ct = $("planCalTitle"), cn = $("planCalNotes");
   if(ct) ct.addEventListener("input", () => { p.calTitle = ct.value; saveUi(); });
   if(cn) cn.addEventListener("input", () => { p.calNotes = cn.value; saveUi(); });
+  const nb = $("planCardNotes");
+  if(nb) nb.addEventListener("change", () => { p.cardNoNotes = !nb.checked; saveUi(); });
   const pb = $("planPrint");
   if(pb) pb.addEventListener("click", async () => {
     pb.textContent = "Preparing…";
