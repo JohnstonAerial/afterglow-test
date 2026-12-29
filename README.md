@@ -26,6 +26,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 **2.8.9 (testing)**
 - **Dark sky tonight.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. Pick another day to see its night. Separate from the score; scoring unchanged.
+- **Restore can match your backup.** If this device has saved plans, saved spots or things in the way that are not in the backup, Restore lists them and asks: **Keep them too**, or **Match the backup** to remove them.
 
 **2.8.8 (testing)**
 - **What’s new opens in the app,** from the menu and from the New bar.

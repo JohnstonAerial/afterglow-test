@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9g -->
+<!-- Afterglow v2.8.9h -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -736,6 +736,13 @@ timesApply();
   /* 2.8.5i: the x in every other text box */
   :root { --xi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%233a3f63'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='%23f5e6d3' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); } html[data-theme="light"] { --xi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d5d3d0'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='%232a2a35' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .xt:not(:placeholder-shown):not(:disabled) { padding-right: 38px !important; background-image: var(--xi) !important; background-repeat: no-repeat !important; background-size: 20px 20px !important; background-position: right 11px center !important; }
+  .ra{ position:fixed; inset:0; z-index:9990; display:flex; align-items:flex-start; justify-content:center; padding:5vh 12px 24px; overflow-y:auto; -webkit-overflow-scrolling:touch; background:rgba(0,0,0,.6); }
+  .ra-box{ width:100%; max-width:420px; box-sizing:border-box; padding:20px 18px 12px; border:1px solid var(--ring2); border-radius:18px; background:var(--panel); color:var(--sand); box-shadow:0 8px 30px rgba(0,0,0,.4); }
+  .ra-box h2{ margin:0 0 8px; font-size:20px; } .ra-box p{ margin:0 0 12px; font-size:15px; line-height:1.45; color:var(--slate); } .ra-box p.ra-b{ margin-bottom:8px; font-weight:600; color:var(--sand); }
+  .ra-box ul{ margin:0 0 14px; padding:8px 12px 8px 30px; max-height:26vh; overflow-y:auto; border:1px solid var(--ring2); border-radius:12px; font-size:15px; line-height:1.6; }
+  .ra-x{ display:block; width:100%; box-sizing:border-box; min-height:48px; margin:8px 0 0; padding:9px 14px; border:1px solid var(--ring); border-radius:12px; background:none; color:var(--sand); font:inherit; text-align:center; cursor:pointer; }
+  .ra-x b{ display:block; font-size:16px; font-weight:600; } .ra-x small{ display:block; margin-top:1px; font-size:13.5px; color:var(--slate); } .ra-x.bad b{ color:#ef7a63; } .ra-x.no{ border:0; min-height:44px; }
+  html[data-theme="light"] .ra-x.bad b{ color:#b3361f; }
   textarea.xt:not(:placeholder-shown):not(:disabled) { background-position: right 11px top 11px !important; }
   /* 2.8.5a: an x inside a search box, only while something is typed */
   .cx{ position:relative; display:flex; flex:1 1 auto; min-width:0; }
@@ -1051,7 +1058,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9g</div>
+    <div class="test-ver">🧪 TEST · v2.8.9h</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1103,7 +1110,7 @@ timesApply();
         <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div><div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div><div class="set-row nb"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div><div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div></div>
     </div>
     <div id="spNew" hidden><h2 tabindex="-1">What’s new in 2.8</h2>
-      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
+      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look.</p></div><div><b>Restore can match your backup</b><p>If this device has plans or spots that are not in the backup, restoring now asks whether to keep them or remove them.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
       <div class="sp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener">Earlier versions on GitHub</a></div>
     </div>
     <div id="spAbout" hidden><h2 tabindex="-1">About this app</h2>
@@ -1149,7 +1156,7 @@ timesApply();
     <details class="hp-c hp-bak" open><summary>💾 Back up your setup</summary><p>Everything you set up lives only on this device. If it is lost, or the browser is cleared, a backup is the only way to get it back.</p><ul>
       <li><b>Back up whenever you save or change</b> a plan, a spot or a thing in the way.</li>
       <li><b>Each browser and each Home Screen icon keeps its own copy.</b> They do not share with each other or with your other devices.</li>
-      <li><b>To match your devices,</b> save a file on one, send it to the other and restore it there. Restoring adds the plans and spots to what is already there, and brings back your home place and settings. Alerts are not included, so turn those on again on each device.</li>
+      <li><b>To match your devices,</b> save a file on one, send it to the other and restore it there. Restoring adds the plans and spots to what is already there, and brings back your home place and settings. If that device has plans or spots that are not in the backup, it lists them and asks: <b>Keep them too</b>, or <b>Match the backup</b> to remove them. Alerts are not included, so turn those on again on each device.</li>
       <li><b>Keep the file somewhere else too,</b> like iCloud Drive, Google Drive or an email to yourself.</li></ul>
       <button type="button" class="hp-go" data-to="backup">Open Back up &amp; restore ›</button></details>
     <h4>The score</h4><div class="hp-c">
@@ -1194,7 +1201,7 @@ timesApply();
     <div class="bk-msg" id="bkMsgA" role="status"></div>
     <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
-    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here, and brings back your home place, units, text size, theme and sky rating card setting.</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here. If something here is not in the backup, you choose whether to keep it. It also brings back your home place, units, text size, theme and sky rating card setting.</div>
     <span class="cx cx-bk"><textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><button type="button" class="cx-b" id="bkClear" aria-label="Clear the code"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
@@ -3830,7 +3837,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9g (test)";
+const RATE_VER = "2.8.9h (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7769,12 +7776,51 @@ function applyBigText(on){
     }catch(e){}
     return { np, no, ns, hp, ho, hs, full, loc: okLoc(o.loc) };
   };
+  // 2.8.9h: what is on this device but not in the backup (plans, spots, things in the way). A kind the backup file does not hold at all is left alone.
+  const obSig = z => [z.type, Math.round(z.a1), Math.round(z.a2), Math.round(z.d), Math.round(z.h)].join(",");
+  const extras = o => {
+    const x = { plans: [], spots: [], obst: [] };
+    if(Array.isArray(o.plans)){ const L = new Set(o.plans.filter(Boolean).map(y => y.link)); x.plans = loadPlans().filter(y => !L.has(y.link)); }
+    if(Array.isArray(o.spots)){ const S = o.spots.filter(okLoc); x.spots = loadSpots().filter(y => !S.some(q => spotSame(q, y))); }
+    if(o.obst && typeof o.obst === "object"){ const all = jget(OBST_KEY, {}); Object.keys(all || {}).forEach(k => { if(!Array.isArray(all[k])) return; const S = new Set((Array.isArray(o.obst[k]) ? o.obst[k] : []).filter(Boolean).map(obSig)); all[k].forEach(z => { if(z && !S.has(obSig(z))) x.obst.push({ k, z }); }); }); }
+    return x;
+  };
+  const dropExtras = x => {
+    if(x.plans.length){ const d = new Set(x.plans.map(y => y.id)); savePlans(loadPlans().filter(y => !d.has(y.id))); }
+    if(x.spots.length) writeSpots(loadSpots().filter(y => !x.spots.some(q => q.lat === y.lat && q.lon === y.lon && q.name === y.name)));
+    if(x.obst.length){ const all = jget(OBST_KEY, {}); x.obst.forEach(({ k, z }) => { if(!Array.isArray(all[k])) return; all[k] = all[k].filter(q => obSig(q) !== obSig(z)); if(!all[k].length) delete all[k]; }); try{ localStorage.setItem(OBST_KEY, JSON.stringify(all)); }catch(e){} }
+  };
+  const askExtras = (o, x, go) => {
+    const E = (t, c, v) => { const e = document.createElement(t); if(c) e.className = c; if(v != null) e.textContent = v; return e; }, back = document.activeElement;
+    const n = x.plans.length + x.spots.length + x.obst.length, one = n === 1, when = o.saved && !isNaN(new Date(o.saved)) ? new Date(o.saved).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+    const ov = E("div", "ra"), bx = E("div", "ra-box"); ov.id = "raAsk"; bx.setAttribute("role", "dialog"); bx.setAttribute("aria-modal", "true"); bx.setAttribute("aria-labelledby", "raT");
+    const h = E("h2", null, "Restore this backup?"); h.id = "raT"; bx.append(h, E("p", null, (when ? "It is from " + when + ". " : "") + "It brings back your home place and settings."));
+    bx.append(E("p", "ra-b", "This device has " + list([x.plans.length ? cnt(x.plans.length, "saved plan") : "", x.spots.length ? cnt(x.spots.length, "saved spot") : "", x.obst.length ? cnt(x.obst.length, ...OBW) : ""].filter(Boolean)) + " not in the backup:"));
+    const ul = E("ul"); ul.tabIndex = 0; ul.setAttribute("aria-label", "Not in the backup");
+    x.plans.forEach(y => ul.append(E("li", null, "Plan: " + y.name))); x.spots.forEach(y => ul.append(E("li", null, "Spot: " + y.name))); x.obst.forEach(y => ul.append(E("li", null, "In the way: " + (y.z.name || "Obstacle")))); bx.append(ul);
+    const shut = () => { ov.remove(); document.removeEventListener("keydown", key, true); try{ if(back && back.focus) back.focus({ preventScroll: true }); }catch(e){} };
+    const B = (t, sub, c, f) => { const b = E("button", "ra-x " + c); b.type = "button"; b.append(E("b", null, t)); if(sub) b.append(E("small", null, sub)); b.onclick = f; bx.append(b); return b; };
+    const first = B(one ? "Keep it too" : "Keep them too", "Adds what is in the backup. Removes nothing.", "", () => { shut(); go(false); });
+    B("Match the backup", "Removes " + (one ? "it" : "those " + n) + " from this device.", "bad", () => { shut(); go(true); });
+    const last = B("Cancel", "", "no", shut);
+    function key(e){
+      if(e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); shut(); return; }
+      if(e.key !== "Tab") return; const a = document.activeElement; e.stopImmediatePropagation();
+      if(e.shiftKey && (a === ul || !ov.contains(a))){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && (a === last || !ov.contains(a))){ e.preventDefault(); ul.focus(); }
+    }
+    ov.append(bx); ov.addEventListener("click", e => { e.stopPropagation(); if(e.target === ov) shut(); }); document.addEventListener("keydown", key, true); document.body.append(ov); first.focus({ preventScroll: true });
+  };
   const run = text => {
     let o; try{ o = fromText(text); }catch(e){ say(e && e.agMsg ? e.agMsg : "That doesn't look like an AfterGlow backup.", true); return; }
+    const x = extras(o);
+    if(x.plans.length || x.spots.length || x.obst.length){ say(""); askExtras(o, x, match => finish(o, match ? x : null)); } else finish(o, null);
+  };
+  const finish = (o, x) => {
+    if(x) dropExtras(x);
     const r = restore(o);
     // 2.8.3a: says what came back, saved spots too, and what was already here
     const added = [r.ns ? cnt(r.ns, "saved spot") : "", r.np ? cnt(r.np, "saved plan") : "", r.no ? cnt(r.no, ...OBW) : ""].filter(Boolean), old = [r.hs ? cnt(r.hs, "saved spot") : "", r.hp ? cnt(r.hp, "saved plan") : "", r.ho ? cnt(r.ho, ...OBW) : ""].filter(Boolean);
-    const done = "Restored " + list(added.concat(r.loc ? ["your home place", "settings"] : ["your settings"])) + "." + (old.length ? " Already here: " + list(old) + "." : "") + (r.full ? " " + cnt(r.full, "saved spot") + " did not fit. You can keep " + SPOTS_MAX + "." : "");
+    const done = "Restored " + list(added.concat(r.loc ? ["your home place", "settings"] : ["your settings"])) + "." + (old.length ? " Already here: " + list(old) + "." : "") + (r.full ? " " + cnt(r.full, "saved spot") + " did not fit. You can keep " + SPOTS_MAX + "." : "") + (x ? " Removed: " + list([x.plans.length ? cnt(x.plans.length, "saved plan") : "", x.spots.length ? cnt(x.spots.length, "saved spot") : "", x.obst.length ? cnt(x.obst.length, ...OBW) : ""].filter(Boolean)) + "." : "");
     say(done + " Reloading…");
     // 2.5.25d (test): the page reloads to apply the restore and lands on Today, which used to wipe the message in about a second. Keep it and show it again after the reload.
     try{ sessionStorage.setItem("ag_restored_msg", done); }catch(e){}
