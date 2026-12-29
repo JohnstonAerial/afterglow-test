@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9w -->
+<!-- Afterglow v2.8.9x -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1070,7 +1070,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9w</div>
+    <div class="test-ver">🧪 TEST · v2.8.9x</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1176,7 +1176,7 @@ timesApply();
       <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again closer to the time.</p></details>
       <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
-      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below run from sunset to sunrise.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
+      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn, and is named for that evening, such as Monday night.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below run from sunset to sunrise.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
       <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
     </div>
     <h4>Places and days</h4><div class="hp-c">
@@ -3876,7 +3876,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9w (test)";
+const RATE_VER = "2.8.9x (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4163,7 +4163,9 @@ function darkSkyHtml(){
     ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}
     <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them.</div>`;
   const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
-  return uiFold("dark", `<span>\u{1F30C} Dark sky ${N.tonight ? "tonight" : day + " night"}</span> <span class="sub">${sum.map(nw).join(" \u00b7 ")}</span>`, body, "moonfold darkfold");
+  // after midnight the night under way began yesterday, so it goes by that evening's name: the date bar already shows the new day
+  const past = N.dn < Date.now() && new Date(N.dn).toLocaleDateString("en-US", o) !== new Date().toLocaleDateString("en-US", o);
+  return uiFold("dark", `<span>\u{1F30C} Dark sky ${N.tonight && !past ? "tonight" : day + " night"}</span> <span class="sub">${sum.map(nw).join(" \u00b7 ")}</span>`, body, "moonfold darkfold");
 }
 // 2.8.9g: the Dark sky card keeps up with the clock too (once a minute and when the app is reopened): only its words and body change, so it stays open or closed.
 function darkTick(){

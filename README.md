@@ -26,7 +26,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 **2.8.9 (testing)**
 - **Cloud timelapse & Moon.** The card formerly called Timelapse & Moon now lists times **By day** and **By moonlight**; a window that has passed drops off; **Moon up too** shows under By day when the Moon is in the sky then.
-- **Dark sky.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. It shows the night that starts on the day you pick (sunset to the next sunrise), whether Sunrise or Sunset is selected; after midnight, today's card stays on the current night until dawn. Separate from the score; scoring unchanged.
+- **Dark sky.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. It shows the night that starts on the day you pick (sunset to the next sunrise), whether Sunrise or Sunset is selected; after midnight, today's card stays on the current night until dawn and is named for that evening (such as Monday night). Separate from the score; scoring unchanged.
 - **New plan.** On the Plan tab, **New plan** above the map clears the last plan and walks you through two taps: where you will stand, then what you want to shoot. It asks first if the plan on screen is not saved.
 - **Restore can match your backup.** If this device has saved plans, saved spots or things in the way that are not in the backup, Restore lists them and asks: **Keep them too**, or **Match the backup** to remove them.
 
