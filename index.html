@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9i -->
+<!-- Afterglow v2.8.9j -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -806,6 +806,12 @@ timesApply();
   .plan-saved-x{ flex:0 0 auto; background:transparent; border:1px solid var(--line); color:var(--slate); border-radius:12px; padding:0 12px; font-family:inherit; font-size:13px; cursor:pointer; }
   .plan-name-lbl{ display:block; font-size:12.5px; color: var(--slate); margin: 6px 0 4px; }
   .plan-tap-row{ margin: 0 0 8px; }
+  .np-b{ margin-left:auto; min-height:40px; padding:0 0 0 8px; border:0; background:none; color:var(--gold); font:inherit; font-size:14px; font-weight:600; white-space:nowrap; cursor:pointer; }
+  .np-steps{ position:relative; margin:0 0 10px; padding:12px 44px 12px 14px; border:1px solid var(--ring2); border-radius:14px; background:var(--card); color:var(--sand); font-size:14.5px; line-height:1.5; }
+  .np-x{ position:absolute; top:2px; right:2px; width:44px; height:44px; padding:0; border:0; background:none; color:var(--slate); font:inherit; font-size:15px; cursor:pointer; }
+  .np-use{ display:block; min-height:40px; margin:4px 0 -6px; padding:0; border:0; background:none; color:var(--gold); font:inherit; font-weight:600; text-align:left; cursor:pointer; }
+  html[data-theme="light"] .np-b, html[data-theme="light"] .np-use{ color:#8a5a00; }
+  .ra-box .ra-n{ color:var(--sand); }
   .hdr-top{ flex-wrap: wrap; row-gap: 8px; }
   .header-actions{ flex: 1 1 300px; gap: 6px; }
   #notifBtn, #textBtn{ padding-left: 9px; padding-right: 9px; }
@@ -1058,7 +1064,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9i</div>
+    <div class="test-ver">🧪 TEST · v2.8.9j</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1110,7 +1116,7 @@ timesApply();
         <div class="set-row"><span class="set-k">Golden and blue hour</span><div class="set-seg" role="group" aria-label="Golden and blue hour"><button type="button" data-times="gb" data-v="1">On</button><button type="button" data-times="gb" data-v="0">Off</button></div></div><div class="set-row"><span class="set-k">Best light</span><div class="set-seg" role="group" aria-label="Best light"><button type="button" data-times="best" data-v="1">On</button><button type="button" data-times="best" data-v="0">Off</button></div></div><div class="set-row nb"><span class="set-k">Nautical and astronomical</span><div class="set-seg" role="group" aria-label="Nautical and astronomical"><button type="button" data-times="na" data-v="1">On</button><button type="button" data-times="na" data-v="0">Off</button></div></div><div class="set-cap">For the All times list. Sunrise, sunset and the scored time always show; first and last light are the ends of blue hour.</div></div>
     </div>
     <div id="spNew" hidden><h2 tabindex="-1">What’s new in 2.8</h2>
-      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look.</p></div><div><b>Restore can match your backup</b><p>If this device has plans or spots that are not in the backup, restoring now asks whether to keep them or remove them.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
+      <div class="sp-c sp-new"><div><b>Dark sky tonight</b><p>A card on Today shows when it is fully dark with no Moon, the cloud forecast for those hours, and when the Milky Way is up and where to look.</p></div><div><b>New plan</b><p>On Plan, New plan above the map clears the last one and walks you through two taps: where you will stand, then what you want to shoot. It asks first if the plan on screen is not saved.</p></div><div><b>Restore can match your backup</b><p>If this device has plans or spots that are not in the backup, restoring now asks whether to keep them or remove them.</p></div><div><b>A menu at the top right</b><p>The three dots have Help, Back up &amp; restore, Settings and more. Settings has a page of its own, and your choices carried over.</p></div><div><b>How the score works, and privacy</b><p>Both are on About this app, in plain words, with a list of where the information comes from.</p></div><div><b>Collapse all from anywhere</b><p>When you scroll down with a card open, Collapse all floats at the bottom left. The small arrow beside it has Expand all.</p></div><div><b>A clearer Reality check</b><p>If airports see cloud toward the sunset and high cloud hides it from the satellite, the headline now says the airports agree with the forecast.</p></div><div><b>Help inside the app</b><p>Short answers about the score, places, planning, alerts and backups. Most have a link that opens the right page.</p></div><div><b>Point your phone is easier to follow</b><p>A bigger arrow, and a glow that grows as you turn toward the Sun or Moon. Pick the sunrise or sunset, the Sun now or the Moon now.</p></div><div><b>Now, Rise and Set in the camera view</b><p>Tap Sun or Moon to jump to now, the next rise or the next set.</p></div><div><b>Saved spots on Today and Plan</b><p>Both share one list, with room for ten. Tap the star beside a recent place to save it, then compare your spots on Today.</p></div><div><b>Street addresses in search</b><p>Results show the house number, street and town.</p></div><div><b>The light bar on Today</b><p>See golden hour, best light and last light at a glance. A dot shows where you are while it is happening.</p></div><div><b>Simpler Sky breakdown</b><p>Bars show how much cloud is overhead and how much is toward the sunrise or sunset.</p></div><div><b>Best day on Outlook</b><p>A Best tag marks the top one of the next 7 days, and a Flat or Fair day says why.</p></div><div><b>Fixed</b><p>In the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you. Today stays on the sunrise until morning golden hour is over.</p></div></div>
       <div class="sp-c hp-l"><a href="https://github.com/JohnstonAerial/afterglow-test#whats-new" target="_blank" rel="noopener">Earlier versions on GitHub</a></div>
     </div>
     <div id="spAbout" hidden><h2 tabindex="-1">About this app</h2>
@@ -1176,6 +1182,7 @@ timesApply();
     <h4>Planning a shoot</h4><div class="hp-c">
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
+      <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
       <details><summary>How do I save or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. To send one, use <b>Copy link</b> or <b>Share</b>. The link opens the same plan for the other person. Your notes are not in it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, the compass and a code to scan. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
       <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
@@ -3837,7 +3844,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9i (test)";
+const RATE_VER = "2.8.9j (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4700,6 +4707,47 @@ function planLink(p){
 const PLANS_KEY = "afterglow_plans";
 function loadPlans(){ try{ const a = JSON.parse(localStorage.getItem(PLANS_KEY)); return Array.isArray(a) ? a.filter(x => x && x.id && x.name && x.link) : []; }catch(e){ return []; } }
 function savePlans(a){ try{ localStorage.setItem(PLANS_KEY, JSON.stringify(a.slice(0, 40))); return true; }catch(e){ return false; } }
+function planAutoName(p){ const sub = p.subject && p.subject.name && p.subject.name !== "Subject" ? p.subject.name : ""; return (sub || p.loc.name) + " · " + planDayLabel(p.date); }
+// 2.8.9j: New plan. Asks first when the plan on screen is not among the saved ones. The time of day is left out of that check: dragging the bar to look around is not a change worth a question.
+const PLAN_STEPS_KEY = "ag_plansteps";
+function planStepsSeen(){ try{ return localStorage.getItem(PLAN_STEPS_KEY) === "1"; }catch(e){ return true; } }
+function planStepsDone(){ try{ localStorage.setItem(PLAN_STEPS_KEY, "1"); }catch(e){} }
+function planIsSaved(p){
+  const sig = l => { try{ const q = new URL(l, location.href).searchParams; let d = q.get("d") || ""; if(d < planToday(p.loc.tz)) d = planToday(p.loc.tz); return ["lat", "lon", "sl", "so", "sn", "sk", "vm", "al"].map(k => q.get(k) || "").join("|") + "|" + d; }catch(e){ return ""; } };
+  const me = sig(planLink(p)); return loadPlans().some(x => sig(x.link) === me);
+}
+function newPlan(p){
+  state.plan = { loc: p.loc, homeLoc: p.homeLoc, view: p.view, fold: p.fold, unit: p.unit, finder: p.finder, date: null, subject: null, tap: "you", steps: 1, searching: false, results: [], msg: "" };
+  saveUi(); render(); window.scrollTo({ top: 0, behavior: "instant" });
+}
+function askNewPlan(p){
+  const saved = planIsSaved(p), notes = !!((p.calNotes || "").trim() || (p.calTitle || "").trim());
+  if(saved && !notes){ newPlan(p); return; }
+  const E = (t, c, v) => { const e = document.createElement(t); if(c) e.className = c; if(v != null) e.textContent = v; return e; }, back = document.activeElement;
+  const ov = E("div", "ra"), bx = E("div", "ra-box"); ov.id = "npAsk"; bx.setAttribute("role", "dialog"); bx.setAttribute("aria-modal", "true"); bx.setAttribute("aria-labelledby", "npT");
+  const h = E("h2", null, "Start a new plan?"); h.id = "npT"; bx.append(h);
+  if(!saved){ const q = E("p", null, "The plan on screen is not saved: "), sn = p.subject && p.subject.name && p.subject.name !== "Subject" ? p.subject.name : ""; q.append(E("b", "ra-n", sn || "your subject")); q.append(" from " + (p.loc.name === "Dropped pin" ? "your pin on the map" : p.loc.name) + ", " + planDayLabel(p.date) + "."); bx.append(q); }
+  bx.append(E("p", null, "Starting new clears the subject, your height and the calendar notes, and goes back to today. Your saved plans are not touched." + (notes ? " Calendar notes are not kept in a saved plan, so copy them first if you need them." : "")));
+  const msg = E("p", "ra-b"); msg.hidden = true; msg.setAttribute("role", "alert"); bx.append(msg);
+  const shut = () => { ov.remove(); document.removeEventListener("keydown", key, true); };
+  const B = (t, sub, c, f) => { const b = E("button", "ra-x " + c); b.type = "button"; b.append(E("b", null, t)); if(sub) b.append(E("small", null, sub)); b.onclick = f; bx.append(b); return b; };
+  let first;
+  if(!saved) first = B("Save it, then start new", "Adds it to My plans", "", () => {
+    const list = loadPlans(), base = planAutoName(p).slice(0, 50), has = n => list.some(x => x.name.toLowerCase() === n.toLowerCase()); let name = base, k = 2; while(has(name)) name = base + " (" + (k++) + ")";
+    list.unshift({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() });
+    if(list.length > 40){ msg.textContent = "You have 40 saved plans, which is the most it keeps. Delete one in My plans first."; msg.hidden = false; return; }
+    if(!savePlans(list)){ msg.textContent = "Couldn't save in this browser (storage is full or blocked)."; msg.hidden = false; return; }
+    shut(); newPlan(p);
+  });
+  const go = B(saved ? "Start new" : "Start new without saving", "", "bad", () => { shut(); newPlan(p); });
+  const cancel = () => { shut(); try{ if(back && back.focus) back.focus({ preventScroll: true }); }catch(e){} }, last = B("Cancel", "", "no", cancel); first = first || go;
+  function key(e){
+    if(e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); cancel(); return; }
+    if(e.key !== "Tab") return; const a = document.activeElement; e.stopImmediatePropagation();
+    if(e.shiftKey && (a === first || !ov.contains(a))){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && (a === last || !ov.contains(a))){ e.preventDefault(); first.focus(); }
+  }
+  ov.append(bx); ov.addEventListener("click", e => { e.stopPropagation(); if(e.target === ov) cancel(); }); document.addEventListener("keydown", key, true); document.body.append(ov); first.focus({ preventScroll: true });
+}
 function planFromLink(search){
   try{
     const q = new URLSearchParams(search != null ? search : location.search);
@@ -5162,7 +5210,7 @@ function saveUi(){
   try{
     const o = { view: state.view };
     const p = state.plan;
-    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", vmode: p.vmode, alt: p.alt, unit: p.unit };
+    if(p && p.loc) o.plan = { loc: p.loc, date: p.date || null, subject: p.subject || null, min: p.min == null ? null : p.min, minSet: !!p.minSet, tap: p.tap, finder: p.finder, calMode: p.calMode, cal: p.cal || null, calTitle: p.calTitle || "", calNotes: p.calNotes || "", vmode: p.vmode, alt: p.alt, unit: p.unit, steps: p.steps };
     localStorage.setItem(UI_KEY, JSON.stringify(o));
   }catch(e){}
 }
@@ -5178,7 +5226,7 @@ function restoreUi(){
       try{ if(q.unit === "m" && !localStorage.getItem(UNITS_KEY)) setUnits("km"); }catch(e){}
       const stale = q.date && q.date < planToday(q.loc.tz);
       state.plan = { loc: q.loc, date: stale ? null : (q.date || null), subject: q.subject && isFinite(q.subject.lat) ? q.subject : null,
-        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", calNotes: q.calNotes || "", vmode: q.vmode, alt: q.alt, unit: q.unit, searching: false, results: [], msg: "" };
+        min: q.min, minKey: q.loc.lat.toFixed(3) + "," + q.loc.lon.toFixed(3), minSet: stale ? false : !!q.minSet, tap: q.tap, finder: q.finder, calMode: q.calMode, cal: q.cal || null, calTitle: q.calTitle || "", calNotes: q.calNotes || "", vmode: q.vmode, alt: q.alt, unit: q.unit, steps: q.steps, searching: false, results: [], msg: "" };
     }
   }catch(e){}
 }
@@ -5491,6 +5539,9 @@ function renderPlan(app, tabsHtml){
   }
   const p = state.plan;
   if(!p.date || p.date < planToday(p.loc.tz)) p.date = planToday(p.loc.tz); // Plan looks ahead: no days in the past
+  // 2.8.9j: a new plan walks through two steps. New plan starts it; so does the first visit with no subject and no saved plans.
+  if(p.subject) p.steps = 0;
+  else if(p.steps == null){ p.steps = !planStepsSeen() && !loadPlans().length ? 1 : 0; if(p.steps) p.tap = "you"; }
   if(!p.tap) p.tap = "subject";
   if(!p.finder) p.finder = "sun";
   const esc = t => String(t).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
@@ -5515,8 +5566,9 @@ function renderPlan(app, tabsHtml){
   const sameAsSaved = Math.abs(state.loc.lat - p.loc.lat) < 0.02 && Math.abs(state.loc.lon - p.loc.lon) < 0.02;
   html += "<!--DOCK-->";   // 2.5.21g: the date and time bar goes first, right under the tabs, and sticks to the top
   if(p.msg) html += `<div class="plan-msg">${esc(p.msg)}</div>`;
-  html += `<div class="plan-seg plan-tap-row" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button></div>`;
-  html += `<div class="map-wrap${p.full ? " full" : ""}"><div id="sunMap"></div><button type="button" class="map-center-btn" id="planCenter" title="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}" aria-label="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}">⌖</button><button type="button" class="map-center-btn map-full-btn" id="planFull" title="${p.full ? 'Close full screen' : 'Full screen map'}" aria-label="${p.full ? 'Close full screen map' : 'Open full screen map'}">${p.full ? '<span aria-hidden="true">✕</span>Close' : '⤢'}</button><button type="button" class="map-center-btn map-north-btn" id="planNorth" title="North up" aria-label="North up"><svg id="planNorthSvg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 12 L11 10.5 L7 12 Z" fill="#e8553a"/><path d="M11 20 L15 12 L11 10.5 L7 12 Z" fill="currentColor" opacity="0.55"/></svg></button><button type="button" class="map-center-btn map-sunrise-btn" id="planSunriseUp" title="Sunrise up" aria-label="Sunrise up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9 L12 3 M9.6 5.4 L12 3 L14.4 5.4" stroke="#F2B84B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#F2B84B"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-sunset-btn" id="planSunsetUp" title="Sunset up" aria-label="Sunset up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L12 9 M9.6 6.6 L12 9 L14.4 6.6" stroke="#FF6B35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#FF6B35"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-info-btn" id="planInfo" title="How the map works" aria-label="How the map works" aria-expanded="false">i</button>${planInfoCard()}<button type="button" class="map-center-btn map-layers-btn" id="planLayers" title="Map style" aria-label="Map style" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L22 8.5 L12 14 L2 8.5 Z" fill="currentColor" opacity="0.85"/><path d="M2 12.5 L12 18 L22 12.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M2 16.5 L12 22 L22 16.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" opacity="0.6"/></svg></button><div class="map-style-menu" id="planStyleMenu" hidden role="group" aria-label="Map style"><button type="button" data-st="street">Street</button><button type="button" data-st="sat">Satellite</button><button type="button" data-st="topo">Topo</button></div><!--FSPANEL-->${p.subject ? "" : '<div class="map-pinhint">Tap to drop a pin on what you want to shoot</div>'}</div>`;
+  if(p.steps) html += `<div class="np-steps" role="status"><button type="button" class="np-x" id="npX" aria-label="Close these steps">✕</button><b>New plan, step ${p.steps} of 2.</b> ` + (p.steps === 1 ? `Tap the map where you will stand, or tap <b>Change or save</b> above to search.<button type="button" class="np-use" id="npUse">Use ${p.loc.name === "Dropped pin" ? "the spot on the map" : esc(p.loc.name)}</button>` : "Now tap what you want to shoot. Zoom out if it is far away.") + `</div>`;
+  html += `<div class="plan-seg plan-tap-row" role="group" aria-label="What a map tap places"><span class="plan-seg-l">Tap places:</span><button class="plan-seg-b ${p.tap === "subject" ? "on" : ""}" data-tap="subject">Subject</button><button class="plan-seg-b ${p.tap === "you" ? "on" : ""}" data-tap="you">Your spot</button>${p.subject ? '<button type="button" class="np-b" id="npBtn">New plan</button>' : ""}</div>`;
+  html += `<div class="map-wrap${p.full ? " full" : ""}"><div id="sunMap"></div><button type="button" class="map-center-btn" id="planCenter" title="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}" aria-label="${p.loc.name === 'Dropped pin' ? 'Back to ' + esc((p.homeLoc || state.loc).name) : 'Center on place'}">⌖</button><button type="button" class="map-center-btn map-full-btn" id="planFull" title="${p.full ? 'Close full screen' : 'Full screen map'}" aria-label="${p.full ? 'Close full screen map' : 'Open full screen map'}">${p.full ? '<span aria-hidden="true">✕</span>Close' : '⤢'}</button><button type="button" class="map-center-btn map-north-btn" id="planNorth" title="North up" aria-label="North up"><svg id="planNorthSvg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 12 L11 10.5 L7 12 Z" fill="#e8553a"/><path d="M11 20 L15 12 L11 10.5 L7 12 Z" fill="currentColor" opacity="0.55"/></svg></button><button type="button" class="map-center-btn map-sunrise-btn" id="planSunriseUp" title="Sunrise up" aria-label="Sunrise up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9 L12 3 M9.6 5.4 L12 3 L14.4 5.4" stroke="#F2B84B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#F2B84B"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-sunset-btn" id="planSunsetUp" title="Sunset up" aria-label="Sunset up"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L12 9 M9.6 6.6 L12 9 L14.4 6.6" stroke="#FF6B35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 A7 7 0 0 1 19 18 Z" fill="#FF6B35"/><path d="M3 20.5 H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="map-center-btn map-info-btn" id="planInfo" title="How the map works" aria-label="How the map works" aria-expanded="false">i</button>${planInfoCard()}<button type="button" class="map-center-btn map-layers-btn" id="planLayers" title="Map style" aria-label="Map style" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L22 8.5 L12 14 L2 8.5 Z" fill="currentColor" opacity="0.85"/><path d="M2 12.5 L12 18 L22 12.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M2 16.5 L12 22 L22 16.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" opacity="0.6"/></svg></button><div class="map-style-menu" id="planStyleMenu" hidden role="group" aria-label="Map style"><button type="button" data-st="street">Street</button><button type="button" data-st="sat">Satellite</button><button type="button" data-st="topo">Topo</button></div><!--FSPANEL-->${p.subject ? "" : '<div class="map-pinhint">' + (p.tap === "you" ? "Tap where you will stand" : "Tap to drop a pin on what you want to shoot") + '</div>'}</div>`;
   // 2.8.9i: the subject's name and shape sit under the map. Above it they could open behind the date and time bar, and they pushed the map down.
   if(p.subject){ const nv = (p.subject.name && p.subject.name !== "Subject") ? p.subject.name : ""; html += `<input class="plan-name plan-subjname" id="planSubjName" value="${esc(nv)}" maxlength="40" placeholder="Name the subject (optional), e.g. Water tower" aria-label="Name the subject (optional)">`; html += `<div class="plan-row plan-subjname"><span style="font-size:13px;flex:0 0 auto;">Looks like</span><select class="plan-name" id="planSubjType" aria-label="What the subject looks like in the picture" style="margin:0;">${SUBJ_TYPES.map(q => `<option value="${q[0]}"${(p.subject.type || "marker") === q[0] ? " selected" : ""}>${q[1]}</option>`).join("")}</select></div>`; }
 
@@ -5707,8 +5759,9 @@ function renderPlan(app, tabsHtml){
         if(pn) sunMapInstance.panBy([0, Math.round(pn.offsetHeight / 2)], { animate: false });
       }
       sunMapInstance.on("click", (ev) => {
-        if(p.tap === "you"){ if(p.loc.name !== "Dropped pin") p.homeLoc = p.loc; p.loc = { name: "Dropped pin", lat: ev.latlng.lat, lon: ev.latlng.lng, tz: p.loc.tz }; p.scan = null; }
+        if(p.tap === "you"){ if(p.loc.name !== "Dropped pin") p.homeLoc = p.loc; p.loc = { name: "Dropped pin", lat: ev.latlng.lat, lon: ev.latlng.lng, tz: p.loc.tz }; p.scan = null; if(p.steps === 1){ p.steps = 2; p.tap = "subject"; } }
         else p.subject = { name: (p.subject && p.subject.name) || "Subject", type: p.subject && p.subject.type, lat: ev.latlng.lat, lon: ev.latlng.lng };
+        if(p.subject && p.steps){ p.steps = 0; planStepsDone(); }
         render();
       });
       // 2.5.31e: map styles: Street (OpenStreetMap), Satellite (USGS National Map imagery, US coverage) and Topo (OpenTopoMap). The choice is remembered on this device.
@@ -6042,7 +6095,10 @@ function renderPlan(app, tabsHtml){
     if(sunMapInstance) planFitMap(sunMapInstance, lat, lon, p, true);
   });
 
-  document.querySelectorAll(".plan-seg-b[data-tap]").forEach(b => b.addEventListener("click", () => { p.tap = b.dataset.tap; render(); }));
+  document.querySelectorAll(".plan-seg-b[data-tap]").forEach(b => b.addEventListener("click", () => { p.tap = b.dataset.tap; if(p.steps) p.steps = p.tap === "you" ? 1 : 2; render(); }));
+  if($("npBtn")) $("npBtn").addEventListener("click", () => askNewPlan(p));
+  if($("npX")) $("npX").addEventListener("click", () => { p.steps = 0; p.tap = "subject"; planStepsDone(); render(); });
+  if($("npUse")) $("npUse").addEventListener("click", () => { p.steps = 2; p.tap = "subject"; render(); });
   document.querySelectorAll(".plan-seg-b[data-finder]").forEach(b => b.addEventListener("click", () => { p.finder = b.dataset.finder; render(); }));
   const stSel = $("planSubjType"); if(stSel) stSel.addEventListener("change", () => { if(p.subject){ p.subject.type = stSel.value; saveUi(); render(); } });
   const openPlanLink = (link, label) => {
@@ -6059,8 +6115,7 @@ function renderPlan(app, tabsHtml){
   const psv = $("planSaveBtn");
   if(psv) psv.addEventListener("click", () => {
     const nameIn = $("planSaveName"), typed = nameIn ? nameIn.value.trim().slice(0, 50) : "";
-    const sub = p.subject && p.subject.name && p.subject.name !== "Subject" ? p.subject.name : "";
-    const name = typed || ((sub || p.loc.name) + " · " + planDayLabel(p.date));
+    const name = typed || planAutoName(p);
     const list = loadPlans(), same = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
     const entry = { id: same >= 0 ? list[same].id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, link: planLink(p), place: p.loc.name, date: p.date, ts: Date.now() };
     if(same >= 0) list.splice(same, 1);
@@ -6155,7 +6210,7 @@ function renderPlan(app, tabsHtml){
   // 2.5.21f: the invisible date input fills only the date text and is clipped to it, so it opens the picker on a tap there and never covers the arrows (a 1px input with showPicker would not open on iPhone)
 }
 
-function planSetPlace(loc){ const p = state.plan; if(!p) return; addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.msg = ""; p.date = p.date || planToday(loc.tz); render(); }
+function planSetPlace(loc){ const p = state.plan; if(!p) return; addRecent(loc); p.calTitle = ""; p.calNotes = ""; p.loc = loc; p.subject = null; p.view = null; p.scan = null; p.msg = ""; if(p.steps === 1){ p.steps = 2; p.tap = "subject"; } p.date = p.date || planToday(loc.tz); render(); }
 
 function var2color(val, ref, sweetOrMax, inverse){
   // returns a hex for the bar fill
