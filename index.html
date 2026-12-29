@@ -1,4 +1,4 @@
-<!-- Afterglow v2.8.9n -->
+<!-- Afterglow v2.8.9o -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1065,7 +1065,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.9n</div>
+    <div class="test-ver">🧪 TEST · v2.8.9o</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3845,7 +3845,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.9n (test)";
+const RATE_VER = "2.8.9o (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4012,6 +4012,16 @@ function dkCoreBack(from, obs, lat, lon, tz){
   }
   return dkBack[k] = out;
 }
+const DK_PREV = {};   // yesterday's cloud hours, by place and day
+function dkPrev(loc, day){
+  const k = loc.lat.toFixed(3) + "," + loc.lon.toFixed(3) + "," + day, e = DK_PREV[k] || (DK_PREV[k] = { at:0 });
+  if(!e.h && Date.now() - e.at > 3e5){
+    e.at = Date.now();
+    const q = new URLSearchParams({ latitude: loc.lat, longitude: loc.lon, hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high", timezone: "auto", past_days: 1, forecast_days: 1 });
+    fetchWithTimeout("https://api.open-meteo.com/v1/forecast?" + q, 8000).then(r => r.ok ? r.json() : null).then(d => { if(d && d.hourly){ e.h = d.hourly; darkTick(); } }).catch(() => {});
+  }
+  return e.h || null;
+}
 function darkNight(now, next){
   const { daily, hourly, loc, tz, activeDay } = state; if(!window.Astronomy || loc.lat == null) return null;
   const obs = moonObserver(loc.lat, loc.lon), U = iso => dkUtc(iso, tz);
@@ -4045,11 +4055,14 @@ function darkNight(now, next){
   }
   if(!N.core) N.coreNote = 90 - Math.abs(loc.lat - DK_CORE.dec) < DK_CORE.min ? "It stays too low at this place" : (b => b ? "Back in " + b : "")(dkCoreBack(up, obs, loc.lat, loc.lon, tz));
   // cloud by the hour (all heights together)
-  N.cloud = []; const H = hourly;
-  H.time.forEach((iso, i) => {
+  N.cloud = [];
+  const take = H => H.time.forEach((iso, i) => {
     let c = H.cloud_cover && H.cloud_cover[i]; if(c == null){ const l = [H.cloud_cover_low, H.cloud_cover_mid, H.cloud_cover_high].map(x => x && x[i]).filter(x => x != null); c = l.length ? Math.max(...l) : null; }
-    if(c == null) return; const t = U(iso); if(t > dn - 18e5 && t < up + 18e5) N.cloud.push({ t, c });
+    if(c == null) return; const t = U(iso); if(t > dn - 18e5 && t < up + 18e5 && !N.cloud.some(x => x.t === t)) N.cloud.push({ t, c });
   });
+  take(hourly);
+  // 2.8.9o: the forecast starts at midnight today, so after midnight the evening hours of the night under way come from a small request of their own.
+  if(n < 0 && !(N.cloud.length && N.cloud[0].t - dn < 54e5)){ const H = dkPrev(loc, daily.time[0]); if(H){ take(H); N.cloud.sort((a, b) => a.t - b.t); } }
   return N;
 }
 // 2.8.9f: words on a time bar slide out of the way of the white dot (now) and the sunrise or sunset line. No room left: the word goes until there is.
