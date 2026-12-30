@@ -1074,7 +1074,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.10c</div>
+    <div class="test-ver">🧪 TEST · v2.8.10d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3438,8 +3438,19 @@ function timelapseCardHTML(result){
   else if(ks && ks === km) body = `<div class="tm-note">${timelapseNoWindowMsg(ks, (result.sun && result.sun.trimmed) || (result.moon && result.moon.trimmed))}</div>`;
   else if(win(result.sun) && win(result.sun) === win(result.moon)) body = timelapseRow("By day and by moonlight", result.sun, "", true);
   else body = (passed(result.sun) ? "" : timelapseRow("By day", result.sun, "No daylight forecast hours.", goldSun, timelapseMoonLine(result.sun && result.sun.moonToo))) + (passed(result.moon) ? "" : timelapseRow("By moonlight", result.moon, "The Moon isn't up during forecast hours today.", goldMoon));
-  const tip = hasWin ? timelapseSharedTip([["By day", result.sun], ["By moonlight", result.moon]].filter(x => good(x[1]) && !timelapseSunsetOnly(x[1])).map(x => ({ label: x[0], run: x[1].bestRun })), result.windAvailable) : "";
-  return head + body + (tip ? `<div class="tm-note">${tip}</div>` : "")
+  // 2.8.10d: the interval line is shared (below a divider, under its own small heading) when the windows read the same pace, or when only one window has clouds to film.
+  // When the two windows differ in pace, each window gets its own pace and interval under its row instead.
+  const tipItems = hasWin ? [["By day", result.sun], ["By moonlight", result.moon]].filter(x => good(x[1]) && !timelapseSunsetOnly(x[1])).map(x => ({ label: x[0], run: x[1].bestRun })) : [];
+  const tipBands = tipItems.map(x => ({ label: x.label, b: timelapseBandOf(x.run, result.windAvailable) }));
+  const split = tipItems.length > 1 && tipBands.every(x => x.b) && tipBands.some(x => x.b.name !== tipBands[0].b.name);
+  if(split){
+    const rowTip = lb => { const i = tipBands.findIndex(x => x.label === lb); return i < 0 ? "" : `${tipBands[i].b.name.replace(/^./, c => c.toUpperCase())} pace, about ${tipBands[i].b.w} mph aloft. Try ${tipBands[i].b.iv} between frames.` + (i === tipBands.length - 1 ? " Faster cloud, shorter interval." : ""); };
+    const join = (a, b) => [a, b].filter(Boolean).join("<br>");
+    body = (passed(result.sun) ? "" : timelapseRow("By day", result.sun, "No daylight forecast hours.", goldSun, join(timelapseMoonLine(result.sun && result.sun.moonToo), rowTip("By day")))) + (passed(result.moon) ? "" : timelapseRow("By moonlight", result.moon, "The Moon isn't up during forecast hours today.", goldMoon, rowTip("By moonlight")));
+  }
+  const tip = tipItems.length && !split ? timelapseSharedTip(tipItems, result.windAvailable) : "";
+  const tipHead = tipItems.length > 1 ? "Interval, by day and by moonlight" : tipItems.length ? "Interval, " + tipItems[0].label.toLowerCase() : "Interval";
+  return head + body + (tip ? `<div class="tm-sec"><div class="tm-h"><span>${tipHead}</span></div><div class="tm-note">${tip}</div></div>` : "")
     + (hasWin && !result.windAvailable ? `<div class="tm-note">High-altitude wind is unavailable right now, so this uses cloud cover alone and is rougher than usual.</div>` : "")
     + (result.liveMsg ? `<div class="tm-note"><b style="color:var(--sand);font-weight:600">By day live check:</b>${result.liveMsg.slice(11)}</div>` : "");
 }
@@ -3919,7 +3930,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.10c (test)";
+const RATE_VER = "2.8.10d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
