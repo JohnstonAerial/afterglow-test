@@ -1085,7 +1085,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.11c</div>
+    <div class="test-ver">🧪 TEST · v2.8.11d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3969,7 +3969,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.11c (test)";
+const RATE_VER = "2.8.11d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4364,10 +4364,11 @@ document.addEventListener("click", e => {
   document.querySelectorAll('[data-hero="' + k + '"]').forEach(x => x.setAttribute("aria-expanded", on ? "true" : "false"));
   markNowRows();
 });
+// 2.8.11d (test): Today counts every fold on the main card (Sketch of the sky, How this is scored, Hour by hour too), not only Why and All times.
 // 2.8.3c: one link that opens or closes every card on Today or Plan. It says Collapse all only when they are all open. Today counts "Why" and "All times" too.
 function foldAllSet(kind){
   const q = s => [...document.querySelectorAll(s)];
-  return kind === "today" ? q("#app details[data-fold]").concat(q('#app [data-hero-body="why"], #app [data-hero-body="times"]')) : q("#app details.plan-fold");
+  return kind === "today" ? q("#app details[data-fold]").concat(q('#app [data-hero-body]')) : q("#app details.plan-fold");
 }
 const foldIsOpen = x => x.tagName === "DETAILS" ? x.open : !x.hidden;
 function foldAllSync(){
