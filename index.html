@@ -825,10 +825,10 @@ timesApply();
   .day-nav .eyebrow{ margin:0; text-align:center; flex:1; white-space:nowrap; letter-spacing:0.1em; }
   .day-step{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background: rgba(10,11,22,0.35); color: var(--sand); font-size:20px; line-height:1; cursor:pointer; }
   .day-step:disabled{ opacity:0.3; cursor:default; }
-  /* 2.5.13b: one control bar (day arrows + date, then Sunrise | Sunset) under the tabs. It sticks to the top as you scroll, like the Plan time dock. Tap the date to jump back to today. */
+  /* 2.5.13b: one control bar (day arrows + date, then Sunrise | Sunset) under the tabs. It sticks to the top as you scroll, like the Plan time dock. Tap the date for a calendar of the forecast days. */
   .day-dock{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1100; margin: 0 -20px 14px; padding: 8px 20px 9px; background: rgb(20,23,44); border: solid var(--line); border-width: 1px 0; box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
   .day-dock .dd-top{ display:flex; align-items:center; gap:8px; }
-  .day-dock .dd-date{ flex:1; min-width:0; text-align:center; background:none; border:0; color: var(--sand); font:inherit; font-size:16px; font-weight:600; padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; }
+  .day-dock .dd-date{ flex:1; min-width:0; text-align:center; background:none; border:0; color: var(--sand); font:inherit; font-size:16px; font-weight:600; padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
   /* 2.8.9p: the place under the date, so it stays in view while scrolling (2.8.9q: the name up to its first comma). Tapping it opens the place list. */
   .day-dock .dd-mid{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; }
   .day-dock .dd-mid .dd-date{ flex:none; padding:1px 4px 0; line-height:1.25; }
@@ -836,7 +836,18 @@ timesApply();
   .day-dock .dd-place #barPlaceName{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .day-dock .dd-date .wd-l{ display:none; }
   @media (min-width: 600px){ .day-dock .dd-date .wd-s{ display:none; } .day-dock .dd-date .wd-l{ display:inline; } }
-  .day-dock .dd-date.home{ cursor:pointer; }
+  /* 2.8.11a: the Today date opens a small calendar. Only the forecast days can be picked. */
+  .dcal-back{ position:fixed; inset:0; z-index:1190; background:rgba(0,0,0,0.45); touch-action:none; }
+  .dcal{ position:fixed; z-index:1200; left:12px; right:12px; margin:0 auto; max-width:380px; max-height:calc(100vh - 24px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; box-shadow:0 16px 40px rgba(0,0,0,0.5); color:var(--sand); text-align:center; }
+  .dcal-h{ font-weight:700; font-size:17px; margin-bottom:10px; }
+  .dcal-g{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .dcal-g i{ font-style:normal; font-size:12px; color:var(--slate); }
+  .dcal-g button{ height:42px; min-width:0; padding:0; border:0; border-radius:12px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); color:var(--sand); font:inherit; font-size:15px; cursor:pointer; }
+  .dcal-g button:disabled{ background:none; box-shadow:none; color:var(--slate); opacity:0.4; cursor:default; }
+  .dcal-g button.today{ box-shadow:inset 0 0 0 2px var(--gold); }
+  .dcal-g button.on{ background:var(--sand); color:var(--panel); font-weight:700; }
+  .dcal-g small{ font-size:11px; opacity:0.7; }
+  .dcal-f{ font-size:13px; color:var(--slate); margin-top:10px; }
   /* 2.8.0za: Now, as on Plan: back to the next sunrise or sunset. Only there when you are looking at something else. */
   .dd-now{ flex:none; height:38px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--slate); font-family:inherit; font-size:14px; cursor:pointer; }
   @media (max-width:345px){ .day-dock .dd-top, .plan-dock .dock-date{ gap:4px; } .dd-now{ padding:0 9px; } .day-dock .dd-date, .dock-datelbl{ padding:6px 0; } }
@@ -1074,7 +1085,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.10e</div>
+    <div class="test-ver">🧪 TEST · v2.8.11a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3602,6 +3613,30 @@ function syncLocLabel(){
   if(lb){ lb.setAttribute("aria-label", onPlan ? "Change or save planning place" : "Change or save location"); const c = lb.querySelector(".loc-change"), op = placesOpen(); if(c) c.textContent = op ? "Close ▴" : "Change or save ▾"; lb.setAttribute("aria-expanded", String(!!op)); if(op) lb.setAttribute("aria-label", "Close the place list"); }
 }
 // 2.8.5f: the tabs are drawn with the page, then moved above the place list, which stays put between them
+// 2.8.11a: the Today calendar. Whole weeks from Sunday, so the dates sit under their weekday; days outside the forecast are greyed out.
+function closeDayCal(){ document.querySelectorAll(".dcal, .dcal-back").forEach(e => e.remove()); document.removeEventListener("keydown", dayCalKey); }
+function dayCalKey(e){ if(e.key === "Escape"){ closeDayCal(); const b = $("barDate"); if(b) b.focus(); } }
+function openDayCal(pick){
+  closeDayCal();
+  const days = state.daily.time, last = Math.min(9, days.length - 1), first = parseLocalDate(days[0]), end = parseLocalDate(days[last]);
+  const at = i => new Date(first.getFullYear(), first.getMonth(), first.getDate() + i), pre = first.getDay(), post = 6 - end.getDay();
+  const mo = (d, y) => d.toLocaleDateString([], y ? { month:"short", year:"numeric" } : { month:"short" });
+  const title = first.getMonth() === end.getMonth() ? first.toLocaleDateString([], { month:"long", year:"numeric" }) : mo(first, first.getFullYear() !== end.getFullYear()) + " \u2013 " + mo(end, true);
+  let cells = "";
+  for(let i = 0; i < 7; i++) cells += `<i>${new Date(2023, 0, 1 + i).toLocaleDateString([], { weekday:"short" })}</i>`;
+  for(let i = -pre; i <= last + post; i++){
+    const d = at(i), ok = i >= 0 && i <= last, m = i > 0 && d.getDate() === 1 ? `<small>${mo(d)} </small>` : "";
+    cells += `<button type="button" data-i="${i}" class="${i === 0 ? "today" : ""}${i === state.activeDay ? " on" : ""}"${ok ? "" : " disabled"} aria-label="${d.toLocaleDateString([], { weekday:"long", month:"long", day:"numeric" })}"${i === state.activeDay ? ' aria-current="date"' : ""}>${m}${d.getDate()}</button>`;
+  }
+  const back = document.createElement("div"); back.className = "dcal-back"; back.addEventListener("click", closeDayCal);
+  const box = document.createElement("div"); box.className = "dcal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Pick a day");
+  box.innerHTML = `<div class="dcal-h">${title}</div><div class="dcal-g">${cells}</div><div class="dcal-f">${last + 1} days of forecast. Gold ring is today.</div>`;
+  box.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if(!b || b.disabled) return; const i = +b.dataset.i; closeDayCal(); if(i !== state.activeDay) pick(i); });
+  document.body.append(back, box);
+  const r = $("barDate").getBoundingClientRect();
+  box.style.top = Math.max(12, Math.min(r.bottom + 30, window.innerHeight - box.offsetHeight - 12)) + "px";
+  document.addEventListener("keydown", dayCalKey);
+}
 function hoistTabs(){ const t = $("app").querySelector(":scope > .view-tabs"); $("tabsHost").replaceChildren(...(t ? [t] : [])); }
 function render(){
   const app = $("app");
@@ -3934,7 +3969,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.10e (test)";
+const RATE_VER = "2.8.11a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4435,7 +4470,7 @@ function renderToday(app, tabsHtml){
     const lastDay = Math.min(9, daily.time.length - 1);
     const nx = pickInitialView(daily, state.loc.lat, state.loc.lon, state.tz), away = nx.activeDay !== activeDay || nx.mode !== mode;
     const nxLbl = `Go to the next ${nx.mode === "evening" ? "sunset" : "sunrise"}`;
-    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><div class="dd-mid"><button class="dd-date${away ? " home" : ""}" id="barDate">${dLbl}</button><button class="dd-place" id="barPlace"><span aria-hidden="true">📍</span><span id="barPlaceName"></span></button></div>${away ? `<button class="dd-now" id="barNow" aria-label="${nxLbl}" title="${nxLbl}">Now</button>` : ""}<button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
+    html += `<div class="day-dock"><div class="dd-top"><button class="day-step" id="barPrev" aria-label="Previous day"${activeDay <= 0 ? " disabled" : ""}>‹</button><div class="dd-mid"><button class="dd-date" id="barDate" aria-haspopup="dialog" title="Pick a day">${dLbl}</button><button class="dd-place" id="barPlace"><span aria-hidden="true">📍</span><span id="barPlaceName"></span></button></div>${away ? `<button class="dd-now" id="barNow" aria-label="${nxLbl}" title="${nxLbl}">Now</button>` : ""}<button class="day-step" id="barNext" aria-label="Next day"${activeDay >= lastDay ? " disabled" : ""}>›</button></div>
     <div class="toggle-row">
       <button class="toggle-btn ${mode==='morning'?'active':''}" data-mode="morning">Sunrise</button>
       <button class="toggle-btn ${mode==='evening'?'active':''}" data-mode="evening">Sunset</button>
@@ -4590,7 +4625,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
   document.querySelectorAll(".toggle-btn").forEach(b => b.addEventListener("click", () => {
     keepPlace(() => { state.mode = b.dataset.mode; render(); });   // 2.5.13c: keep your place
   }));
-  // 2.5.13b: the day arrows and tap-the-date-for-today keep your scroll position, so you can step through days while reading Sky breakdown or Moon.
+  // 2.5.13b: the day arrows and the date calendar keep your scroll position, so you can step through days while reading Sky breakdown or Moon.
   const stepDay = (d) => { const nd = state.activeDay + d; if(nd < 0 || nd > Math.min(9, state.daily.time.length - 1)) return; keepPlace(() => { state.activeDay = nd; render(); }); };
   const goHome = () => {   // 2.8.0za: to the next event, not just to today (a sunrise that has passed is not "now")
     const v = pickInitialView(state.daily, state.loc.lat, state.loc.lon, state.tz);
@@ -4598,7 +4633,8 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
     keepPlace(() => { state.activeDay = v.activeDay; state.mode = v.mode; render(); });
   };
   [["barPrev", -1], ["barNext", 1]].forEach(([id, d]) => { const b = $(id); if(b) b.addEventListener("click", () => stepDay(d)); });
-  ["barDate", "barNow"].forEach(id => { const b = $(id); if(b) b.addEventListener("click", goHome); });
+  { const b = $("barNow"); if(b) b.addEventListener("click", goHome); }
+  { const b = $("barDate"); if(b) b.addEventListener("click", () => openDayCal(i => keepPlace(() => { state.activeDay = i; render(); }))); }
   { const b = $("barPlace"); if(b) b.addEventListener("click", () => { window.scrollTo(0, 0); if(!placesOpen()) openPlaces(); }); }
   bindFolds();
   const staleBtn = $("staleRetry");
