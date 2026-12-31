@@ -274,7 +274,7 @@ timesApply();
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
   .share-btn{ display:flex; align-items:center; gap:6px; margin:10px 0 0 auto; background:transparent; color:var(--gold); border:1.5px solid var(--gold); border-radius:999px; padding:8px 18px; font:600 15px inherit; font-family:inherit; cursor:pointer; }   /* 2.8.12a (test) */
-  .share-veil{ position:fixed; inset:0; z-index:9999; background:rgba(5,7,18,.7); display:flex; align-items:flex-end; justify-content:center; }   /* 2.8.12j (test): the share panel */
+  .share-veil{ position:fixed; inset:0; z-index:9999; background:rgba(5,7,18,.7); display:flex; align-items:flex-end; justify-content:center; }   /* 2.8.12k (test): the share panel */
   .share-panel{ box-sizing:border-box; width:100%; max-width:480px; max-height:94vh; overflow:auto; background:#1b1f3b; color:#F5E6D3; border-radius:24px 24px 0 0; padding:14px 20px calc(20px + env(safe-area-inset-bottom)); }
   .share-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:17px; }
   .share-x{ background:none; border:0; color:#a2abc1; font-size:28px; line-height:1; padding:4px 8px; cursor:pointer; }
@@ -283,7 +283,7 @@ timesApply();
   .share-photo button{ background:none; border:0; padding:6px; font-family:inherit; font-size:15px; font-weight:600; color:#F2B84B; cursor:pointer; }
   .share-photo #sharePhotoOff{ font-weight:400; font-size:13px; color:#a2abc1; text-decoration:underline; }
   .share-photo [hidden]{ display:none; }
-  .share-act{ display:block; width:100%; text-align:left; border:1.5px solid #F2B84B; background:transparent; color:#F5E6D3; border-radius:16px; padding:10px 16px; margin-top:9px; font-family:inherit; font-weight:700; font-size:16px; cursor:pointer; }   /* 2.8.12j (test) */
+  .share-act{ display:block; width:100%; text-align:left; border:1.5px solid #F2B84B; background:transparent; color:#F5E6D3; border-radius:16px; padding:10px 16px; margin-top:9px; font-family:inherit; font-weight:700; font-size:16px; cursor:pointer; }   /* 2.8.12k (test) */
   .share-act small{ display:block; font-weight:400; font-size:12px; opacity:.75; margin-top:2px; }
   .share-act.go{ background:#F2B84B; color:#14172c; }
   .share-more{ display:flex; gap:10px; margin-top:12px; }
@@ -1101,7 +1101,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12j</div>
+    <div class="test-ver">🧪 TEST · v2.8.12k</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3986,7 +3986,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12j (test)";
+const RATE_VER = "2.8.12k (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4426,8 +4426,8 @@ window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); }
 // 2.8.12a (test): Share on the rating card makes a picture of the score on screen and opens the share sheet.
 // The place on the picture is only the nearest town from the location (US), never the place or saved-spot name.
 let shareInfo = null;
-let sharePhoto = null;   // 2.8.12j (test): the sharer's own photo, held only while the app is open
-// 2.8.12j (test): Share opens a panel with the picture as it will be sent, so adding a photo is plainly part of sharing.
+let sharePhoto = null;   // 2.8.12k (test): the sharer's own photo, held only while the app is open
+// 2.8.12k (test): Share opens a panel with the picture as it will be sent, so adding a photo is plainly part of sharing.
 const shareData = () => Object.assign({ town: shareTownCache[shareInfo.key] || "" }, shareInfo);
 const shareCanvas = d => sharePhoto ? sharePhotoPicture(d) : sharePicture(d);
 function shareClose(){ const v = document.getElementById("shareVeil"); if(v) v.remove(); }
@@ -4530,11 +4530,14 @@ function sharePicture(d){
 // longitude (several miles), never the saved-spot name.
 function shareLink(info){
   const q = new URLSearchParams({ lat: info.lat.toFixed(1), lon: info.lon.toFixed(1), d: info.day, ev: info.ev });
-  const town = shareTownCache[info.key] || ""; if(town) q.set("name", town);
+  const town = shareTownCache[info.key] || "";
+  // 2.8.12k: "Near Carolina Beach, NC" travels as n=Carolina_Beach.NC, short and with nothing for another app to break.
+  const m = /^Near (.+), ([A-Z]{2})$/.exec(town), n = m ? "&n=" + encodeURIComponent(m[1]).replace(/%20/g, "_") + "." + m[2] : "";
+  if(town && !m) q.set("name", town);
   // The test copy links to itself, so the day and sunrise or sunset can be tried before it is public.
-  return (document.querySelector(".test-ver") ? location.origin + location.pathname : "https://afterglow.johnstonaerial.com/") + "?" + String(q).replace(/\+/g, "%20");   // %20, not "+": X showed "+" as a space and cut the link there
+  return (document.querySelector(".test-ver") ? location.origin + location.pathname : "https://afterglow.johnstonaerial.com/") + "?" + String(q).replace(/\+/g, "%20") + n;   // %20, not "+": X showed "+" as a space and cut the link there
 }
-// 2.8.12j (test): four ways out. The picture can only reach another app through the phone's own share sheet.
+// 2.8.12k (test): four ways out. The picture can only reach another app through the phone's own share sheet.
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("#shareSend, #sharePost, #shareSave, #shareCopy"); if(!b || !shareInfo) return;
   const note = t => { const n = document.querySelector(".share-note"); if(n) n.textContent = t; };
@@ -7909,12 +7912,13 @@ function linkLoc(){
     if(!q.has("lat") || !q.has("lon")) return null;
     const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
     if(!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
-    const name = (q.get("name") || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const short = /^(.+)\.([A-Z]{2})$/.exec(q.get("n") || "");   // 2.8.12k: the shared link's town, Carolina_Beach.NC
+    const name = (short ? "Near " + short[1].replace(/_/g, " ") + ", " + short[2] : q.get("name") || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
     return { name: name || "Shared location", lat: lat, lon: lon };
   }catch(e){ return null; }
 }
 
-// 2.8.12j (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
+// 2.8.12c (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
 // dropped out of the forecast is ignored.
 let linkPick = null;
 function readLinkPick(){
