@@ -1101,7 +1101,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12p</div>
+    <div class="test-ver">🧪 TEST · v2.8.12q</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1220,7 +1220,7 @@ timesApply();
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
-      <details><summary>How do I share a forecast?</summary><p>On <b>Today</b>, tap <b>Share</b> under the score. You see the picture before it goes: the score, the times and the web address. <b>Add my photo</b> puts your own picture behind them. <b>Send to a friend</b> sends the picture and a link that opens Afterglow in the same general area, on the same day, within several miles. <b>Post to social</b> sends only the picture, so for Facebook or Instagram you <b>Copy link</b> first and paste it in yourself. You can also <b>Save picture</b> or <b>Copy link</b>. In the United States it names the nearest town, never your saved spot’s name. Your photo stays on your device except inside what you share, and is forgotten when you close the app.</p></details>
+      <details><summary>How do I share a forecast?</summary><p>On <b>Today</b>, tap <b>Share</b> under the score. You see the picture before it goes: the score, the times and the web address. <b>Add my photo</b> puts your own picture behind them. <b>Send to a friend</b> sends the picture and a link that opens Afterglow in the same general area, on the same day, within several miles. <b>Post to social</b> sends only the picture, so for Facebook or Instagram you <b>Copy link</b> first and paste it in yourself. You can also <b>Save picture</b> or <b>Copy link</b>. On an iPhone or iPad, <b>Save picture</b> opens a menu: choose <b>Save Image</b> to put it in Photos. In the United States it names the nearest town, never your saved spot’s name. Your photo stays on your device except inside what you share, and is forgotten when you close the app.</p></details>
       <details><summary>How do I email or text a forecast?</summary><ol><li>On <b>Today</b>, tap <b>Share</b> under the score.</li><li>If you want your own picture, tap <b>Add my photo</b>.</li><li>Tap <b>Send to a friend</b>, then choose <b>Mail</b> or <b>Messages</b>.</li><li>Add who it goes to, then send it. The picture and link are already filled in.</li></ol></details>
       <details><summary>How do I post to Facebook?</summary><ol><li>On <b>Today</b>, tap <b>Share</b> under the score.</li><li>If you want your own picture, tap <b>Add my photo</b>.</li><li>Tap <b>Copy link</b>.</li><li>Tap <b>Post to social</b>, then choose <b>Facebook</b>.</li><li>Paste the link into your post, then tap <b>Post</b>.</li></ol><p>If the screen goes white, check your profile before you try again. It may have posted.</p></details>
       <details><summary>How do I post to an Instagram story?</summary><p>These steps are for an iPhone.</p><ol><li>On <b>Today</b>, tap <b>Share</b> under the score.</li><li>If you want your own picture, tap <b>Add my photo</b>, then <b>Photo Library</b>, pick it and tap the checkmark.</li><li>Tap <b>Copy link</b>.</li><li>Tap <b>Post to social</b>, choose <b>Instagram</b>, then <b>Story</b>.</li><li>Tap the sticker button, then <b>Link</b>, paste and tap <b>Done</b>.</li><li>If you want music, tap the music button.</li><li>Tap the arrow at the bottom right.</li><li>Pick <b>Your story</b> or <b>Close Friends</b>, then tap <b>Share</b>.</li></ol></details>
@@ -3989,7 +3989,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12p (test)";
+const RATE_VER = "2.8.12q (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4560,7 +4560,10 @@ document.addEventListener("click", e => {
   const save = () => { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
   // 2.8.12p (test): the title fills in the Subject when "Send to a friend" goes to email.
   const both = { files: [file], url: shareLink(shareInfo), title: d.title + (d.town ? " " + d.town.replace(/^Near /, "near ") : "") };
-  if(b.id !== "shareSave" && navigator.canShare && navigator.canShare({ files: [file] }))
+  // 2.8.12q (test): on iPhone and iPad a download lands in Files, so Save picture opens the share sheet, where Save Image puts it in Photos.
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if(b.id === "shareSave" && apple && navigator.canShare && navigator.canShare({ files: [file] })) note("Choose Save Image to put it in Photos.");
+  if((b.id !== "shareSave" || apple) && navigator.canShare && navigator.canShare({ files: [file] }))
     navigator.share(b.id === "shareSend" && navigator.canShare(both) ? both : { files: [file] }).catch(err => { if(!err || err.name !== "AbortError") save(); });
   else save();
 });
