@@ -273,6 +273,7 @@ timesApply();
   .note{ font-size: 13px; line-height: 1.5; color: var(--slate); }
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
+  .share-btn{ display:flex; align-items:center; gap:6px; margin:10px 0 0 auto; background:transparent; color:var(--gold); border:1.5px solid var(--gold); border-radius:999px; padding:8px 18px; font:600 15px inherit; font-family:inherit; cursor:pointer; }   /* 2.8.12a (test) */
   .rc-move{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(127,127,160,.3); }   /* 2.8.10b (test): high cloud movement */
   .rc-move b{ display:block; font-size:14.5px; line-height:1.35; }
   .rc-move small{ display:block; font-size:12.5px; opacity:.75; margin-top:4px; line-height:1.4; }
@@ -1085,7 +1086,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.11e</div>
+    <div class="test-ver">🧪 TEST · v2.8.12a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1157,7 +1158,7 @@ timesApply();
           </details>
       </div>
       <h3>Where the information comes from</h3>
-      <div class="sp-c hp-l sp-src"><a href="https://open-meteo.com" target="_blank" rel="noopener"><span>Open-Meteo<small>Forecast and place search</small></span></a><a href="https://aviationweather.gov" target="_blank" rel="noopener"><span>Aviation Weather Center<small>Airport reports</small></span></a><a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank" rel="noopener"><span>NOAA GOES-19 satellite<small>Clouds, for the Reality check</small></span></a><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener"><span>Astronomy Engine<small>Sun and Moon positions, Moon times</small></span></a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span>OpenStreetMap<small>Map, parks and landmarks</small></span></a></div>
+      <div class="sp-c hp-l sp-src"><a href="https://open-meteo.com" target="_blank" rel="noopener"><span>Open-Meteo<small>Forecast and place search</small></span></a><a href="https://www.weather.gov" target="_blank" rel="noopener"><span>National Weather Service<small>The nearest town&#39;s name</small></span></a><a href="https://aviationweather.gov" target="_blank" rel="noopener"><span>Aviation Weather Center<small>Airport reports</small></span></a><a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank" rel="noopener"><span>NOAA GOES-19 satellite<small>Clouds, for the Reality check</small></span></a><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener"><span>Astronomy Engine<small>Sun and Moon positions, Moon times</small></span></a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span>OpenStreetMap<small>Map, parks and landmarks</small></span></a></div>
       <h3>More</h3>
       <div class="sp-c hp-l"><a id="spChk" href="https://checklist.johnstonaerial.com/" target="_blank" rel="noopener">Drone Preflight Checklist</a><a id="spSrc" href="https://github.com/JohnstonAerial/afterglow-test" target="_blank" rel="noopener">Source code on GitHub</a></div>
     </div>
@@ -1204,6 +1205,7 @@ timesApply();
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
+      <details><summary>How do I share a forecast?</summary><p>On <b>Today</b>, tap <b>Share</b> under the score. It makes a picture of the score, the times and the web address. In the United States it names the nearest town, never your saved spot&#39;s name or a street.</p></details>
       <details><summary>How do I save, move or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. It keeps your notes too: type them in <b>Notes</b> under <b>Calendar &amp; shoot card</b>.</p><p>To send a plan, use <b>Copy link</b> or <b>Share</b>, or send the <b>shoot card</b>. Its QR code opens the same plan. Your notes are not in the link or the QR code, but the printed card shows them unless you untick <b>Include my notes on the card</b>.</p><p><b>To move a plan</b> to another browser, app or device: open it and tap <b>Copy link</b>. On the other one, paste it under <b>My plans</b>, tap <b>Open this link</b>, then <b>Save this plan</b>. Notes don’t come with it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, two diagrams (a compass with the sunrise, sunset and Moon directions, and the view at sunrise or sunset) and a <b>QR code that opens this plan</b>. Untick <b>Include my notes on the card</b> to leave your notes off. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
       <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Sun or Moon isn’t up, its button shows the next <b>rise</b> and its time, and the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. If the marker is off, tap <b>Line up</b>, put the real Sun or Moon in the crosshair and tap <b>Set on crosshair</b>. Watch the screen, not the Sun. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
@@ -3969,7 +3971,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.11e (test)";
+const RATE_VER = "2.8.12a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4406,6 +4408,56 @@ function autoRefreshIfOld(){
 }
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(!autoRefreshIfOld()){ rcTick(); moonTick(); darkTick(); } try{ if(state.planTick) state.planTick(); }catch(e){} } });
 window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); });
+// 2.8.12a (test): Share on the rating card makes a picture of the score on screen and opens the share sheet.
+// The place on the picture is only the nearest town from the location (US), never the place or saved-spot name.
+let shareInfo = null;
+const shareTownCache = {};
+function shareTownKey(loc){ return loc.lat.toFixed(2) + "," + loc.lon.toFixed(2); }
+function shareTownFetch(loc){
+  if(!loc || !isFinite(loc.lat) || !isFinite(loc.lon)) return;
+  const k = shareTownKey(loc); if(k in shareTownCache) return;
+  shareTownCache[k] = "";
+  nearName(+loc.lat.toFixed(2), +loc.lon.toFixed(2)).then(n => { if(n) shareTownCache[k] = n; else delete shareTownCache[k]; });
+}
+function sharePicture(d){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const g = c.getContext("2d"), sans = "Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif", serif = "Fraunces, Georgia, serif";
+  const bg = g.createLinearGradient(0, 0, 0, 1350);
+  [[0,"#14172c"],[.45,"#1B1F3B"],[.68,"#4a2c52"],[.82,"#a8456a"],[.93,"#FF6B35"],[1,"#F2B84B"]].forEach(x => bg.addColorStop(x[0], x[1]));
+  g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350); g.textAlign = "center";
+  const text = (t, y, size, color, family, weight) => {
+    let z = size; do { g.font = (weight || 400) + " " + z + "px " + (family || sans); z -= 2; } while(g.measureText(t).width > 1000 && z > 20);
+    g.fillStyle = color; g.fillText(t, 540, y);
+  };
+  text("Afterglow", 125, 58, "#F5E6D3", serif, 600);
+  text(d.title, 222, 46, "#F5E6D3");
+  text(d.date + (d.town ? " · " + d.town : ""), 278, 34, "#a2abc1");
+  g.lineWidth = 30; g.lineCap = "round";
+  g.strokeStyle = "rgba(245,230,211,.14)"; g.beginPath(); g.arc(540, 580, 220, 0, Math.PI * 2); g.stroke();
+  if(d.score > 0){ g.strokeStyle = "#F2B84B"; g.beginPath(); g.arc(540, 580, 220, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(d.score, 99.9) / 100); g.stroke(); }
+  text(String(d.score), 608, 180, "#F5E6D3", serif);
+  text(d.word, 690, 54, "#F2B84B", sans, 600);
+  text(d.why, 910, 38, "#F5E6D3");
+  d.times.forEach((t, i) => {
+    const x = i ? 710 : 370;
+    g.font = "400 30px " + sans; g.fillStyle = "#c3c9da"; g.fillText(t[0], x, 978);
+    g.font = "400 52px " + serif; g.fillStyle = "#F5E6D3"; g.fillText(t[1], x, 1040);
+  });
+  text("afterglow.johnstonaerial.com", 1256, 40, "#14172c", sans, 700);
+  text("Free sunrise and sunset forecast", 1302, 30, "#14172c", sans, 600);
+  return c;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#shareScore"); if(!b || !shareInfo) return;
+  // Made and handed over in the same tap: iPhone only opens the share sheet straight from a tap.
+  const d = Object.assign({ town: shareTownCache[shareInfo.key] || "" }, shareInfo);
+  const url = sharePicture(d).toDataURL("image/png"), bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const name = "afterglow-" + d.ev + ".png", file = new File([bytes], name, { type: "image/png" });
+  const save = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
+  if(navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(err => { if(!err || err.name !== "AbortError") save(); });
+  else save();
+});
 function renderToday(app, tabsHtml){
   state.fold = state.fold || {};
   const { daily, hourly, activeDay, mode, loc } = state;
@@ -4434,6 +4486,16 @@ function renderToday(app, tabsHtml){
 
   const azimuth = solarAzimuth(new Date(eventIso), loc.lat, loc.lon);
   const azimuthLabel = `${Math.round(azimuth)}° ${compassDir(azimuth)}`;
+
+  {
+    const eve = mode === "evening", ds = daily.time[activeDay], [y, m, dd] = ds.split("-").map(Number), noon = new Date(Date.UTC(y, m - 1, dd, 12));
+    let todayDs = ""; try{ todayDs = new Date().toLocaleDateString("en-CA", loc.tz ? { timeZone: loc.tz } : {}); }catch(err){}
+    shareInfo = { ev: eve ? "sunset" : "sunrise", key: shareTownKey(loc), score: s.score, word: label(s.score), why: verdictShort(s, mode),
+      title: ds === todayDs ? (eve ? "Tonight's sunset" : "This morning's sunrise") : noon.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + "'s " + (eve ? "sunset" : "sunrise"),
+      date: noon.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }),
+      times: eve ? [["Golden hour", fmtTime(goldenStart)], ["Sunset", fmtTime(eventIso)]] : [["Sunrise", fmtTime(eventIso)], ["Golden hour ends", fmtTime(goldenEnd)]] };
+    shareTownFetch(loc);
+  }
 
   const twilight = mode === "evening"
     ? civilTwilight(new Date(sunset), loc.lat, loc.lon, "dusk")
@@ -4491,6 +4553,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         <div class="score-num">${s.score}</div>
         <div><div class="score-label">${label(s.score)} ${mode === "evening" ? "sunset" : "sunrise"}<i class="score-info" aria-hidden="true">i</i></div><div class="hero-verdict">${verdictShort(s, mode)}</div></div>
       </div>
+      <button type="button" class="share-btn" id="shareScore"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7L12 3l4.5 4M6 11H5v10h14V11h-1"/></svg>Share</button>
       ${(() => { if(!document.querySelector(".test-ver")) return ""; const b = []; if(s.fc) b.push(`<span class="nw">Forecast <b>${s.fc.score}</b></span>`); const e = ecmwfScore(hourly, state.second, eventIso, mode, sampleAt(state.sample[mode], eventIso)); if(e) b.push(`<span class="nw">ECMWF <b>${e.score}</b></span>`); if(s.scoreX != null) b.push(`<span class="nw">Experimental <b>${s.scoreX}</b></span>`); return b.length ? `<div class="score-x" style="margin:8px 0 0" title="Test copy only">Test · ${b.join(" · ")}</div>` : ""; })()}
       ${s.fc && s.live && s.fc.score !== s.score ? `<div class="hero-flag">Live reports ${s.score > s.fc.score ? "raised" : "lowered"} this from ${s.fc.score}.</div>` : ""}
       ${(() => { if(!document.querySelector(".test-ver")) return ""; const d = modelDisagreement(sF, state.second, eventIso, mode); return d && d.disagree ? `<div class="hero-flag">The forecast models disagree on ${d.worst.name}, so this is less certain.</div>` : ""; })()}
