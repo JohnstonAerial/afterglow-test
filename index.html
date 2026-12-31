@@ -10,16 +10,16 @@
 <meta name="description" content="Know the sky. Plan the light: sunrise and sunset forecasts, sun and moon planning, and a printable one-page shoot card, for photographers and drone pilots.">
 <meta property="og:title" content="Afterglow — Sky Forecast">
 <meta property="og:description" content="Know the sky. Plan the light: sunrise and sunset forecasts, sun and moon planning, and a printable one-page shoot card, for photographers and drone pilots.">
-<meta property="og:image" content="https://johnstonaerial.github.io/afterglow-test/og-image-2.jpg">
+<meta property="og:image" content="https://johnstonaerial.github.io/afterglow-test/og-image-5.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Afterglow: know the sky, plan the light. Two phones showing the Today forecast score and the week's Outlook of sunrise and sunset scores.">
+<meta property="og:image:alt" content="Afterglow: know the sky, plan the light. Two phones showing the Today forecast score and the Dark sky card.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://johnstonaerial.github.io/afterglow-test/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Afterglow — Sky Forecast">
 <meta name="twitter:description" content="Know the sky. Plan the light: sunrise and sunset forecasts, sun and moon planning, and a printable one-page shoot card, for photographers and drone pilots.">
-<meta name="twitter:image" content="https://johnstonaerial.github.io/afterglow-test/og-image-2.jpg">
+<meta name="twitter:image" content="https://johnstonaerial.github.io/afterglow-test/og-image-5.jpg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1086,7 +1086,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12c</div>
+    <div class="test-ver">🧪 TEST · v2.8.12d</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3971,7 +3971,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12c (test)";
+const RATE_VER = "2.8.12d (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7825,7 +7825,7 @@ function linkLoc(){
   }catch(e){ return null; }
 }
 
-// 2.8.12c (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
+// 2.8.12d (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
 // dropped out of the forecast is ignored.
 let linkPick = null;
 function readLinkPick(){
