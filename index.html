@@ -1101,7 +1101,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12m</div>
+    <div class="test-ver">🧪 TEST · v2.8.12n</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3987,7 +3987,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12m (test)";
+const RATE_VER = "2.8.12n (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4554,7 +4554,8 @@ document.addEventListener("click", e => {
   const url = shareCanvas(d).toDataURL(type, .9), bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
   for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const name = "afterglow-" + d.ev + (sharePhoto ? ".jpg" : ".png"), file = new File([bytes], name, { type });
-  const save = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
+  // 2.8.12n (test): saved from a blob address. Mac Safari opened the long data: address in a new tab.
+  const save = () => { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
   const both = { files: [file], url: shareLink(shareInfo) };
   if(b.id !== "shareSave" && navigator.canShare && navigator.canShare({ files: [file] }))
     navigator.share(b.id === "shareSend" && navigator.canShare(both) ? both : { files: [file] }).catch(err => { if(!err || err.name !== "AbortError") save(); });
