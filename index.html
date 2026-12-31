@@ -1086,7 +1086,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12b</div>
+    <div class="test-ver">🧪 TEST · v2.8.12c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3971,7 +3971,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12b (test)";
+const RATE_VER = "2.8.12c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4450,9 +4450,10 @@ function sharePicture(d){
 // 2.8.12b (test): a link goes with the picture, so it opens at this forecast's area. One decimal of latitude and
 // longitude (several miles), never the saved-spot name.
 function shareLink(info){
-  const q = new URLSearchParams({ lat: info.lat.toFixed(1), lon: info.lon.toFixed(1) });
+  const q = new URLSearchParams({ lat: info.lat.toFixed(1), lon: info.lon.toFixed(1), d: info.day, ev: info.ev });
   const town = shareTownCache[info.key] || ""; if(town) q.set("name", town);
-  return "https://afterglow.johnstonaerial.com/?" + q;
+  // The test copy links to itself, so the day and sunrise or sunset can be tried before it is public.
+  return (document.querySelector(".test-ver") ? location.origin + location.pathname : "https://afterglow.johnstonaerial.com/") + "?" + q;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("#shareScore"); if(!b || !shareInfo) return;
@@ -4498,7 +4499,7 @@ function renderToday(app, tabsHtml){
   {
     const eve = mode === "evening", ds = daily.time[activeDay], [y, m, dd] = ds.split("-").map(Number), noon = new Date(Date.UTC(y, m - 1, dd, 12));
     let todayDs = ""; try{ todayDs = new Date().toLocaleDateString("en-CA", loc.tz ? { timeZone: loc.tz } : {}); }catch(err){}
-    shareInfo = { ev: eve ? "sunset" : "sunrise", key: shareTownKey(loc), lat: loc.lat, lon: loc.lon, score: s.score, word: label(s.score), why: verdictShort(s, mode),
+    shareInfo = { ev: eve ? "sunset" : "sunrise", key: shareTownKey(loc), lat: loc.lat, lon: loc.lon, day: ds, score: s.score, word: label(s.score), why: verdictShort(s, mode),
       title: ds === todayDs ? (eve ? "Tonight's sunset" : "This morning's sunrise") : noon.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + "'s " + (eve ? "sunset" : "sunrise"),
       date: noon.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }),
       times: eve ? [["Golden hour", fmtTime(goldenStart)], ["Sunset", fmtTime(eventIso)]] : [["Sunrise", fmtTime(eventIso)], ["Golden hour ends", fmtTime(goldenEnd)]] };
@@ -6783,6 +6784,7 @@ async function boot(loc, keep){
     const initial = pickInitialView(data.daily, loc.lat, loc.lon, data.timezone);
     state.activeDay = keepDay ? Math.min(keepDay.day, data.daily.time.length - 1) : initial.activeDay;
     state.mode = keepDay ? keepDay.mode : initial.mode;
+    if(!keepDay) applyLinkPick(data);
     state.updatedAt = Date.now();
     cacheForecast(loc, data, state.sample);
     render();
@@ -6818,6 +6820,7 @@ async function boot(loc, keep){
       const initial = pickInitialView(cached.daily, loc.lat, loc.lon, cached.tz);
       state.activeDay = keepDay ? Math.min(keepDay.day, cached.daily.time.length - 1) : initial.activeDay;
       state.mode = keepDay ? keepDay.mode : initial.mode;
+      if(!keepDay) applyLinkPick(cached);
       state.updatedAt = cached.savedAt;
       state.windPending = false;
       state.stale = { savedAt: cached.savedAt, reason: info.headline };
@@ -7822,10 +7825,28 @@ function linkLoc(){
   }catch(e){ return null; }
 }
 
+// 2.8.12c (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
+// dropped out of the forecast is ignored.
+let linkPick = null;
+function readLinkPick(){
+  try{
+    const q = new URLSearchParams(location.search), d = q.get("d"), ev = q.get("ev");
+    if(q.get("view") === "plan" || !/^\d{4}-\d{2}-\d{2}$/.test(d || "") || (ev !== "sunrise" && ev !== "sunset")) return null;
+    return { d: d, mode: ev === "sunset" ? "evening" : "morning" };
+  }catch(e){ return null; }
+}
+function applyLinkPick(data){
+  if(!linkPick) return;
+  const i = data.daily.time.indexOf(linkPick.d);
+  if(i >= 0 && i <= 9){ state.activeDay = i; state.mode = linkPick.mode; }
+  linkPick = null;
+}
+
 // Init
 function initLocation(){
   restoreUi();
   const fromLink = linkLoc();
+  linkPick = fromLink ? readLinkPick() : null;
   const planLinkData = planFromLink();
   if(planLinkData){
     try{ history.replaceState(null, "", location.pathname); }catch(e){}
