@@ -1101,7 +1101,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12k</div>
+    <div class="test-ver">🧪 TEST · v2.8.12l</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3986,7 +3986,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12k (test)";
+const RATE_VER = "2.8.12l (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4535,7 +4535,7 @@ function shareLink(info){
   const m = /^Near (.+), ([A-Z]{2})$/.exec(town), n = m ? "&n=" + encodeURIComponent(m[1]).replace(/%20/g, "_") + "." + m[2] : "";
   if(town && !m) q.set("name", town);
   // The test copy links to itself, so the day and sunrise or sunset can be tried before it is public.
-  return (document.querySelector(".test-ver") ? location.origin + location.pathname : "https://afterglow.johnstonaerial.com/") + "?" + String(q).replace(/\+/g, "%20") + n;   // %20, not "+": X showed "+" as a space and cut the link there
+  return (document.querySelector(".test-ver") ? location.origin + location.pathname : "https://afterglow.johnstonaerial.com/") + "#" + String(q).replace(/\+/g, "%20") + n;   // %20, not "+": X showed "+" as a space and cut the link there
 }
 // 2.8.12k (test): four ways out. The picture can only reach another app through the phone's own share sheet.
 document.addEventListener("click", e => {
@@ -7906,9 +7906,16 @@ $("useGps").addEventListener("click", () => {
 // Opened from another page (the flight checklist's golden hour line) with ?lat=&lon=&name= :
 // show that place. If this device has no saved place yet, remember it like a normal choice;
 // if it already has one, use the link's place for this visit only and leave the saved one alone.
+// 2.8.12l (test): a shared link keeps its details after a "#", so the address Facebook checks is the plain one
+// (long links with several & parts were silently dropped from posts). Older "?" links still work.
+function linkParams(){
+  const q = new URLSearchParams(location.search);
+  try{ new URLSearchParams((location.hash || "").replace(/^#/, "")).forEach((v, k) => { if(!q.has(k)) q.set(k, v); }); }catch(e){}
+  return q;
+}
 function linkLoc(){
   try{
-    const q = new URLSearchParams(location.search);
+    const q = linkParams();
     if(!q.has("lat") || !q.has("lon")) return null;
     const lat = parseFloat(q.get("lat")), lon = parseFloat(q.get("lon"));
     if(!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
@@ -7923,7 +7930,7 @@ function linkLoc(){
 let linkPick = null;
 function readLinkPick(){
   try{
-    const q = new URLSearchParams(location.search), d = q.get("d"), ev = q.get("ev");
+    const q = linkParams(), d = q.get("d"), ev = q.get("ev");
     if(q.get("view") === "plan" || !/^\d{4}-\d{2}-\d{2}$/.test(d || "") || (ev !== "sunrise" && ev !== "sunset")) return null;
     return { d: d, mode: ev === "sunset" ? "evening" : "morning" };
   }catch(e){ return null; }
