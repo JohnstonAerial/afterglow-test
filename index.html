@@ -274,7 +274,7 @@ timesApply();
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
   .share-btn{ display:flex; align-items:center; gap:6px; margin:10px 0 0 auto; background:transparent; color:var(--gold); border:1.5px solid var(--gold); border-radius:999px; padding:8px 18px; font:600 15px inherit; font-family:inherit; cursor:pointer; }   /* 2.8.12a (test) */
-  .share-veil{ position:fixed; inset:0; z-index:9999; background:rgba(5,7,18,.7); display:flex; align-items:flex-end; justify-content:center; }   /* 2.8.12f (test): the share panel */
+  .share-veil{ position:fixed; inset:0; z-index:9999; background:rgba(5,7,18,.7); display:flex; align-items:flex-end; justify-content:center; }   /* 2.8.12g (test): the share panel */
   .share-panel{ box-sizing:border-box; width:100%; max-width:480px; max-height:94vh; overflow:auto; background:#1b1f3b; color:#F5E6D3; border-radius:24px 24px 0 0; padding:14px 20px calc(20px + env(safe-area-inset-bottom)); }
   .share-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:17px; }
   .share-x{ background:none; border:0; color:#a2abc1; font-size:28px; line-height:1; padding:4px 8px; cursor:pointer; }
@@ -1094,7 +1094,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12f</div>
+    <div class="test-ver">🧪 TEST · v2.8.12g</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3979,7 +3979,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12f (test)";
+const RATE_VER = "2.8.12g (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4419,8 +4419,8 @@ window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); }
 // 2.8.12a (test): Share on the rating card makes a picture of the score on screen and opens the share sheet.
 // The place on the picture is only the nearest town from the location (US), never the place or saved-spot name.
 let shareInfo = null;
-let sharePhoto = null;   // 2.8.12f (test): the sharer's own photo, held only while the app is open
-// 2.8.12f (test): Share opens a panel with the picture as it will be sent, so adding a photo is plainly part of sharing.
+let sharePhoto = null;   // 2.8.12g (test): the sharer's own photo, held only while the app is open
+// 2.8.12g (test): Share opens a panel with the picture as it will be sent, so adding a photo is plainly part of sharing.
 const shareData = () => Object.assign({ town: shareTownCache[shareInfo.key] || "" }, shareInfo);
 const shareCanvas = d => sharePhoto ? sharePhotoPicture(d) : sharePicture(d);
 function shareClose(){ const v = document.getElementById("shareVeil"); if(v) v.remove(); }
@@ -7898,7 +7898,7 @@ function linkLoc(){
   }catch(e){ return null; }
 }
 
-// 2.8.12f (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
+// 2.8.12g (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
 // dropped out of the forecast is ignored.
 let linkPick = null;
 function readLinkPick(){

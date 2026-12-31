@@ -7,7 +7,7 @@
 //   - Everything else (this app's own files, Leaflet's CDN assets): cache-first,
 //     since those don't go stale in a way that matters day-to-day.
 
-const CACHE_NAME = "afterglow-test-v501";
+const CACHE_NAME = "afterglow-test-v502";
 
 // Bump this string (v1 -> v2, etc.) any time index.html, manifest.json, or the
 // icons change, so returning visitors get the new version instead of a cached
@@ -24,6 +24,7 @@ const STATIC_ASSETS = [
   "./apple-touch-icon.png"
 ];
 
+// 2.8.12g: install fetches these with cache "reload", or a new version could save the page the browser was still holding.
 // Map library from the CDN, saved when the app installs so the map works offline.
 const CDN_ASSETS = [
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
@@ -42,7 +43,7 @@ const isApiRequest = (url) =>
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS).then(() => Promise.all(CDN_ASSETS.map((u) => cache.add(u).catch(() => null)))))
+      .then((cache) => cache.addAll(STATIC_ASSETS.map((u) => new Request(u, { cache: "reload" }))).then(() => Promise.all(CDN_ASSETS.map((u) => cache.add(u).catch(() => null)))))
       .catch((err) => {
         // Don't let a single failed asset (e.g. offline during install) block
         // the whole service worker from installing.
