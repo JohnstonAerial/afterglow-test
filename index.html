@@ -274,6 +274,10 @@ timesApply();
   /* Reality check: airport reports toward the sun, shown in the last 3 hours before the event */
   .rc-hint{ font-size:12px; line-height:1.5; color: var(--slate); text-align:center; margin:22px 10px 22px; }
   .share-btn{ display:flex; align-items:center; gap:6px; margin:10px 0 0 auto; background:transparent; color:var(--gold); border:1.5px solid var(--gold); border-radius:999px; padding:8px 18px; font:600 15px inherit; font-family:inherit; cursor:pointer; }   /* 2.8.12a (test) */
+  .share-row{ display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:4px 16px; margin-top:10px; }
+  .share-row .share-btn{ margin:0; }
+  .share-ph{ background:none; border:0; padding:8px 0; color:var(--gold); font-family:inherit; font-size:13px; text-decoration:underline; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .share-ph img{ width:32px; height:40px; object-fit:cover; border-radius:5px; }
   .rc-move{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(127,127,160,.3); }   /* 2.8.10b (test): high cloud movement */
   .rc-move b{ display:block; font-size:14.5px; line-height:1.35; }
   .rc-move small{ display:block; font-size:12.5px; opacity:.75; margin-top:4px; line-height:1.4; }
@@ -1086,7 +1090,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.12d</div>
+    <div class="test-ver">🧪 TEST · v2.8.12e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1205,7 +1209,7 @@ timesApply();
       <details><summary>What is Plan for?</summary><p>It shows where the Sun and Moon will be from any spot, on any date, even years ahead. Drag the time slider and the lines on the map move. Tap the map to set where you will stand and what you want to shoot.</p><button type="button" class="hp-go" data-to="plan">Open Plan ›</button></details>
       <details><summary>Can it show trees or buildings in my way?</summary><p>Yes. Set how high you will be, on the ground or on a drone, then add trees, buildings or hills. They are drawn in the picture at their real size.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="view">Open Height &amp; things in the way ›</button></details>
       <details><summary>How do I start a new plan?</summary><p>On <b>Plan</b>, tap <b>New plan</b> above the map. It shows once you have a subject. If the plan on screen is not saved, it asks first. Then tap the map where you will stand, and tap what you want to shoot. Your saved plans stay as they are.</p></details>
-      <details><summary>How do I share a forecast?</summary><p>On <b>Today</b>, tap <b>Share</b> under the score. It makes a picture of the score, the times and the web address, and sends a link with it that opens Afterglow in the same general area, within several miles. Some apps keep only the picture or only the link. In the United States it names the nearest town, never your saved spot&#39;s name or a street.</p></details>
+      <details><summary>How do I share a forecast?</summary><p>On <b>Today</b>, tap <b>Share</b> under the score. It makes a picture of the score, the times and the web address, and sends a link with it that opens Afterglow in the same general area, within several miles. Some apps keep only the picture or only the link. <b>Use my photo</b> puts your own picture behind the details; then tap Share. The photo stays on your device except inside what you share, and is forgotten when you close the app. In the United States it names the nearest town, never your saved spot&#39;s name or a street.</p></details>
       <details><summary>How do I save, move or share a plan?</summary><p>Under <b>My plans</b>, type a name and tap <b>Save this plan</b>. It keeps your notes too: type them in <b>Notes</b> under <b>Calendar &amp; shoot card</b>.</p><p>To send a plan, use <b>Copy link</b> or <b>Share</b>, or send the <b>shoot card</b>. Its QR code opens the same plan. Your notes are not in the link or the QR code, but the printed card shows them unless you untick <b>Include my notes on the card</b>.</p><p><b>To move a plan</b> to another browser, app or device: open it and tap <b>Copy link</b>. On the other one, paste it under <b>My plans</b>, tap <b>Open this link</b>, then <b>Save this plan</b>. Notes don’t come with it.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="plans">Open My plans ›</button></details>
       <details><summary>How do I print a shoot card?</summary><p>Open <b>Calendar &amp; shoot card</b> and tap <b>Print or save as PDF</b>. You get one page with the times, two diagrams (a compass with the sunrise, sunset and Moon directions, and the view at sunrise or sunset) and a <b>QR code that opens this plan</b>. Untick <b>Include my notes on the card</b> to leave your notes off. You can add the shoot to your calendar there too.</p><button type="button" class="hp-go" data-to="plan" data-fold-to="tools">Open Calendar &amp; shoot card ›</button></details>
       <details><summary>How do I find the Sun or Moon with my phone?</summary><p>Tap <b>Point your phone</b> on <b>Today</b> or <b>Plan</b>. Hold the phone like a compass and follow the arrow. It glows brighter as you get closer. The buttons at the top pick the sunrise or sunset, the Sun now or the Moon now. If the Sun or Moon isn’t up, its button shows the next <b>rise</b> and its time, and the arrow points to where it rises. <b>Open camera view</b> shows the path over your camera picture. Tap <b>Sun</b> or <b>Moon</b> there to jump to now, the next rise or the next set. If the marker is off, tap <b>Line up</b>, put the real Sun or Moon in the crosshair and tap <b>Set on crosshair</b>. Watch the screen, not the Sun. It aims for the place picked in the app, not where you are standing. Nearby is fine, but if you have been looking at somewhere far away, go back to <b>My location</b> first.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
@@ -3971,7 +3975,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.12d (test)";
+const RATE_VER = "2.8.12e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4411,6 +4415,50 @@ window.addEventListener("pageshow", e => { if(e.persisted) autoRefreshIfOld(); }
 // 2.8.12a (test): Share on the rating card makes a picture of the score on screen and opens the share sheet.
 // The place on the picture is only the nearest town from the location (US), never the place or saved-spot name.
 let shareInfo = null;
+let sharePhoto = null;   // 2.8.12e (test): the sharer's own photo, held only while the app is open
+document.addEventListener("click", e => {
+  if(!e.target.closest) return;
+  if(e.target.closest("#sharePhotoPick")) document.getElementById("sharePhotoFile").click();
+  else if(e.target.closest("#sharePhotoOff")){ sharePhoto = null; render(); }
+});
+document.addEventListener("change", e => {
+  if(e.target.id !== "sharePhotoFile") return;
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const img = new Image();
+  img.onload = () => { sharePhoto = img; render(); };
+  img.onerror = () => alert("That photo could not be opened.");
+  const r = new FileReader(); r.onload = () => { img.src = r.result; }; r.readAsDataURL(f);
+});
+// The picture with the sharer's photo behind it: the photo fills the frame, and everything else sits in a panel low down.
+function sharePhotoPicture(d){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const g = c.getContext("2d"), sans = "Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif", serif = "Fraunces, Georgia, serif";
+  const p = sharePhoto, k = Math.max(1080 / p.naturalWidth, 1350 / p.naturalHeight);
+  g.drawImage(p, (1080 - p.naturalWidth * k) / 2, (1350 - p.naturalHeight * k) / 2, p.naturalWidth * k, p.naturalHeight * k);
+  g.fillStyle = "rgba(20,23,44,.84)"; g.beginPath();
+  g.moveTo(80, 745); g.arcTo(1040, 745, 1040, 1315, 40); g.arcTo(1040, 1315, 40, 1315, 40); g.arcTo(40, 1315, 40, 745, 40); g.arcTo(40, 745, 1040, 745, 40); g.fill();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const text = (t, x, y, size, color, family, weight, max) => {
+    let z = size; do { g.font = (weight || 400) + " " + z + "px " + (family || sans); z -= 2; } while(g.measureText(t).width > (max || 940) && z > 18);
+    g.fillStyle = color; g.fillText(t, x, y);
+  };
+  text("Afterglow", 540, 800, 46, "#F5E6D3", serif, 700);
+  text(d.title + " · " + d.date + (d.town ? " · " + d.town : ""), 540, 856, 32, "#c3c9da");
+  g.lineWidth = 18; g.lineCap = "round";
+  g.strokeStyle = "rgba(245,230,211,.2)"; g.beginPath(); g.arc(205, 1025, 106, 0, Math.PI * 2); g.stroke();
+  if(d.score > 0){ g.strokeStyle = "#F2B84B"; g.beginPath(); g.arc(205, 1025, 106, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(d.score, 99.9) / 100); g.stroke(); }
+  text(String(d.score), 205, 1008, 92, "#F5E6D3", sans, 700, 180);
+  text(d.word, 205, 1080, 34, "#F2B84B", sans, 700, 160);
+  d.times.forEach((t, i) => {
+    const x = i ? 830 : 530;
+    text(t[0], x, 975, 32, "#c3c9da", sans, 400, 280);
+    text(t[1], x, 1045, 56, "#F5E6D3", sans, 700, 280);
+  });
+  g.fillStyle = "rgba(245,230,211,.2)"; g.fillRect(90, 1177, 900, 2);
+  text(d.why, 540, 1222, 34, "#F5E6D3");
+  text("afterglow.johnstonaerial.com", 540, 1278, 28, "#F2B84B");
+  return c;
+}
 const shareTownCache = {};
 function shareTownKey(loc){ return loc.lat.toFixed(2) + "," + loc.lon.toFixed(2); }
 function shareTownFetch(loc){
@@ -4459,9 +4507,10 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("#shareScore"); if(!b || !shareInfo) return;
   // Made and handed over in the same tap: iPhone only opens the share sheet straight from a tap.
   const d = Object.assign({ town: shareTownCache[shareInfo.key] || "" }, shareInfo);
-  const url = sharePicture(d).toDataURL("image/png"), bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
+  const type = sharePhoto ? "image/jpeg" : "image/png";   // a photo is far smaller as JPEG
+  const url = (sharePhoto ? sharePhotoPicture(d) : sharePicture(d)).toDataURL(type, .9), bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
   for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const name = "afterglow-" + d.ev + ".png", file = new File([bytes], name, { type: "image/png" });
+  const name = "afterglow-" + d.ev + (sharePhoto ? ".jpg" : ".png"), file = new File([bytes], name, { type });
   const save = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
   const both = { files: [file], url: shareLink(shareInfo) };
   if(navigator.canShare && navigator.canShare({ files: [file] })) navigator.share(navigator.canShare(both) ? both : { files: [file] }).catch(err => { if(!err || err.name !== "AbortError") save(); });
@@ -4562,7 +4611,7 @@ const bestItem = bestLight ? `<div class="hero-time-item"><div class="k">Best li
         <div class="score-num">${s.score}</div>
         <div><div class="score-label">${label(s.score)} ${mode === "evening" ? "sunset" : "sunrise"}<i class="score-info" aria-hidden="true">i</i></div><div class="hero-verdict">${verdictShort(s, mode)}</div></div>
       </div>
-      <button type="button" class="share-btn" id="shareScore"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7L12 3l4.5 4M6 11H5v10h14V11h-1"/></svg>Share</button>
+      <div class="share-row">${sharePhoto ? `<button type="button" class="share-ph" id="sharePhotoOff"><img src="${sharePhoto.src}" alt="">Remove photo</button>` : ""}<button type="button" class="share-ph" id="sharePhotoPick">${sharePhoto ? "Change photo" : "Use my photo"}</button><button type="button" class="share-btn" id="shareScore"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7L12 3l4.5 4M6 11H5v10h14V11h-1"/></svg>Share</button></div><input type="file" id="sharePhotoFile" accept="image/*" hidden>
       ${(() => { if(!document.querySelector(".test-ver")) return ""; const b = []; if(s.fc) b.push(`<span class="nw">Forecast <b>${s.fc.score}</b></span>`); const e = ecmwfScore(hourly, state.second, eventIso, mode, sampleAt(state.sample[mode], eventIso)); if(e) b.push(`<span class="nw">ECMWF <b>${e.score}</b></span>`); if(s.scoreX != null) b.push(`<span class="nw">Experimental <b>${s.scoreX}</b></span>`); return b.length ? `<div class="score-x" style="margin:8px 0 0" title="Test copy only">Test · ${b.join(" · ")}</div>` : ""; })()}
       ${s.fc && s.live && s.fc.score !== s.score ? `<div class="hero-flag">Live reports ${s.score > s.fc.score ? "raised" : "lowered"} this from ${s.fc.score}.</div>` : ""}
       ${(() => { if(!document.querySelector(".test-ver")) return ""; const d = modelDisagreement(sF, state.second, eventIso, mode); return d && d.disagree ? `<div class="hero-flag">The forecast models disagree on ${d.worst.name}, so this is less certain.</div>` : ""; })()}
@@ -7825,7 +7874,7 @@ function linkLoc(){
   }catch(e){ return null; }
 }
 
-// 2.8.12d (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
+// 2.8.12e (test): a shared link can name the day and sunrise or sunset. Used once, on the first load; a day that has
 // dropped out of the forecast is ignored.
 let linkPick = null;
 function readLinkPick(){
