@@ -777,7 +777,7 @@ timesApply();
   .cx .bk-ta{ margin:0; padding-right:44px; } .cx.cx-bk{ margin:6px 0 8px; } .cx.cx-pl{ margin-bottom:10px; } .cx.cx-pl input{ margin-bottom:0; }
   /* 2.8.5f: the place list, the same on Today, Outlook and Plan */
   #placePanel{ margin:0 0 14px; } #placePanel[hidden]{ display:none; } #useGps{ margin:0 0 6px; }
-  body:has(#placePanel:not([hidden])) #tabsHost{ display:none; }   /* 2.8.14a (test): the place list sits right under the place name */
+  header #tabsHost{ margin:14px 0 10px; min-height:41px; } header #tabsHost .view-tabs{ margin:0; }   /* 2.8.14b (test): tabs first, then the place, like the checklist */
   #locResults{ margin:4px 0 8px; } #locResults .modal-result{ padding-left:4px; } #locResults .pl-note{ padding:8px 4px; font-size:14px; line-height:1.4; color:var(--slate); } #locResults .pl-note.bad{ color:var(--rose); }
   .plan-res small{ display:block; font-size:12px; color:var(--slate); }
   @media print{ #placePanel, #tabsHost{ display:none !important; } }
@@ -1103,7 +1103,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.14a</div>
+    <div class="test-ver">🧪 TEST · v2.8.14b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1133,18 +1133,18 @@ timesApply();
       </div>
     </div>
     </div>
+    <div id="tabsHost"></div>
     <button id="locBtn" aria-label="Change location"><span aria-hidden="true">📍</span><span class="loc-name" id="locName">Choose location</span><span class="loc-change">Change or save ▾</span></button>
   </header>
 
-  <div class="bk-banner" id="bkBanner" role="status"><span>⚠ <b>Your saved plans and things in the way are on this device only.</b> Back them up so you do not lose them.</span><button type="button" class="bk-go" id="bkBannerGo">Back up now</button><button type="button" class="bk-x" id="bkBannerX" aria-label="Dismiss">✕</button></div>
-
-  <div id="tabsHost"></div>
   <div id="placePanel" role="group" aria-label="Choose a place" hidden>
     <div class="plan-search"><span class="cx"><input type="text" id="locInput" placeholder="Town, ZIP, or place" autocomplete="off" enterkeyhint="go"><button type="button" class="cx-b" id="locClear" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span><button type="button" class="plan-btn" id="locGo">Search</button></div>
     <button type="button" class="plan-btn plan-res" id="useGps"><svg class="loc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>My location</span></button>
     <div id="locResults"></div>
     <button type="button" class="plan-btn plan-res" id="placeHome" hidden></button>
   </div>
+  <div class="bk-banner" id="bkBanner" role="status"><span>⚠ <b>Your saved plans and things in the way are on this device only.</b> Back them up so you do not lose them.</span><button type="button" class="bk-go" id="bkBannerGo">Back up now</button><button type="button" class="bk-x" id="bkBannerX" aria-label="Dismiss">✕</button></div>
+
   <div id="setPage" hidden>
     <button type="button" class="sp-back"><span aria-hidden="true">‹</span> Back</button>
     <div id="spSet"><h2 tabindex="-1">Settings</h2>
@@ -4003,7 +4003,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.14a (test)";
+const RATE_VER = "2.8.14b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
