@@ -1106,7 +1106,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.15a</div>
+    <div class="test-ver">🧪 TEST · v2.8.15b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1204,7 +1204,7 @@ timesApply();
     <details class="hp-c hp-bak" open><summary>💾 Back up your setup</summary><p>Everything you set up is saved only on this device, in the browser or installed app where you set it up. A backup is also how you <b>move your setup to another browser, app or device</b>. If the device is lost, or that browser or app is cleared or removed, a backup is the only way to get it back.</p><ul>
       <li><b>Back up whenever you save or change</b> a plan, a spot, a thing in the way or a setting.</li>
       <li><b>Each browser and each Home Screen app keeps its own copy.</b> They do not share with each other or with your other devices.</li>
-      <li><b>To move or match your setup:</b> tap <b>Save file</b> or <b>Copy code</b>, then restore it on the other browser, app or device.<br><br><b>Restoring</b> adds the backup’s plans, spots and things in the way, and brings your home place and settings. If something there is not in the backup, you choose: <b>Keep them too</b>, or <b>Match the backup</b> to remove it.<br><br><b>Alerts are not included.</b> Turn them on again there.</li>
+      <li><b>To move or match your setup:</b> tap <b>Save file</b> or <b>Copy code</b>, then restore it on the other browser, app or device.<br><br><b>Restoring</b> adds the backup’s plans, spots and things in the way, and brings your home place and settings. Saved spots take the backup’s order. If something there is not in the backup, you choose: <b>Keep them too</b>, or <b>Match the backup</b> to remove it.<br><br><b>Alerts are not included.</b> Turn them on again there.</li>
       <li><b>Keep a copy somewhere else too,</b> the file or the code, like iCloud Drive, Google Drive or an email to yourself.</li></ul>
       <button type="button" class="hp-go" data-to="backup">Open Back up &amp; restore ›</button></details>
     <h4>The score</h4><div class="hp-c">
@@ -1256,7 +1256,7 @@ timesApply();
     <div class="bk-msg" id="bkMsgA" role="status"></div>
     <div class="tier-note" id="bkHint" style="margin-top:2px"></div>
     <div class="bk-h">Restore</div>
-    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here. If something here is not in the backup, you choose whether to keep it. It also brings back your home place, units, text size, theme and sky rating card setting.</div>
+    <div class="tier-note" style="margin-top:2px">Paste a backup code, or restore from a backup file. Restoring adds your saved plans, saved spots and things in the way to what is already here, and saved spots take the backup's order. If something here is not in the backup, you choose whether to keep it. It also brings back your home place, units, text size, theme and sky rating card setting.</div>
     <span class="cx cx-bk"><textarea class="bk-ta" id="bkText" placeholder="Paste backup code here" aria-label="Backup code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><button type="button" class="cx-b" id="bkClear" aria-label="Clear the code"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <div class="bk-row"><button type="button" id="bkRestore">Restore from code</button><label class="bk-file">Restore from file…<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
     <div class="bk-msg" id="bkMsg" role="status"></div>
@@ -4032,7 +4032,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.15a (test)";
+const RATE_VER = "2.8.15b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -8298,7 +8298,7 @@ function applyBigText(on){
   });
   const okLoc = x => x && typeof x.name === "string" && isFinite(x.lat) && isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180;
   const restore = o => {
-    let np = 0, no = 0, ns = 0, hp = 0, ho = 0, hs = 0, full = 0;   // new ones, ones already here, and spots that did not fit
+    let np = 0, no = 0, ns = 0, hp = 0, ho = 0, hs = 0, full = 0, moved = false;   // new ones, ones already here, and spots that did not fit
     const plans = loadPlans(), have = new Set(plans.map(x => x.link));
     const noteOf = x => String((x && x.notes) || "").slice(0, 600);
     (Array.isArray(o.plans) ? o.plans : []).slice(0, 60).forEach(x => {
@@ -8326,14 +8326,17 @@ function applyBigText(on){
       if(okLoc(o.loc) && o.loc.name !== MYLOC) localStorage.setItem("afterglow_loc", JSON.stringify({ name: o.loc.name.slice(0, 80), lat: o.loc.lat, lon: o.loc.lon, tz: o.loc.tz || null }));
       const rec = loadRecents(); (Array.isArray(o.recent) ? o.recent : []).slice(0, 6).reverse().forEach(x => { if(okLoc(x) && !rec.some(r => Math.abs(r.lat - x.lat) < 0.002 && Math.abs(r.lon - x.lon) < 0.002)) rec.push({ name: x.name.slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null }); });
       localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, RECENT_MAX)));
-      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(!okLoc(x)) return; if(sp.some(r => spotSame(r, x))){ hs++; return; } if(sp.length >= SPOTS_MAX){ full++; return; } ns++; sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null, ...(x.cmp === 1 || x.cmp === 0 ? { cmp: x.cmp } : {}) }); }); writeSpots(sp); }
+      { const sp = loadSpots(); (Array.isArray(o.spots) ? o.spots : []).slice(0, SPOTS_MAX).forEach(x => { if(!okLoc(x)) return; if(sp.some(r => spotSame(r, x))){ hs++; return; } if(sp.length >= SPOTS_MAX){ full++; return; } ns++; sp.push({ name: String(x.name).replace(/[<>&"'`]/g, "").slice(0, 80), lat: x.lat, lon: x.lon, tz: x.tz || null, ...(x.cmp === 1 || x.cmp === 0 ? { cmp: x.cmp } : {}) }); });
+        // 2.8.15b (test): saved spots take the backup's order; spots the backup doesn't hold stay after them
+        const B = (Array.isArray(o.spots) ? o.spots : []).filter(okLoc), rank = s => { const i = B.findIndex(q => spotSame(q, s)); return i < 0 ? B.length : i; }, was = loadSpots(), now = sp.slice().sort((a, b) => rank(a) - rank(b));
+        moved = was.some((w, i) => !spotSame(w, now[i])); writeSpots(now); }
       if(o.units === "mi" || o.units === "km") localStorage.setItem(UNITS_KEY, o.units);
       if(["auto", "light", "dark"].includes(o.theme)) localStorage.setItem("ag_theme", o.theme);
       if(o.bigtext === "0" || o.bigtext === "1") localStorage.setItem(BIGTEXT_KEY, o.bigtext);
       if(o.ratehide === "1") localStorage.setItem(RATE_OFF_KEY, "1"); else if(o.ratehide === "0") localStorage.removeItem(RATE_OFF_KEY);   // 2.5.25e: the Sky rating card switch; a backup from before this has no such field and leaves it alone
       if(o.times && typeof o.times === "object"){ const t = timesPrefs(); Object.keys(t).forEach(k => { if(o.times[k] === 0 || o.times[k] === 1) t[k] = o.times[k]; }); localStorage.setItem(TIMES_KEY, JSON.stringify(t)); }   // 2.7.0a
     }catch(e){}
-    return { np, no, ns, hp, ho, hs, full, loc: okLoc(o.loc) };
+    return { np, no, ns, hp, ho, hs, full, moved, loc: okLoc(o.loc) };
   };
   // 2.8.9h: what is on this device but not in the backup (plans, spots, things in the way). A kind the backup file does not hold at all is left alone.
   const obSig = z => [z.type, Math.round(z.a1), Math.round(z.a2), Math.round(z.d), Math.round(z.h)].join(",");
@@ -8379,7 +8382,7 @@ function applyBigText(on){
     const r = restore(o);
     // 2.8.3a: says what came back, saved spots too, and what was already here
     const added = [r.ns ? cnt(r.ns, "saved spot") : "", r.np ? cnt(r.np, "saved plan") : "", r.no ? cnt(r.no, ...OBW) : ""].filter(Boolean), old = [r.hs ? cnt(r.hs, "saved spot") : "", r.hp ? cnt(r.hp, "saved plan") : "", r.ho ? cnt(r.ho, ...OBW) : ""].filter(Boolean);
-    const done = "Restored " + list(added.concat(r.loc ? ["your home place", "settings"] : ["your settings"])) + "." + (old.length ? " Already here: " + list(old) + "." : "") + (r.full ? " " + cnt(r.full, "saved spot") + " did not fit. You can keep " + SPOTS_MAX + "." : "") + (x ? " Removed: " + list([x.plans.length ? cnt(x.plans.length, "saved plan") : "", x.spots.length ? cnt(x.spots.length, "saved spot") : "", x.obst.length ? cnt(x.obst.length, ...OBW) : ""].filter(Boolean)) + "." : "");
+    const done = "Restored " + list(added.concat(r.loc ? ["your home place", "settings"] : ["your settings"])) + "." + (old.length ? " Already here: " + list(old) + "." : "") + (r.moved ? " Saved spots are now in the backup's order." : "") + (r.full ? " " + cnt(r.full, "saved spot") + " did not fit. You can keep " + SPOTS_MAX + "." : "") + (x ? " Removed: " + list([x.plans.length ? cnt(x.plans.length, "saved plan") : "", x.spots.length ? cnt(x.spots.length, "saved spot") : "", x.obst.length ? cnt(x.obst.length, ...OBW) : ""].filter(Boolean)) + "." : "");
     say(done + " Reloading…");
     // 2.5.25d (test): the page reloads to apply the restore and lands on Today, which used to wipe the message in about a second. Keep it and show it again after the reload.
     try{ sessionStorage.setItem("ag_restored_msg", done); }catch(e){}
