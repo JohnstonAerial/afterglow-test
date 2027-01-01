@@ -777,6 +777,7 @@ timesApply();
   .cx .bk-ta{ margin:0; padding-right:44px; } .cx.cx-bk{ margin:6px 0 8px; } .cx.cx-pl{ margin-bottom:10px; } .cx.cx-pl input{ margin-bottom:0; }
   /* 2.8.5f: the place list, the same on Today, Outlook and Plan */
   #placePanel{ margin:0 0 14px; } #placePanel[hidden]{ display:none; } #useGps{ margin:0 0 6px; }
+  body:has(#placePanel:not([hidden])) #tabsHost{ display:none; }   /* 2.8.14a (test): the place list sits right under the place name */
   #locResults{ margin:4px 0 8px; } #locResults .modal-result{ padding-left:4px; } #locResults .pl-note{ padding:8px 4px; font-size:14px; line-height:1.4; color:var(--slate); } #locResults .pl-note.bad{ color:var(--rose); }
   .plan-res small{ display:block; font-size:12px; color:var(--slate); }
   @media print{ #placePanel, #tabsHost{ display:none !important; } }
@@ -1102,7 +1103,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.13a</div>
+    <div class="test-ver">🧪 TEST · v2.8.14a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -4002,7 +4003,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.13a (test)";
+const RATE_VER = "2.8.14a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
