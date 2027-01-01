@@ -1103,7 +1103,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.14b</div>
+    <div class="test-ver">🧪 TEST · v2.8.14c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1214,7 +1214,7 @@ timesApply();
     </div>
     <h4>Places and days</h4><div class="hp-c">
       <details><summary>How do I check another place?</summary><p>Tap the place name at the top. Type a town, a ZIP code, a park or coordinates, or paste a full map link. On <b>Plan</b> it moves only the plan, so your forecast stays where it was.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
-      <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you. Tap a spot there to open it.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
+      <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you. It uses the day and <b>Sunrise</b> or <b>Sunset</b> you have chosen, so change those to compare another time. Tap a spot to open it.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
       <details><summary>Which day looks best?</summary><p><b>Outlook</b> lists the next 10 days of sunrises and sunsets with their scores. Tap one to open it. The last three days have a dashed outline because they are less certain. Outlook shows the forecast score. On <b>Today</b>, in the last 3 hours before the sunrise or sunset, live reports can raise or lower the score a little, so it may differ slightly from Outlook.</p><button type="button" class="hp-go" data-to="outlook">Open Outlook ›</button></details>
       <details><summary>Can I open or close all the cards at once?</summary><p>Yes, on <b>Today</b> and <b>Plan</b>. <b>Expand all</b> opens every card. When you have scrolled down and a card is open, <b>Collapse all</b> at the bottom left closes it, however many are open. The small arrow beside it has <b>Expand all</b>.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
@@ -4003,7 +4003,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.14b (test)";
+const RATE_VER = "2.8.14c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
