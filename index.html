@@ -1103,7 +1103,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.14d</div>
+    <div class="test-ver">🧪 TEST · v2.8.14e</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1215,7 +1215,7 @@ timesApply();
     <h4>Places and days</h4><div class="hp-c">
       <details><summary>How do I check another place?</summary><p>Tap the place name at the top. Type a town, a ZIP code, a park or coordinates, or paste a full map link. On <b>Plan</b> it moves only the plan, so your forecast stays where it was.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
       <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you. It uses the day and <b>Sunrise</b> or <b>Sunset</b> you have chosen, so change those to compare another time. Tap a spot to open it.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
-      <details><summary>Which day looks best?</summary><p><b>Outlook</b> lists the next 10 days of sunrises and sunsets with their scores. Tap one to open it. The last three days have a dashed outline because they are less certain. Outlook shows the forecast score. On <b>Today</b>, in the last 3 hours before the sunrise or sunset, live reports can raise or lower the score a little, so it may differ slightly from Outlook.</p><button type="button" class="hp-go" data-to="outlook">Open Outlook ›</button></details>
+      <details><summary>Which day looks best?</summary><p><b>Outlook</b> lists the next 10 days of sunrises and sunsets with their scores. Tap one to open it. <b>Best</b> marks the top sunrise and the top sunset of the next 7 days, if they reach Fair. The last three days have a dashed outline because they are less certain. Outlook shows the forecast score. On <b>Today</b>, in the last 3 hours before the sunrise or sunset, live reports can raise or lower the score a little, so it may differ slightly from Outlook.</p><button type="button" class="hp-go" data-to="outlook">Open Outlook ›</button></details>
       <details><summary>Can I open or close all the cards at once?</summary><p>Yes, on <b>Today</b> and <b>Plan</b>. <b>Expand all</b> opens every card. When you have scrolled down and a card is open, <b>Collapse all</b> at the bottom left closes it, however many are open. The small arrow beside it has <b>Expand all</b>.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
     <h4>Sharing a forecast</h4><div class="hp-c">
@@ -4005,7 +4005,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.14d (test)";
+const RATE_VER = "2.8.14e (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4885,19 +4885,19 @@ function renderOutlook(app, tabsHtml){
   const { daily, hourly } = state;
   let html = tabsHtml;
   const cells = [];
-  let best = null;
+  const best = {};   // 2.8.14e (test): one Best for sunrise and one for sunset
   daily.time.slice(0, 10).forEach((t, i) => {
     ["morning", "evening"].forEach(mode => {
       const evt = mode === "evening" ? daily.sunset[i] : daily.sunrise[i];
       let sc = null;
       if(evt){ sc = scoreWindow(hourly, evt, mode === "evening" ? "evening" : "morning", sampleAt(state.sample[mode], evt)); }
       cells.push({ i, mode, evt, sc });
-      if(i < 7 && sc && evt && new Date(evt).getTime() >= Date.now() && (!best || sc.score > best.sc.score)) best = { i, mode, sc };
+      if(i < 7 && sc && evt && new Date(evt).getTime() >= Date.now() && (!best[mode] || sc.score > best[mode].sc.score)) best[mode] = { i, sc };
     });
   });
   const cellHtml = c => {
     if(!c.sc) return `<div class="ag-cell" style="cursor:default"><div class="lb">No data</div></div>`;
-    const isBest = best && best.sc.score >= 26 && best.i === c.i && best.mode === c.mode;
+    const isBest = best[c.mode] && best[c.mode].sc.score >= 26 && best[c.mode].i === c.i;
     const past = c.evt && new Date(c.evt).getTime() < Date.now();
     return `<div class="ag-cell${isBest ? " best" : ""}${past ? " past" : ""}${c.i >= 7 ? " far" : ""}" data-day="${c.i}" data-mode="${c.mode}">${isBest ? '<span class="ag-best">Best</span>' : ""}
       <div class="t1"><span class="sc">${c.sc.score}</span><span class="lb">${label(c.sc.score)}</span></div>
