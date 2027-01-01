@@ -24,6 +24,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.13**
+- **Open a spot from the list.** In **Compare my spots**, tap a spot to see its Today page for the same day and sunrise or sunset. Scoring unchanged.
+
 **2.8.9 (testing)**
 - **Cloud timelapse & Moon.** The card formerly called Timelapse & Moon now lists times **By day** and **By moonlight**; a window that has passed drops off; **Moon up too** shows under By day when the Moon is in the sky then.
 - **Dark sky.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. It shows the night that starts on the day you pick (sunset to the next sunrise), whether Sunrise or Sunset is selected; after midnight, today's card stays on the current night until dawn and is named for that evening (such as Monday night). Separate from the score; scoring unchanged.
