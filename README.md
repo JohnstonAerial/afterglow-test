@@ -24,6 +24,12 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.14**
+- **Tabs moved up.** Today, Outlook and Plan now sit above the location.
+- **Best sunrise and sunset.** Outlook marks the top one of each in the next 7 days, if it reaches Fair.
+- **Your place holds.** Changing days, or switching Sunrise and Sunset, no longer makes an open card jump.
+- **Help** has its own **Sharing a forecast** section. Scoring unchanged.
+
 **2.8.13**
 - **Open a spot from the list.** In **Compare my spots**, tap a spot to see its Today page for the same day and sunrise or sunset. Scoring unchanged.
 
