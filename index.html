@@ -791,6 +791,9 @@ timesApply();
   .mr-row button.mr-st{ min-width:30px; font-size:17px; color:var(--gold); }
   .modal-result.mr-h{ cursor:default; color:var(--slate); font-size:12px; } .modal-result.mr-h:hover, .mr-edit:hover{ background:none !important; }
   .mr-row .mr-all{ color:var(--gold); padding-left:34px; }
+  .modal-result.mr-hb{ display:flex; align-items:center; justify-content:space-between; gap:10px; } .mr-hb button{ border:0; background:none; color:var(--gold); font:inherit; font-size:14px; min-height:36px; padding:0 8px; margin:-8px 0; cursor:pointer; }
+  .mr-row button.mr-grip{ min-width:44px; font-size:22px; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; }
+  .mr-sort{ cursor:default; position:relative; -webkit-user-select:none; user-select:none; } .modal-result.mr-sort.drag{ z-index:3; background:var(--panel); box-shadow:0 6px 18px rgba(0,0,0,.35); border-radius:10px; }
   .mr-edit{ gap:6px; cursor:default; } .mr-edit input{ flex:1; min-width:0; height:42px; box-sizing:border-box; padding:0 10px; background:rgba(255,255,255,.08); color:inherit; border:1px solid var(--slate); border-radius:8px; font:inherit; font-size:16px; } .mr-row button.mr-ok{ min-width:56px; color:var(--gold); }
   .sp-pick{ display:block; min-height:44px; padding:0; border:0; background:none; color:var(--gold); font:inherit; font-size:14px; cursor:pointer; }
   .sp-ck{ display:flex; align-items:center; gap:12px; min-height:44px; font-size:14.5px; cursor:pointer; } .sp-ck input{ flex:none; width:21px; height:21px; margin:0; accent-color:var(--gold); } .sp-ck span{ min-width:0; overflow-wrap:anywhere; } .sp-ck input:disabled + span{ opacity:.5; }
@@ -1103,7 +1106,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.14g</div>
+    <div class="test-ver">🧪 TEST · v2.8.15a</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1214,7 +1217,7 @@ timesApply();
     </div>
     <h4>Places and days</h4><div class="hp-c">
       <details><summary>How do I check another place?</summary><p>Tap the place name at the top. Type a town, a ZIP code, a park or coordinates, or paste a full map link. On <b>Plan</b> it moves only the plan, so your forecast stays where it was.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
-      <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you. It uses the day and <b>Sunrise</b> or <b>Sunset</b> you have chosen, so change those to compare another time. Tap a spot to open it.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
+      <details><summary>How do I save a spot?</summary><p>Tap the place name, then <b>Save this spot</b>, or tap the star beside a recent place. You can keep ten. Tap the pencil to rename one. To change the order, tap <b>Reorder</b>, drag <b>≡</b>, then tap <b>Done</b>. Once you have saved a spot, <b>Compare my spots</b> on <b>Today</b> ranks them for you. It uses the day and <b>Sunrise</b> or <b>Sunset</b> you have chosen, so change those to compare another time. Tap a spot to open it.</p><button type="button" class="hp-go" data-to="places">Choose a place ›</button></details>
       <details><summary>Which day looks best?</summary><p><b>Outlook</b> lists the next 10 days of sunrises and sunsets with their scores. Tap one to open it. <b>Best</b> marks the top sunrise and the top sunset of the next 7 days, if they reach Fair. The last three days have a dashed outline because they are less certain. Outlook shows the forecast score. On <b>Today</b>, in the last 3 hours before the sunrise or sunset, live reports can raise or lower the score a little, so it may differ slightly from Outlook.</p><button type="button" class="hp-go" data-to="outlook">Open Outlook ›</button></details>
       <details><summary>Can I open or close all the cards at once?</summary><p>Yes, on <b>Today</b> and <b>Plan</b>. <b>Expand all</b> opens every card. When you have scrolled down and a card is open, <b>Collapse all</b> at the bottom left closes it, however many are open. The small arrow beside it has <b>Expand all</b>.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
     </div>
@@ -4029,7 +4032,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.14g (test)";
+const RATE_VER = "2.8.15a (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -7791,8 +7794,8 @@ function renameSpot(i, name){
   if(i >= 0 && i < a.length && nm){ a[i].name = nm; writeSpots(a); }
 }
 // 2.8.4b: one list for both tabs: save this spot, saved spots, recent places. Today and Outlook show it in the Change-or-save box, Plan under its search box.
-let spotAll = false, spotNaming = false, spotDraft = "";
-function spotReset(){ spotEdit = -1; spotFull = false; spotAll = false; spotNaming = false; spotDraft = ""; }
+let spotAll = false, spotNaming = false, spotDraft = "", spotSort = false;   // 2.8.15a (test): spotSort = the saved list is being reordered
+function spotReset(){ spotEdit = -1; spotFull = false; spotAll = false; spotNaming = false; spotDraft = ""; spotSort = false; }
 function placeRecents(cur){ const sp = loadSpots(); return recentsFor(cur).filter(x => !sp.some(y => spotSame(x, y))); }   // a saved spot is not listed twice
 // 2.8.5d: on a phone or tablet the keyboard would cover the saved and recent places, so it waits for a tap in the search box. With no places to show, or on a computer, the cursor goes straight to the box.
 function typeFirst(cur){ let touch = false; try{ touch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }catch(e){} return !touch || !(loadSpots().length || placeRecents(cur).length); }
@@ -7807,9 +7810,13 @@ function placesHtml(cur){
     else if(spotNaming) h += nameRow(spotDraft, "Name for this spot");
     else h += `<div class="modal-result mr-row" data-spotsave="1" role="button" tabindex="0"><span class="mr-st" aria-hidden="true">☆</span><span class="mr-n">Save this spot</span></div>`;
   }
-  if(spots.length){
+  if(spots.length < 2) spotSort = false;
+  if(spotSort){
+    h += `<div class="modal-result mr-h mr-hb"><span>Drag ≡ to reorder</span><button type="button" data-spotsort="0">Done</button></div><div id="spotSortList">` + spots.map((r, i) =>
+      `<div class="modal-result mr-row mr-sort" data-i="${i}"><button type="button" class="mr-grip" aria-label="Move ${esc(r.name)}. Drag, or use the up and down arrow keys">≡</button><span class="mr-n">${esc(r.name)}</span></div>`).join("") + `</div>`;
+  } else if(spots.length){
     const cut = !spotAll && spots.length > 6 ? 5 : spots.length;
-    h += hd("Saved spots") + spots.slice(0, cut).map((r, i) => i === spotEdit ? nameRow(spotDraft, "New name for " + esc(r.name))
+    h += (spots.length > 1 ? `<div class="modal-result mr-h mr-hb"><span>Saved spots</span><button type="button" data-spotsort="1">Reorder</button></div>` : hd("Saved spots")) + spots.slice(0, cut).map((r, i) => i === spotEdit ? nameRow(spotDraft, "New name for " + esc(r.name))
       : `<div class="modal-result mr-row" data-spot="${i}"><span class="mr-st" aria-hidden="true">★</span><span class="mr-n" role="button" tabindex="0">${esc(r.name)}</span><button type="button" data-spotedit="${i}" aria-label="Rename ${esc(r.name)}">✎</button><button type="button" data-spotx="${i}" aria-label="Remove ${esc(r.name)}">✕</button></div>`).join("");
     if(cut < spots.length) h += `<div class="modal-result mr-row" data-spotall="1" role="button" tabindex="0"><span class="mr-n mr-all">Show all ${spots.length}</span></div>`;
   }
@@ -7825,6 +7832,7 @@ function placesBind(box, cur, pick, redraw, named){
   const save = (loc, name) => { if(addSpot(Object.assign({}, loc, name ? { name } : {})) === "full") spotFull = true; };
   const act = t => {
     const has = k => t.closest("[data-" + k + "]"); let e;
+    if((e = has("spotsort"))){ spotSort = e.dataset.spotsort === "1"; spotEdit = -1; spotNaming = false; return redraw(); }
     if((e = has("recsave"))){ save(list[+e.dataset.recsave]); spotEdit = -1; return redraw(); }
     if((e = has("recx"))){ removeRecent(list[+e.dataset.recx]); return redraw(); }
     if((e = has("spotx"))){ const i = +e.dataset.spotx, sp = loadSpots()[i]; if(!sp || !ask(sp.name)) return; spotEdit = -1; removeSpot(i); return redraw(); }
@@ -7844,12 +7852,51 @@ function placesBind(box, cur, pick, redraw, named){
     if(ok){ if(spotEdit >= 0) renameSpot(spotEdit, n); else { save(cur, n); if(named) named(n); } }
     spotEdit = -1; spotNaming = false; spotDraft = ""; redraw();
   };
+  if(spotSort) spotDrag(box, redraw);
   box.onclick = e => { if(e.target && e.target.closest && !(inp && e.target === inp)) act(e.target); };
   box.onkeydown = e => {
     if(inp && e.target === inp){ if(e.key === "Enter"){ e.preventDefault(); done(true); } else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } }
     else if((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("role") === "button"){ e.preventDefault(); act(e.target); }
   };
   if(inp){ inp.oninput = () => { spotDraft = inp.value; }; inp.focus({ preventScroll: false }); try{ if(inp.value && inp.value === spotDraft && spotEdit >= 0 && !inp.dataset.s){ inp.dataset.s = 1; inp.select(); } }catch(e){} }
+}
+// 2.8.15a (test): drag a saved spot by its ≡ handle, like the checklist. Only the handle drags, so a swipe anywhere else still scrolls.
+function moveSpot(from, to){ const a = loadSpots(); if(from === to || from < 0 || to < 0 || from >= a.length || to >= a.length) return false; a.splice(to, 0, a.splice(from, 1)[0]); writeSpots(a); return true; }
+function spotDrag(box, redraw){
+  const wrap = box.querySelector("#spotSortList"); if(!wrap) return;
+  wrap.querySelectorAll(".mr-grip").forEach(g => {
+    const row = g.parentElement, from = +row.dataset.i;
+    g.onkeydown = e => {
+      const to = from + (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0);
+      if(to === from) return;
+      e.preventDefault();
+      if(moveSpot(from, to)){ redraw(); const n = document.querySelectorAll("#spotSortList .mr-grip")[to]; if(n) n.focus(); }
+    };
+    g.onpointerdown = e => {
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      const rows = [...wrap.children], h = row.offsetHeight, startY = e.clientY + window.scrollY + box.scrollTop;
+      let y = e.clientY, to = from, raf = 0, moved = false;
+      row.classList.add("drag");
+      const place = () => {
+        const dy = y + window.scrollY + box.scrollTop - startY;
+        to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
+        row.style.transform = `translateY(${Math.max(-from * h, Math.min((rows.length - 1 - from) * h, dy))}px)`;
+        rows.forEach((r, i) => { if(r !== row) r.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ""; });
+      };
+      // near the top or bottom of the screen, the page moves with you
+      const tick = () => { const v = !moved ? 0 : y < 70 ? -8 : y > window.innerHeight - 90 ? 8 : 0; if(v){ window.scrollBy(0, v); place(); } raf = requestAnimationFrame(tick); };
+      const move = ev => { ev.preventDefault(); y = ev.clientY; moved = true; place(); };
+      const end = ev => {
+        cancelAnimationFrame(raf);
+        document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", end); document.removeEventListener("pointercancel", end);
+        row.classList.remove("drag"); rows.forEach(r => { r.style.transform = ""; });
+        if(ev.type === "pointerup" && moveSpot(from, to)) redraw();
+      };
+      document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+      raf = requestAnimationFrame(tick);
+    };
+  });
 }
 function showRecentPlaces(){
   const box = $("locResults"), cur = placeCur(), plan = placeOnPlan(), home = $("placeHome"); box.innerHTML = placesHtml(cur);
