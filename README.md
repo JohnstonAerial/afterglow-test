@@ -24,6 +24,11 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 ## What's new
 
+**2.8.16**
+- **Help** explains why to point your phone at the sky: frame a timelapse before sunrise, find a thin Moon by day, and check for trees or structures in the way.
+- **Menu fix.** Opening Help or Back up & restore no longer leaves What's new, Settings or About open behind it.
+- Scoring unchanged.
+
 **2.8.15**
 - **Reorder saved spots.** In the place list, tap **Reorder**, drag **≡**, then tap **Done**. Restoring a backup keeps the backup's order.
 - **Dark sky: air and conditions.** How clear the air is, plus wind, temperature and whether your lens may fog or frost.
