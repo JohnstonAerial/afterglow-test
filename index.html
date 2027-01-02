@@ -1108,7 +1108,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.16a</div>
+    <div class="test-ver">🧪 TEST · v2.8.16b</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -4036,7 +4036,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.16a (test)";
+const RATE_VER = "2.8.16b (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -8523,6 +8523,7 @@ function applyBigText(on){
   const dock = panel.querySelector(".sp-dock"), dockOn = () => { if(!panel.hidden) dock.classList.toggle("on", window.scrollY > panel.getBoundingClientRect().top + window.scrollY + 2); };
   window.addEventListener("scroll", dockOn, { passive: true });
   const close = back => { if(panel.hidden) return; panel.hidden = true; root.classList.remove("sp-on"); if(back) window.scrollTo(0, y0); };
+  menu.addEventListener("click", e => { if(e.target.closest("#helpLink, #backupLink")) close(true); }, true);   // 2.8.16b (test): Help and Backup open over Today, Outlook or Plan, never over What's new, About or Settings
   window.agSettings = (part) => show("set", part); window.agSettingsClose = () => close(false);
   window.agNews = () => show("new");   // 2.8.8a: read here, not on GitHub
   document.getElementById("whatsNewLink").addEventListener("click", window.agNews);
