@@ -337,8 +337,9 @@ timesApply();
   details.rc-card > summary::-webkit-details-marker{ display:none; }
   details.rc-card > summary::after{ content:"▾"; position:absolute; right:0; top:-1px; color: var(--slate); font-size:14px; transition: transform .15s; }
   details.rc-card[open] > summary::after{ transform: rotate(180deg); }
-  .rc-sum{ margin:8px 0; font-size:13.5px; line-height:1.4; color: var(--sand); }
+  .rc-sum{ margin:8px 0; font-size:13.5px; line-height:1.4; color: var(--sand); } .rc-sum + .rc-sum{ margin-top:-4px; }
   details.rc-card[open] .rc-sum{ display:none; }
+  details.rc-card:not([open]) .rc-move{ display:none; }   /* 2.8.15f (test): closed, the card has one short line about movement, or none; the full note is inside */
   .rc-skel > summary{ pointer-events:none; }
   .rc-skel .rc-sum{ background: var(--line); border-radius:6px; animation: rcPulse 1.4s ease-in-out infinite; }
   .plan-fold{ border:1px solid var(--line); background: var(--card); border-radius:14px; margin-bottom:12px; }
@@ -1107,7 +1108,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.15e</div>
+    <div class="test-ver">🧪 TEST · v2.8.15f</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -3865,7 +3866,7 @@ function satMoveLine(sat, mode, minsLeft){
   const mv = sat && sat.move;
   if(!mv || !(minsLeft > 0 && minsLeft <= 75) || !document.querySelector(".test-ver")) return "";
   const ev = mode === "evening" ? "sunset" : "sunrise";
-  const line = (head, sub) => `<div class="rc-move"><b>${head}</b><small>${sub}</small></div>`;
+  const line = (head, sub, short) => `${short ? `<div class="rc-sum">${short}</div>` : ""}<div class="rc-move"><b>${head}</b><small>${sub}</small></div>`;
   const now = mv.path.map(mv.hi);
   const mean = a => { const x = a.filter(n => n != null); return x.length >= 3 ? x.reduce((s, n) => s + n, 0) / x.length : null; };
   const none = () => line("No clear high cloud movement", "Low and mid cloud movement is not tracked");
@@ -3883,7 +3884,7 @@ function satMoveLine(sat, mode, minsLeft){
     : cur - fut >= 15 ? `High cloud is moving out of your ${ev} light path`
     : Math.max(cur, fut) < 10 ? `No high cloud headed for your ${ev} light path`
     : `Little change expected in high cloud on your ${ev} light path`;
-  return line(head, `From the ${from}, about ${speed} · satellite, last hour · not part of the score`);
+  return line(head, `From the ${from}, about ${speed} · satellite, last hour · not part of the score`, fut - cur >= 15 ? "High cloud moving in" : cur - fut >= 15 ? "High cloud moving out" : "");
 }
 // 2.8.0d: the satellite readings by distance, behind a tap.
 function satHtml(sat, dirTxt){
@@ -4034,7 +4035,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.15e (test)";
+const RATE_VER = "2.8.15f (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
