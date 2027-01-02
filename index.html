@@ -1106,7 +1106,7 @@ timesApply();
 <div class="wrap">
 
   <header>
-    <div class="test-ver">🧪 TEST · v2.8.15b</div>
+    <div class="test-ver">🧪 TEST · v2.8.15c</div>
     <div class="hdr-top">
     <div class="brand">After<em>glow</em><span class="tagline">Know the sky. Plan the light.</span></div>
     <div class="header-actions">
@@ -1178,7 +1178,7 @@ timesApply();
           </details>
       </div>
       <h3>Where the information comes from</h3>
-      <div class="sp-c hp-l sp-src"><a href="https://open-meteo.com" target="_blank" rel="noopener"><span>Open-Meteo<small>Forecast and place search</small></span></a><a href="https://www.weather.gov" target="_blank" rel="noopener"><span>National Weather Service<small>The nearest town&#39;s name</small></span></a><a href="https://aviationweather.gov" target="_blank" rel="noopener"><span>Aviation Weather Center<small>Airport reports</small></span></a><a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank" rel="noopener"><span>NOAA GOES-19 satellite<small>Clouds, for the Reality check</small></span></a><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener"><span>Astronomy Engine<small>Sun and Moon positions, Moon times</small></span></a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span>OpenStreetMap<small>Map, parks and landmarks</small></span></a></div>
+      <div class="sp-c hp-l sp-src"><a href="https://open-meteo.com" target="_blank" rel="noopener"><span>Open-Meteo<small>Forecast, haze and place search</small></span></a><a href="https://www.weather.gov" target="_blank" rel="noopener"><span>National Weather Service<small>The nearest town&#39;s name</small></span></a><a href="https://aviationweather.gov" target="_blank" rel="noopener"><span>Aviation Weather Center<small>Airport reports</small></span></a><a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank" rel="noopener"><span>NOAA GOES-19 satellite<small>Clouds, for the Reality check</small></span></a><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener"><span>Astronomy Engine<small>Sun and Moon positions, Moon times</small></span></a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span>OpenStreetMap<small>Map, parks and landmarks</small></span></a></div>
       <h3>More</h3>
       <div class="sp-c hp-l"><a id="spChk" href="https://checklist.johnstonaerial.com/" target="_blank" rel="noopener">Drone Preflight Checklist</a><a id="spSrc" href="https://github.com/JohnstonAerial/afterglow-test" target="_blank" rel="noopener">Source code on GitHub</a></div>
     </div>
@@ -1212,7 +1212,7 @@ timesApply();
       <details><summary>Why did the score change?</summary><p>A new forecast came in, or the sky is close enough to check. In the last 3 hours, airport reports and satellite pictures move the score toward what is really out there. Look again closer to the time.</p></details>
       <details><summary>What is the Reality check?</summary><p>In the last 3 hours before sunrise or sunset it compares the forecast with airport reports and a satellite picture along the sun’s path. Tap the card on <b>Today</b> to see where they disagree.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
       <details><summary>What are golden hour, blue hour and best light?</summary><p>Golden hour is the warm, low light around sunrise and sunset. Blue hour is the short cool time just outside it. Best light is when the color usually peaks: about 15 to 20 minutes after sunset, or before sunrise. On <b>Today</b>, tap the light bar for all the times, then the small <b>i</b> beside one to read more.</p><button type="button" class="hp-go" data-to="today">Open Today ›</button></details>
-      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. On the nights around a strong meteor shower, a Meteors line gives the best hours. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn, and is named for that evening, such as Monday night.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below show the forecast cloud, hour by hour, from sunset to sunrise, not what was observed.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
+      <details><summary>What is Dark sky?</summary><p>It shows when the sky gets fully dark, how long that lasts with no Moon, and the cloud forecast for those hours. It also says when the bright middle of the Milky Way is up and which way to look. On the nights around a strong meteor shower, a Meteors line gives the best hours. It is separate from the score.</p><p><b>Which night does it show?</b> The one that starts on the day you pick, from that sunset to the next sunrise. The Sunrise and Sunset buttons don’t change it. After midnight, today’s card stays on the night you are in until dawn, and is named for that evening, such as Monday night.</p><p>On the bar, a thin line marks now. It turns into a glowing Moon once the Moon is up. The cloud bars below show the forecast cloud, hour by hour, from sunset to sunrise, not what was observed.</p><p><b>Air</b> is how clear the air is apart from clouds. Haze, smoke and dust dim faint stars and the Milky Way even under a clear sky. It shows about four days ahead. <b>Conditions</b> gives the wind, the temperature and whether your lens may fog or frost during the dark hours. Dew is hard to forecast, so check your lens.</p><p>The haze forecast is from the Copernicus Atmosphere Monitoring Service, through Open-Meteo.</p><button type="button" class="hp-go" data-to="today" data-fold-to="dark">Open Dark sky ›</button></details>
       <details><summary>What happens when I rate the sky?</summary><p>After the glow, <b>Today</b> asks how it looked. Your rating is sent with your note, what the app showed and your place rounded to about 1 km. No name, and nothing goes until you tap <b>Send my rating</b>. It helps check the score against real skies. You can hide the card in <b>Settings</b>.</p><button type="button" class="hp-go" data-to="settings">Open Settings ›</button></details>
     </div>
     <h4>Places and days</h4><div class="hp-c">
@@ -1827,7 +1827,7 @@ async function fetchCore(loc){
   const params = new URLSearchParams({
     latitude: loc.lat, longitude: loc.lon,
     daily: "sunrise,sunset",
-    hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,precipitation_probability,visibility,wind_speed_10m,wind_gusts_10m",
+    hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,precipitation_probability,visibility,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m",   // 2.8.15c (test): temperature and dew point are for the Dark sky card only
     windspeed_unit: "mph",
     timezone: "auto",
     forecast_days: 11
@@ -4032,7 +4032,7 @@ function placeLocalToMs(iso, tz){
 // ---------- 2.5.25a (test): "How was the sky?" ----------
 // After the glow time, Today asks how the sky turned out and sends the rating, with what the app showed, to the Worker (/rating).
 // While the Reality check is in play, the latest score and readings are kept on this phone (one entry) so the rating can carry them.
-const RATE_VER = "2.8.15b (test)";
+const RATE_VER = "2.8.15c (test)";
 const RATE_BANDS = ["Flat", "Fair", "Good", "Great", "Epic"];
 // 2.5.25e (test): the card can be folded to one slim line for the event on screen ("Hide"), and switched off for good in Settings (Sky rating card: Hide). Both are kept on this device; the Settings choice also goes into a backup.
 const RATE_OFF_KEY = "ag_rate_off", RATE_MIN_KEY = "ag_rate_min";
@@ -4204,10 +4204,48 @@ function dkPrev(loc, day){
   const k = loc.lat.toFixed(3) + "," + loc.lon.toFixed(3) + "," + day, e = DK_PREV[k] || (DK_PREV[k] = { at:0 });
   if(!e.h && Date.now() - e.at > 3e5){
     e.at = Date.now();
-    const q = new URLSearchParams({ latitude: loc.lat, longitude: loc.lon, hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high", timezone: "auto", past_days: 1, forecast_days: 1 });
+    const q = new URLSearchParams({ latitude: loc.lat, longitude: loc.lon, hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_gusts_10m,temperature_2m,dew_point_2m", windspeed_unit: "mph", timezone: "auto", past_days: 1, forecast_days: 1 });
     fetchWithTimeout("https://api.open-meteo.com/v1/forecast?" + q, 8000).then(r => r.ok ? r.json() : null).then(d => { if(d && d.hourly){ e.h = d.hourly; darkTick(); } }).catch(() => {});
   }
   return e.h || null;
+}
+// 2.8.15c (test): haze forecast (aerosol optical depth) for the Air line, about 4 days ahead. One small request per place, kept 3 hours. No answer: no Air line.
+const DK_AIR = {};
+function dkAir(loc){
+  const k = loc.lat.toFixed(2) + "," + loc.lon.toFixed(2), e = DK_AIR[k] || (DK_AIR[k] = { at:0 });
+  if(Date.now() - e.at > (e.h ? 108e5 : 3e5)){
+    e.at = Date.now();
+    const q = new URLSearchParams({ latitude: loc.lat, longitude: loc.lon, hourly: "aerosol_optical_depth", timeformat: "unixtime", past_days: 1, forecast_days: 6 });
+    fetchWithTimeout("https://air-quality-api.open-meteo.com/v1/air-quality?" + q, 8000).then(r => r.ok ? r.json() : null).then(d => {
+      const h = d && d.hourly, v = h && h.aerosol_optical_depth; if(!h || !Array.isArray(h.time) || !Array.isArray(v)) return;
+      e.h = h.time.map((t, i) => ({ t: t * 1000, a: v[i] })).filter(x => x.a != null && isFinite(x.a)); darkTick();
+    }).catch(() => {});
+  }
+  return e.h || [];
+}
+// The Air and Conditions lines for the dark hours still to come. Separate from the score.
+function dkOut(N, a, b, T, noStars){
+  const out = { air: null, cond: null }, sel = l => l.filter(x => x.t >= a - 18e5 && x.t <= b + 18e5), mean = l => l.length ? l.reduce((q, x) => q + x, 0) / l.length : null;
+  const W = sel(N.wx), A = sel(dkAir(state.loc)), vis = mean(W.map(x => x.v).filter(x => x != null)), low = vis != null && vis < 8000;
+  if(A.length && A[A.length - 1].t >= b - 54e5 && A[0].t <= a + 54e5){   // only when the haze forecast covers the whole stretch
+    const m = mean(A.map(x => x.a)); let i = m < .08 ? 0 : m < .15 ? 1 : m < .3 ? 2 : m < .5 ? 3 : 4; if(low && i < 3) i = 3;
+    out.air = { i, v: ["Very clear", "Clear", "Slightly hazy", "Hazy", "Very hazy"][i], sm: low ? "Low visibility near the ground" : noStars ? "" : ["Good for faint stars", "", "Faint stars a little dimmer", "Faint stars and the Milky Way will be dim", "Only the brighter stars may show"][i] };
+  }
+  const w = W.filter(x => x.w != null);
+  if(w.length){
+    const km = agUnits() === "km", f = v => Math.round(km ? v * 1.609344 : v), mw = Math.max(...w.map(x => x.w)), mg = Math.max(...w.map(x => x.g == null ? x.w : x.g)), sm = [];
+    const tt = w.filter(x => x.c != null);
+    if(tt.length){
+      const d = c => Math.round(km ? c : c * 1.8 + 32), u = km ? "\u00b0C" : "\u00b0F", t0 = d(tt[0].c), lo = d(Math.min(...tt.map(x => x.c))), hi = d(Math.max(...tt.map(x => x.c))), gap = km ? 2 : 3;
+      sm.push(t0 - lo >= gap ? t0 + "\u00b0 falling to " + lo + u : hi - t0 >= gap ? t0 + "\u00b0 rising to " + hi + u : "About " + t0 + u);
+    }
+    // glass loses heat to the sky and ends up colder than the air, so dew can start before the air itself reaches the dew point. Always a "may".
+    const wet = x => x && x.c != null && x.d != null && x.c - x.d <= 2 && x.w <= 8, j = w.findIndex((x, i) => wet(x) && (wet(w[i + 1]) || i === w.length - 1));
+    if(j >= 0) sm.push("Lens may " + (w[j].c <= 0 ? "frost" : "fog") + (w[j].t <= a + 36e5 ? "" : " after " + T(w[j].t)));
+    if(mw >= 15 || mg >= 20) sm.push("Windy for a tripod");
+    out.cond = { v: mw < 2.5 && mg < 8 ? "Nearly calm" : "Wind up to " + f(mw) + (km ? " km/h" : " mph") + (mg - mw >= 5 ? ", gusts " + f(mg) : ""), sm: sm.join(". ") };
+  }
+  return out;
 }
 function darkNight(now, next){
   const { daily, hourly, loc, tz, activeDay } = state; if(!window.Astronomy || loc.lat == null) return null;
@@ -4242,14 +4280,16 @@ function darkNight(now, next){
   }
   if(!N.core) N.coreNote = 90 - Math.abs(loc.lat - DK_CORE.dec) < DK_CORE.min ? "It stays too low at this place" : (b => b ? "Back in " + b : "")(dkCoreBack(up, obs, loc.lat, loc.lon, tz));
   // cloud by the hour (all heights together)
-  N.cloud = [];
+  N.cloud = []; N.wx = [];
   const take = H => H.time.forEach((iso, i) => {
+    const q = k => H[k] && H[k][i] != null && isFinite(H[k][i]) ? H[k][i] : null, tw = U(iso);
+    if(tw > dn - 18e5 && tw < up + 18e5 && !N.wx.some(x => x.t === tw)) N.wx.push({ t: tw, w: q("wind_speed_10m"), g: q("wind_gusts_10m"), c: q("temperature_2m"), d: q("dew_point_2m"), v: q("visibility") });
     let c = H.cloud_cover && H.cloud_cover[i]; if(c == null){ const l = [H.cloud_cover_low, H.cloud_cover_mid, H.cloud_cover_high].map(x => x && x[i]).filter(x => x != null); c = l.length ? Math.max(...l) : null; }
     if(c == null) return; const t = U(iso); if(t > dn - 18e5 && t < up + 18e5 && !N.cloud.some(x => x.t === t)) N.cloud.push({ t, c });
   });
   take(hourly);
   // 2.8.9o: the forecast starts at midnight today, so after midnight the evening hours of the night under way come from a small request of their own.
-  if(n < 0 && !(N.cloud.length && N.cloud[0].t - dn < 54e5)){ const H = dkPrev(loc, daily.time[0]); if(H){ take(H); N.cloud.sort((a, b) => a.t - b.t); } }
+  if(n < 0 && !(N.cloud.length && N.cloud[0].t - dn < 54e5)){ const H = dkPrev(loc, daily.time[0]); if(H){ take(H); N.cloud.sort((a, b) => a.t - b.t); N.wx.sort((a, b) => a.t - b.t); } }
   return N;
 }
 // 2.8.9f: words on a time bar slide out of the way of the white dot (now) and the sunrise or sunset line. No room left: the word goes until there is.
@@ -4318,12 +4358,16 @@ function darkSkyHtml(){
     else if(top && top[1] - top[0] >= 72e5) say = "Clearest " + (top[0] <= span[0] ? "until about " + TM(top[1]) : top[1] >= span[1] ? "after about " + TM(top[0]) : "from about " + RG(top[0], top[1])) + ".";
     else say = bad ? "Cloud will likely hide most of it." : "Some cloud, about " + Math.round(c / 5) * 5 + "% of the sky.";
   }
+  const from = Math.max(over ? Date.now() : span[0], N.tonight ? Date.now() : 0), till = over ? N.dark[1] : span[1];
+  let O = { air: null, cond: null }; if(till - from >= 6e5) try{ O = dkOut(N, from, till, TM, bad || ((over || !N.best) && N.lit >= 25)); }catch(e){}
+  const hazy = O.air && O.air.i >= 3 && !bad;
+  if(hazy && say) say += " Haze will dim the faint stars.";
   if(over) say = "That stretch is over, and the Moon is up now.";
   const len = N.best ? (N.best[1] - N.best[0]) / 6e4 : 0, half = Math.round(len / 30) / 2, dur = len < 55 ? Math.round(len / 5) * 5 + " min" : "About " + (half % 1 ? Math.floor(half) + "\u00bd" : half) + (half === 1 ? " hour" : " hours");
   const head = !N.dark ? "Never fully dark" : N.best ? dur + ", no Moon" : "Moon up while it is dark";
   if(!N.dark) say = "The Sun stays just below the horizon, so some glow lasts all night."; else if(!N.best) say = (N.lit >= 40 ? "Its light will hide the faint stars. " : "It is only " + N.lit + "% lit, so it won\u2019t wash out much. ") + say;
   const sum = [N.dark ? (N.best ? "No Moon " + RG(...N.best) : "Moon up, " + full) : "Never fully dark"];
-  if(bad) sum.unshift(word); else if(word) sum.push(word);
+  if(bad) sum.unshift(word); else if(word) sum.push(word + (hazy ? ", hazy air" : ""));
   if(N.core && N.best && !bad && Math.min(N.core.b, N.best[1]) - Math.max(N.core.a, N.best[0]) >= 18e5) sum.push("Milky Way up");   // up in the dark with no Moon
   let met = null; try{ met = dkShower(N, moonObserver(state.loc.lat, state.loc.lon)); }catch(e){}
   if(met && met.days === 0 && met.win) sum.push(met.name + " peak");
@@ -4353,7 +4397,7 @@ function darkSkyHtml(){
     metRow = row("Meteors", v, sm);
   }
   const body = `<div class="dk-h"><span>${head}</span>${N.best ? `<b>${nw(RG(...N.best))}</b>` : ""}</div><div class="dk-s">${say}</div>${bar}${cl}
-    ${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}${metRow}
+    ${O.air ? row("Air", O.air.v, O.air.sm) : ""}${O.cond ? row("Conditions", O.cond.v, O.cond.sm) : ""}${N.dark ? row("Fully dark", RG(...N.dark)) : ""}${row("Moon", mv, full)}${N.dark ? row("Milky Way core", N.core ? "Up " + RG(N.core.a, N.core.b) : "Not up", h ? (h.alt > 75 ? "Almost overhead at " + T(h.t) : "Look " + DIR[Math.round(h.az / 45) % 8] + " at " + T(h.t) + ", " + Math.round(h.alt) + "\u00b0\u00a0up") + (hid ? ". The Moon is up then." : "") : N.coreNote) : ""}${metRow}
     <div class="dk-n">Town lights make a big difference, and the app can\u2019t see them.</div>`;
   const o = planZoneOk(N.tz) ? { timeZone: N.tz } : {}, day = new Date(N.dn).toLocaleDateString("en-US", { ...o, weekday: "long" });
   // after midnight the night under way began yesterday, so it goes by that evening's name: the date bar already shows the new day
