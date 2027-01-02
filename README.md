@@ -14,7 +14,7 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 
 <table>
   <tr>
-    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/01-today-dark.png"><img src="screenshots/01-today-light.png" alt="The Today tab: a Great sunset score for Coats, North Carolina with a short answer beside it, a bar from golden hour to last light with sunset and best light marked, a strip for direction, wind, visibility and day length, a Point your phone at the sunset button, then the Sky breakdown and Timelapse and Moon cards" width="200"></picture><br><sub><b>Today</b></sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/01-today-dark.png"><img src="screenshots/01-today-light.png" alt="The Today tab: a Great sunset score for Coats, North Carolina with a short answer beside it, a bar from golden hour to last light with sunset and best light marked, a strip for direction, wind, visibility and day length, a Point your phone at the sunset button, then the Sky breakdown, Cloud timelapse and Moon, and Dark sky tonight cards" width="200"></picture><br><sub><b>Today</b></sub></td>
     <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/02-outlook-dark.png"><img src="screenshots/02-outlook-light.png" alt="The Outlook tab: ten days of sunrise and sunset scores, a Best tag on the top sunrise and the top sunset of the next 7 days, and a short reason on each Flat or Fair day" width="200"></picture><br><sub><b>Outlook</b></sub></td>
     <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/03-plan-dark.png"><img src="screenshots/03-plan-light.png" alt="The Plan tab: the time bar, then the View from your spot picture with the Sun low in the south-west, a Water Tower Subject and an Oak tree, and the Sun, Moon and light rows" width="200"></picture><br><sub><b>Plan</b></sub></td>
   </tr>
@@ -23,6 +23,13 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 <sub>Pictures use sample forecast numbers and the Coats, NC area. They follow your light or dark setting on GitHub.</sub>
 
 ## What's new
+
+**2.8.15**
+- **Reorder saved spots.** In the place list, tap **Reorder**, drag **≡**, then tap **Done**. Restoring a backup keeps the backup's order.
+- **Dark sky: air and conditions.** How clear the air is, plus wind, temperature and whether your lens may fog or frost.
+- **Best light** says **Not expected** when the score is under 26, instead of going missing.
+- **Settings.** **Back** stays at the top as you scroll, and the **All times** choices have their own heading.
+- Scoring unchanged.
 
 **2.8.14**
 - **Tabs moved up.** Today, Outlook and Plan now sit above the location.
@@ -33,34 +40,56 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 **2.8.13**
 - **Open a spot from the list.** In **Compare my spots**, tap a spot to see its Today page for the same day and sunrise or sunset. Scoring unchanged.
 
-**2.8.9 (testing)**
-- **Cloud timelapse & Moon.** The card formerly called Timelapse & Moon now lists times **By day** and **By moonlight**; a window that has passed drops off; **Moon up too** shows under By day when the Moon is in the sky then.
-- **Dark sky.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. It shows the night that starts on the day you pick (sunset to the next sunrise), whether Sunrise or Sunset is selected; after midnight, today's card stays on the current night until dawn and is named for that evening (such as Monday night). Separate from the score; scoring unchanged.
-- **New plan.** On the Plan tab, **New plan** above the map clears the last plan and walks you through two taps: where you will stand, then what you want to shoot. It asks first if the plan on screen is not saved.
-- **Restore can match your backup.** If this device has saved plans, saved spots or things in the way that are not in the backup, Restore lists them and asks: **Keep them too**, or **Match the backup** to remove them.
+**2.8.12**
+- **Share a forecast.** Share under the score on Today makes a picture of it, with your own photo behind it if you like, and a link that opens on the same day and place. The place is only the nearest town, and the link location is rounded to several miles.
+- **Updates** now always fetch fresh files.
+- Scoring unchanged.
 
-**2.8.8 (testing)**
-- **What’s new opens in the app,** from the menu and from the New bar.
+**2.8.10**
+- **Meteor showers.** The Dark sky card gets a **Meteors** row around the strong showers: peak night, best hours, which way to look, and how the Moon and cloud will affect it. Scoring unchanged.
+- **Cloud timelapse interval.** The pace and interval advice sits under its own time (By day or By moonlight), and is shared in one line only when both move at the same pace.
+- **Help** explains Line up in the camera view.
 
-**2.8.7 (testing)**
-- **About this app** now has **Guide only** and a list of where the information comes from, with links.
+**2.8.9**
+- **Dark sky.** A card on Today shows when it is fully dark with no Moon, cloud by the hour for that night, and when the Milky Way core is up and which way to look. Separate from the score; scoring unchanged.
+- **Cloud timelapse & Moon.** Times are listed **By day** and **By moonlight**; a time that has passed drops off; **Moon up too** shows when the Moon is in the sky by day.
+- **New plan.** On Plan, **New plan** above the map clears the last one and walks you through two taps. It asks first if the plan on screen is not saved.
+- **Notes stay with your plan.** Notes have their own box, a saved plan keeps them, and you can leave them off the printed shoot card.
+- **Restore can match your backup.** It asks whether to keep or remove plans, spots and things in the way that are not in the backup.
+- **Also:** the place is named under the date; **Compare my spots** sits under Sky breakdown; **View from your spot** draws the Moon down to the horizon; Help is rewritten in places.
 
-**2.8.6 (testing)**
-- **A shorter menu.** Three dots at the top right open **Help**, **What’s new**, **Back up & restore**, **Settings**, **Send feedback**, **Buy me a coffee** and **About this app**. **Settings** is now a page of its own, with units, text size, theme, the rating card and the times on Today all in view.
-- **How the score works, and privacy, in the app.** Both open on **About this app**, in plain words. **Send feedback** fills in the version for you.
-- **Close an open card in one tap.** When you have scrolled down, the button at the bottom left says **Collapse all** if any card is open. It used to take two taps unless they were all open. The small arrow beside it has **Expand all**.
-- **Reality check** goes with the airports when they and the forecast both say cloudy and thick high cloud may be hiding the lower cloud from the satellite. Scoring unchanged.
+**2.8.8**
+- **What’s new opens in the app,** from the menu and from the New bar: a short list, newest first. Scoring unchanged.
+- **Fixed in 2.8.8.1:** the browser tab shows the right icon.
 
-**2.8.5 (testing)**
-- **Help inside the app.** Tap the sliders, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
-- **Point your phone is easier to follow.** A bigger arrow with N, E, S and W around it, and a glow that grows as you turn toward the Sun or Moon. It works out by itself if you hold the phone flat or upright. Pick the sunrise or sunset, the Sun now, or the Moon now. If the Moon isn’t up yet, the arrow points to where it rises. The instructions are behind the **?**.
-- **Point your phone says which place it is for,** in the window and in the camera view. The camera view also opens with **Sunset** or **Sunrise** beside the time.
+**2.8.7**
+- **About this app** now has **Guide only** and a list of where the information comes from, with links. Scoring unchanged.
+
+**2.8.6**
+- **A menu at the top right.** Three dots replace the sliders. They open **Help**, **What’s new**, **Back up & restore**, **Settings**, **Send feedback**, **Buy me a coffee** and **About this app**.
+- **Settings is a page of its own,** with units, text size, theme, the rating card and the times on Today all in view. Your choices carry over.
+- **How the score works, and privacy, in the app.** Both open on **About this app**, in plain words.
+- **Collapse all from anywhere.** Scroll down with a card open and **Collapse all** floats at the bottom left. The small arrow beside it has **Expand all**.
+- **A clearer Reality check.** When airports see cloud toward the sunset and high cloud keeps the satellite from seeing it, the headline now says the airports agree with the forecast. Scoring unchanged.
+
+**2.8.5**
+- **Help inside the app.** Tap the three dots, then **Help**. It explains the score, places, planning, alerts and backups, and most answers have a link that opens the right page. Backing up comes first.
+- **Point your phone is easier to follow.** A bigger arrow with N, E, S and W around it, and a glow that grows as you turn toward the Sun or Moon. It works out by itself if you hold the phone flat or upright, and it says which place it is for. The instructions are behind the **?**.
+- **Pick what it points to:** the sunrise or sunset, the **Sun now**, or the **Moon now**. If the Moon isn’t up yet, the arrow points to where it rises. This replaces **Use now**.
 - **Now, Rise and Set in the camera view.** Tap **Sun** or **Moon** to jump to now, the next rise or the next set. The directions sit on a dark strip, so they are easier to read.
 - **One place list on Today, Outlook and Plan,** in the page instead of a pop-up. On a phone the keyboard waits until you tap the search box.
 - **An ✕ clears any text box,** and **Close** and **Expand all** float at the bottom when you scroll.
 - **Fixed:** in the camera view, the arrow pointed the wrong way when the Sun or Moon was behind you, and the time slider started in the middle of the day. Scoring unchanged.
 
-**2.8.3 (testing)**
+**2.8.4**
+- **Your saved spots work on Plan too.** Today and Plan now share one list. Picking a spot on Plan moves only the plan.
+- **Room for ten saved spots** (it was five), and you can save where you are standing or a pin you dropped. It asks you for a name.
+- **Compare my spots** still compares five at a time. With more saved, you choose which five.
+- **Change or save.** That is the new name of the **Change** link, so you can tell it also saves. When you have the list open, **Close** closes it, and on a computer **Esc** does too.
+- **A star and an ✕ on recent places.** Tap the ☆ to save one, or the ✕ to clear it from the list. Removing a saved spot asks first.
+- **Full street addresses in search results,** with the house number, street and town. Long place names take a second line. Scoring unchanged.
+
+**2.8.3**
 - **Expand all.** One link on Today and on Plan opens every card, and **Collapse all** closes them again.
 - **No more empty band above the date on Plan** in the Home Screen app.
 - **Back up & restore messages show where you tapped.** "Code copied" was at the bottom of the box, off the screen on a phone.
@@ -69,59 +98,44 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 **2.8.2**
 - **A Top button.** Scroll down on any tab and **↑ Top** shows at the bottom right. One tap takes you back up. Scoring unchanged.
 
-**Fixed in 2.8.1 (testing)**
+**Fixed in 2.8.1**
 - **Point your phone, easier to find.** A button under the score on Today, **Point your phone at the sunset** (or sunrise), shows which way to face, set to that sunset or sunrise. **Use now** switches to where the Sun is this minute. The Moon's button is still in **Timelapse & Moon**.
 - **The Point your phone arrow no longer flips backwards** when you face something near the horizon. It shows which way to turn, and the **N** on the dial stays on north.
 - **Today stays on the sunrise until morning golden hour is over.** In the last 15 minutes before sunrise, the app and **Now** had already moved on to that evening's sunset.
 - **The rating card shows its Settings link again,** for anyone who wants to turn the card off.
 - Button labels in Point your phone fit at Large text, and Outlook says a day opens in Today. Scoring unchanged.
 
-**2.8.0 (testing)**
-- **See the light at a glance.** Today's card now has a bar from golden hour to last light (or first light to the end of golden hour), with sunset or sunrise marked and best light outlined. During that time a dot shows where you are, and the line above says what is happening and what is next, like "Best light now, 3 min left". Tap the bar, or **All times**, for the full list.
-- **A short answer beside the score.** The full explanation is behind **Why, and what could change it**.
-- **First and last light** are the two ends of blue hour, so they are on the bar and no longer repeat in the list.
-- **Simpler Sky breakdown.** A one-line verdict, then a bar each for high, mid and low cloud, with the best range for high cloud (30 to 60%) shaded. Cloud **overhead** and cloud **toward the sunrise or sunset** (about 110 miles out, where the low light comes from) are now listed separately, with "Dimmed" when some light still gets through and "Blocked" when hardly any does. Gold marks only what matters most. **Sketch of the sky** and **How this is scored** open with a tap.
-- **Reality check matches.** The same two headings as Sky breakdown, with forecast, airports and satellite as bars, so you can see whether they agree. Gold marks only a reading that disagrees. The airport list, the satellite by distance and the explanation open with a tap.
-- **Timelapse & Moon is one plain card.** Timelapse windows come first, then where the Moon is, its times and its path. The labels on the path no longer sit on the curve. The fist tip now says how to hold your fist (thumb on top), and it and the notes on accuracy open with a tap.
-- **Reality check starts closed.** The answer is on its title line, like "Agrees with the forecast"; tap it for the details.
-- **Reality check says when it starts,** like "starts at 4:21 AM", instead of explaining itself until then.
-- **Outlook matches.** Plain lettering and even numbers, a **Best** tag on the best one of the next 7 days, and every Flat or Fair day now has a reason.
-- **Plan matches too.** Plain lettering, an even clock, and sunrise listed before sunset. The map is a little taller so its buttons no longer cover the map credits.
-- **Plan says things once.** The date and time are only in the bar at the top, flat-ground times are one line when nothing is in the way, and saved plans no longer repeat their place or date. Longer explanations open with a tap.
-- **Full-screen map.** The way out is now a clear **✕ Close** button, the map credits are no longer behind the time panel, your spot opens in the middle of the part you can see, and the subject's label no longer hides under its pin or the buttons.
-- **Settings keeps Done in view** at every size; the list scrolls behind it.
-- **Tidier on tablets and computers.** The pinned day and time bars run the full width on a tablet and stop near the cards on a wide monitor, and the Plan map is taller. The full-screen map also fits a narrow split-screen window.
-- **A shorter rating card.** The **How was the sky?** card has one title, plain lettering and a one-line note on what it sends; the full list opens with a tap. It folds with an arrow, like the other cards. It starts as the question and five buttons; the note and **Send** appear once you pick one, and it folds to one line after you send. What it sends has not changed.
-- **Pop-ups match the light theme.** They now use the page's cream instead of near-white.
-- **Reality check leads with what matters.** When the satellite sees much more high cloud than the forecast, and nothing extra is in the way, that is the headline. Airports that can't see mid cloud are no longer counted as agreeing.
-- **The line beside the score** says "mute the color" only when there is cloud in the way.
-- **Safari's Adaptive Dark Mode** no longer repaints parts of the app's light theme.
-- **State names match.** Places saved a while ago now read "Asheville, NC", like new ones, instead of "Asheville, North Carolina".
-- **Fixed:** on days when the Moon is up both in the morning and again in the evening, Timelapse & Moon could say it was up only in daylight. It now checks both.
+**2.8.0**
+- **See the light at a glance.** Today's card has a bar from golden hour to last light (or first light to the end of golden hour), with sunset or sunrise marked and best light outlined. During that time a dot shows where you are, and a line says what is next, like "Best light now, 3 min left". Tap the bar, or **All times**, for the full list.
+- **A calmer look.** Plainer lettering, one thing in gold at a time, and a short answer beside the score. Longer explanations on Today and Plan open with a tap.
+- **Simpler Sky breakdown and Reality check.** Bars show how much cloud there is **overhead** and **toward the sunrise or sunset**. The Reality check puts the forecast, airports and satellite side by side, with gold on a reading that disagrees. It starts closed, with the answer on its title line; tap it for the details.
+- **Timelapse & Moon is one card:** timelapse windows first, then where the Moon is, its times and its path.
+- **Outlook** has a **Best** tag on the best one of the next 7 days, and a reason on every Flat or Fair day.
 - **A Now button on Today.** After looking at other days, one tap takes you back to the next sunrise or sunset. Plan has the same button in the same place, shown when the time bar is set to another time or day.
+- **Plan map.** Full screen has a clear **✕ Close** button, and your spot opens in the middle of the part you can see. On tablets and computers, the small map now labels the Sun and Moon lines too.
 - **Your subject's card on Plan starts closed,** with the light at sunrise and sunset on its title. Tap it for the angles and the Moon.
-- **My plans is clearer.** Saving, opening, copying a link and pasting one are now all in that card. Each saved plan has an **Open** button, and an empty list says how to bring plans over from another browser. The other card is now **Calendar & shoot card**.
-- **More labels on the Plan map** on tablets and computers: Sun, Moon, sunrise, sunset, moonrise and moonset, without going full screen.
-- **Even score numbers** in Chrome and on Windows.
-- **Moon notes keep up with the day.** The line about the Moon being up at sunrise or sunset goes away once that golden hour has passed, and the graph's legend is drawn like the graph.
-- **Fixed:** Plan could show the next morning's moonset under the date you picked. It now shows that date's own moonset, like Today.
-- **Calmer look.** One thing in gold at a time, plainer lettering for times, and text inside Sky breakdown and Compare my spots no longer runs to the edge.
-- **Fixed:** with a pop-up open, a swipe near the edge could move the page behind it and leave the pop-up stuck. The page now stays still while a pop-up is open, and **Close** is always in view on the longer ones.
-- **Fixed:** on a fast connection, the Reality check could leave out the airports toward the sun for up to 10 minutes, which also left them out of the live score.
-- **Fixed:** around sunset, Today could fail to load when the only good timelapse window was right at sunset. Scoring unchanged.
+- **My plans.** Saving, opening, copying a link and pasting one are now all in that card, and each saved plan has an **Open** button. The other card is now **Calendar & shoot card**.
+- **Tidier on tablets and computers,** and Settings keeps **Done** in view.
+- **A shorter rating card.** It starts as the question and five buttons, and folds to one line after you send. What it sends has not changed.
+- **Fixed:** Timelapse & Moon could say the Moon was up only in daylight on days when it is also up in the evening.
+- **Fixed:** Plan could show the next morning's moonset under the date you picked.
+- **Fixed:** with a pop-up open, a swipe near the edge could move the page behind it and leave the pop-up stuck.
+- **Fixed:** Safari's Adaptive Dark Mode could repaint parts of the light theme.
+- Scoring unchanged.
 
-**2.7.0 (testing)**
-- **Pick which times Today shows.** In **Settings**, open **Times on Today** and switch **Golden and blue hour**, **Best light**, or **Nautical and astronomical** on or off. Sunrise, sunset, first and last light and the scored time always show.
+**Fixed in 2.7.2**
+- **The Reality check now always includes the airports toward the sun.** If the airport reports loaded before the toward-the-sun forecast, those airports could be left out of the card and the live score for up to 10 minutes. The scoring formula is unchanged.
+
+**Fixed in 2.7.1**
+- **Today loads again around sunset.** For up to an hour around sunset, the Today page could stay on "Reading the sky over..." and never open. Scoring unchanged.
+
+**2.7.0**
+- **Pick which times the All times list shows.** In **Settings**, under **In the All times list**, switch **Golden and blue hour**, **Best light**, or **Nautical and astronomical** on or off. Sunrise, sunset, first and last light and the scored time always show.
 - **Nautical and astronomical are now off to start with,** which makes the list shorter. Turn them on in Settings, or tap the small ⓘ next to a time to see every time for the day. Your choices are part of Back up & restore.
-- **Direction, Wind, Visibility and Day (its length) are now one short strip** instead of four boxes, so there is less to scroll on a phone. Day shows the change from yesterday only when there is one. The "17 min" note under "Scored for the glow" is gone; tap its ⓘ for the explanation.
-- **Shorter time ranges.** Golden hour, blue hour and other ranges say AM or PM once ("7:04–8:01 AM") when both ends share it. Scoring unchanged.
-
-**2.6.2 (testing)**
-- **Point your phone says when the Sun or Moon isn’t up.** The camera view shows “The Moon isn’t up yet” with the time and direction it rises, and a **Show me at moonrise** button that moves the time bar there so you can line up a shot early. If it has already set, it says when it rises again. The pointer shows the same message.
-- **One unbroken path in the camera view.** The dashed line now follows the Sun or Moon from rise to set, instead of midnight to midnight. Before, the Moon’s line had a gap, and “12am” in the evening was last night’s spot. Scoring unchanged.
-
-**Fixed in 2.6.1**
-- **Change location on a phone.** In the Home Screen app, with the keyboard open, **My location** could sit under the clock and battery where you could not tap it. The window now stays below them. Scoring unchanged.
+- **Less to scroll.** Direction, Wind, Visibility and Day (its length) are one short strip instead of four boxes. Time ranges say AM or PM once ("7:04–8:01 AM") when both ends share it, and the note under "Scored for the glow" is now behind its ⓘ.
+- **Point your phone says when the Sun or Moon isn’t up.** The camera view shows when and where it rises, with a **Show me at moonrise** (or sunrise) button that moves the time bar there. The pointer shows the same message.
+- **One unbroken path in the camera view.** The dashed line follows the Sun or Moon from rise to set, instead of midnight to midnight. Before, the Moon’s line had a gap, and “12am” in the evening was last night’s spot.
+- Scoring unchanged.
 
 **2.6.0**
 - **Point your phone.** Find the Sun or Moon, live or through your camera. Open it from the Moon card on Today, or under **View from your spot** on Plan.
@@ -130,6 +144,9 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Line up:** put the real Sun or Moon in the crosshair and tap **set**.
 - **Private:** the camera picture is never recorded, saved or sent.
 - The Plan map help now says **rotate** instead of **turn**. Phone compasses can be off by several degrees. Scoring unchanged.
+
+**Fixed in 2.6.1**
+- **Change location on an iPhone.** In the Home Screen app, with the keyboard open, **My location** could sit under the clock and battery where you could not tap it. The window now stays below them. Scoring unchanged.
 
 **2.5.30**
 - **Plan map: longer lines, a compass ring, and labels that no longer pile up.** The sunrise, sunset, moonrise and moonset lines now run out to the edge of the map and redraw as you zoom or move it, so you can follow a direction all the way out. Each label sits where its line leaves the map, kept clear of the map buttons. A compass ring (N, NE, E and so on, with tick marks) surrounds your spot, and the live Sun and Moon dot from the time slider rides on the ring. The subject line and all the numbers are unchanged. Scoring unchanged.
@@ -147,7 +164,10 @@ Afterglow predicts how good a sunrise or sunset is actually going to look — no
 - **Search button and a clearer hint.** The place box now says **Town, ZIP, or place** and has a **Search** button beside it, like the Checklist. Search lists the matches, and if there are none it looks for parks, landmarks and trails on OpenStreetMap by itself. Coordinates (decimal, degrees/minutes/seconds, survey or aviation style) and long Google or Apple Maps links still work in the same box; see the How-To. Results are labeled the same way as in the Checklist: "Raleigh, NC" (with the county underneath), and "Munich, Bavaria, DE" outside the US.
 
 **2.5.28**
-- **Find more places, and rename saved spots.** When a place search finds nothing, Afterglow tries again without words like "State Park" or "Trail" ("Medoc State Park" finds Medoc Mountain State Park). If that still finds nothing, tap **Search more places** (or press Return) to look up landmarks, parks and trailheads on OpenStreetMap, such as the Eiffel Tower, Delicate Arch or a trail. In **Change location**, tap the ✎ beside a saved spot to give it your own name.
+- **Find more places, and rename saved spots.** When a place search finds nothing, Afterglow tries again without words like "State Park" or "Trail" ("Medoc State Park" finds Medoc Mountain State Park). If that still finds nothing, tap **Search more places** (or press Return) to look up landmarks, parks and trailheads on OpenStreetMap, such as the Eiffel Tower, Delicate Arch or a trail. In **Change location**, tap the ✎ beside a saved spot to give it your own name. With the keyboard open on a small phone, the Change location window now fits the space above it, so saved spots and results stay in view.
+
+**2.5.27**
+- **ZIP codes.** Search now accepts a ZIP+4 (like 27592-9259, as AutoFill fills it) and finds US ZIP codes the place database was missing.
 
 **2.5.26**
 - **Saved spots and Compare my spots.** In **Change location**, tap **Save this spot** to keep up to five named places. A new folded card on Today, **Compare my spots**, ranks them for the sunrise or sunset and day you have open, with distance, time and the high, mid and low cloud numbers. It uses the forecast-only score (the same as the Sky forecast on Plan), so it can differ from the live score on Today. A spot is tagged **Best** only when it scores higher than the others, so on a day when the sky is the same everywhere they simply tie. Saved spots stay on your device and are included in **Back up & restore**. A place found with **My location** can't be saved; search it by name or coordinates instead.
@@ -384,7 +404,7 @@ Afterglow 2.0 is a big redesign of the Plan tab, with a few new tools.
 - **Golden & blue hour, precisely** — computed from actual solar angle (civil twilight math), not flat clock-time offsets. Nautical and astronomical twilight times can be switched on in Settings.
 - **Outlook** — the coming sunrises and sunsets, each scored, with past times dimmed.
 - **Any location** — search by town, ZIP or place name (parks, landmarks, trails), type coordinates or paste a map link, or use your current position, and switch any time with the location button. Your chosen location stays on your device.
-- **Saved spots** — save up to five named places in Change location and compare their forecast-only sunrise or sunset scores in a folded card on Today. Kept on your device and included in Back up & restore.
+- **Saved spots** — save up to ten places with your own names, use them on Today and Plan, and compare the forecast-only sunrise or sunset scores of up to five in a folded card on Today. Kept on your device and included in Back up & restore.
 - **Moon conditions** — phase, illumination, moonrise/moonset with compass headings, and a callout for the "big warm moon on the horizon" alignment window. Includes an hourly timelapse-conditions score.
 - **Plan tab** — Sun and Moon direction and height at any time, on any date, anywhere, on a free, keyless Leaflet/OpenStreetMap map that also opens full screen. Place a subject, find the dates the Sun or Moon lines up with it, allow for height and obstructions, share a link, add the shoot to your calendar, or print a shoot card.
 - **Reality check** — in the 3 hours before sunrise or sunset, a card compares the forecast with recent airport weather reports toward the sun and a satellite view of high cloud. It appears only in that window, and in that window the score moves toward what they report (see 2.5.0 in What's new).
@@ -398,7 +418,7 @@ Afterglow 2.0 is a big redesign of the Plan tab, with a few new tools.
 
 - New to Afterglow? The [how-to guide](HOW-TO.md) covers installing, notifications and reading the score.
 
-- Forecast data comes from [Open-Meteo](https://open-meteo.com/) — free, no API key required. Place search uses Open-Meteo too; a US ZIP code it doesn't have is looked up on [Zippopotam.us](https://zippopotam.us/), and landmarks, parks and trails come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim) when you tap Search more places. Map data © OpenStreetMap contributors (ODbL). The Plan map's Satellite style uses [USGS National Map](https://www.usgs.gov/core-science-systems/national-geospatial-program/national-map) imagery (public domain, US coverage) and its Topo style uses [OpenTopoMap](https://opentopomap.org) (map data © OpenStreetMap contributors, SRTM; style CC-BY-SA); each is contacted only if you choose that style.
+- Forecast data comes from [Open-Meteo](https://open-meteo.com/) — free, no API key required. The haze forecast on the Dark sky card comes from the Copernicus Atmosphere Monitoring Service, through Open-Meteo. Place search uses Open-Meteo too; a US ZIP code it doesn't have is looked up on [Zippopotam.us](https://zippopotam.us/), and landmarks, parks and trails come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (Nominatim) when you tap Search more places. Map data © OpenStreetMap contributors (ODbL). The Plan map's Satellite style uses [USGS National Map](https://www.usgs.gov/core-science-systems/national-geospatial-program/national-map) imagery (public domain, US coverage) and its Topo style uses [OpenTopoMap](https://opentopomap.org) (map data © OpenStreetMap contributors, SRTM; style CC-BY-SA); each is contacted only if you choose that style.
 - Turning the Plan map uses [leaflet-rotate](https://github.com/tomickigrzegorz/leaflet-rotate) (MIT licence, by Grzegorz Tomicki), saved with the app as `leaflet-rotate.js`. It runs on your device and sends nothing anywhere.
 - Moon phase, moonrise and moonset are calculated on your device with [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT licence, by Don Cross). Nothing about your location is sent anywhere for this, and it works offline. Checked against the US Naval Observatory, rise and set times agree to within a minute.
 - Point your phone corrects the phone's magnetic compass to true north with the World Magnetic Model 2025 (NOAA/NCEI and the British Geological Survey, public domain). The model's coefficients are inside the page and the correction is worked out on your device; nothing is sent anywhere.
@@ -422,7 +442,7 @@ Actively used and evolving. Scoring constants (cloud sweet-spot ranges, murk-pen
 
 ## Privacy
 
-Afterglow has no accounts and no ads. If you search by a US ZIP code that the place database doesn't have, those five digits are sent to Zippopotam.us to find the town. If you tap Search more places, the words you typed are sent to OpenStreetMap's Nominatim service to find the place; nothing else is sent. Like any web map, the Plan map asks its map server (OpenStreetMap, or the USGS or OpenTopoMap servers if you pick Satellite or Topo) for the picture tiles of the area you are looking at, which tells that server roughly what area you are viewing. Your chosen location, saved plans, things in the way and settings stay on your device (a backup is only made when you copy or save one), except when you turn on notifications: then that location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored. If you tap **Send my rating** on the "How was the sky?" card, the app sends your rating, your optional note, and what it showed for that sunrise or sunset (the scores, cloud numbers, and airport and satellite readings) to the same Worker, which stores them. Your place is rounded to about 1 km. There is no name and no account, and your network address is not stored: it is only used, scrambled with a one-way hash, so one device has one rating per sunrise or sunset. The app keeps one copy of those readings on your device so they can be included. Nothing is sent unless you tap Send. Point your phone's viewer asks for your camera so it can show the live picture behind the Sun and Moon; the picture stays on the screen of your phone and is never recorded, saved or sent.
+Afterglow has no accounts and no ads. If you search by a US ZIP code that the place database doesn't have, those five digits are sent to Zippopotam.us to find the town. If you tap Search more places, the words you typed are sent to OpenStreetMap's Nominatim service to find the place; nothing else is sent. Like any web map, the Plan map asks its map server (OpenStreetMap, or the USGS or OpenTopoMap servers if you pick Satellite or Topo) for the picture tiles of the area you are looking at, which tells that server roughly what area you are viewing. To get the forecast, your chosen location is sent to the weather services. Your saved spots, saved plans, things in the way and settings stay on your device (a backup is only made when you copy or save one), except when you turn on notifications: then your location, your alert choices and your phone's push address are stored so the alerts can be sent, and they're removed when you turn notifications off. The page also uses Cloudflare Web Analytics, a privacy-focused visit counter. It counts visits and rough details like country and device type, with no cookies and no personal information, so I can see whether Afterglow is being used. While the Reality check is showing, a few points along the sun's direction (rounded to about 1 km) are sent to a small Cloudflare Worker that passes them to NOAA's Aviation Weather Center to look up nearby airport reports; they are not stored. If you tap **Send my rating** on the "How was the sky?" card, the app sends your rating, your optional note, and what it showed for that sunrise or sunset (the scores, cloud numbers, and airport and satellite readings) to the same Worker, which stores them. Your place is rounded to about 1 km. There is no name and no account, and your network address is not stored: it is only used, scrambled with a one-way hash, so one device has one rating per sunrise or sunset. The app keeps one copy of those readings on your device so they can be included. Nothing is sent unless you tap Send. Point your phone's viewer asks for your camera so it can show the live picture behind the Sun and Moon; the picture stays on the screen of your phone and is never recorded, saved or sent.
 
 ## Support this project
 
